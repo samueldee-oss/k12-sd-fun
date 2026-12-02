@@ -50,8 +50,8 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
 #thead{display:flex;align-items:center;gap:16px;padding:8px 12px;border-bottom:2px solid #3a2d60;font-size:15px;background:#0b0912;flex-wrap:wrap}
 #thead .t{color:#ffd54a;font-weight:900;letter-spacing:1px}
 #tscroll{flex:1;overflow:auto;position:relative;cursor:grab}
-#tworld{position:relative;width:2200px;height:2200px}
-#tlines{position:absolute;left:0;top:0;width:2200px;height:2200px;pointer-events:none}
+#tworld{position:relative;width:2600px;height:2600px}
+#tlines{position:absolute;left:0;top:0;width:2600px;height:2600px;pointer-events:none}
 .tn{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:3px solid #3a3358;background:#140f24;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s}
 .tn:hover{transform:scale(1.1)}
 .tn .ti{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;text-shadow:0 0 3px #000}
@@ -63,6 +63,8 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
 .tn.can{border-color:#ff6ef0;box-shadow:0 0 14px #ff6ef0aa;animation:pulse 1.2s infinite}
 .tn.hint{opacity:.35;cursor:default}
 .tn.hint .ti{background:#333!important;color:#888}
+.tn.spec{border-style:double;border-width:5px}
+.tn.spec .ti{background:radial-gradient(#fff6c0,#ffd54a)!important;color:#7a4b00}
 .tn.sel{outline:3px solid #fff;outline-offset:3px}
 @keyframes pulse{50%{box-shadow:0 0 4px #ff6ef044}}
 #tinfo{border-top:2px solid #3a2d60;background:#0b0912;padding:10px 14px;min-height:92px;font-size:13px;display:flex;gap:16px;align-items:center}
@@ -129,7 +131,7 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
 <div id="panel"><div id="phead"><span>🏺 Treasures &amp; Save</span><span class="sp"></span><button id="pClose">✕</button></div><div id="pbody"></div></div>
 <div id="tree">
   <div id="thead"><span class="t">🌳 TECH TREE</span><span class="gm">💎 <b id="tG">0</b> gems</span><span style="color:#889;font-size:12px">Every upgrade costs 1 gem, new balls cost 2. Hover a node to read it. Drag to look around. Click a glowing node twice to buy.</span><span class="sp"></span><button id="tClose">✕ Close (T)</button></div>
-  <div id="tscroll"><div id="tworld"><svg id="tlines" width="2200" height="2200"></svg></div></div>
+  <div id="tscroll"><div id="tworld"><svg id="tlines" width="2600" height="2600"></svg></div></div>
   <div id="tinfo"></div>
 </div>
 <div id="ttip"></div>
@@ -232,12 +234,12 @@ function generate(sd){
   }
   const r16=()=>(rnd()*16)|0;
   for(let k=0;k<7500;k++)cluster(rnd,(rnd()*W)|0,(rnd()*H)|0,8+((rnd()*22)|0),ORE,r16,2);
-  // pink gem pixels: single pixels, spread out on a 60x60 grid (one per cell at most), none right by the start
-  const GC=60;
+  // pink gem pixels: rare single pixels, spread out on a 140x140 grid (one per cell at most), none right by the start
+  const GC=140;
   for(let gy=0;gy<H;gy+=GC)for(let gx=0;gx<W;gx+=GC){
-    if(rnd()>0.85)continue;
+    if(rnd()>0.6)continue;
     const x=gx+4+((rnd()*(GC-8))|0),y=gy+4+((rnd()*(GC-8))|0);
-    if(x<=0||y<=0||x>=W-1||y>=H-1||Math.hypot(x-SX,y-SY)<75)continue;
+    if(x<=0||y<=0||x>=W-1||y>=H-1||Math.hypot(x-SX,y-SY)<130)continue;
     const i=y*W+x,h=mat[i];if(h<1||h>8)continue;
     shade[i]=(h<<4)|((rnd()*4)|0);mat[i]=GEM;hp[i]=Math.min(65535,hp[i]*2);
   }
@@ -360,22 +362,22 @@ const T=[
 const MIDAS=12,GOLDB=15;
 let st,balls=[],mainCount=0,miniCount=0;
 const MAXB=4000,MAXMINI=1500;
-const DMG=new Float32Array(T.length),SPD=new Float32Array(T.length),ABL=new Uint8Array(T.length);
+const DMG=new Float32Array(T.length),SPD=new Float32Array(T.length),ABL=new Uint8Array(T.length),SPW=new Uint8Array(T.length);
 const lv=id=>st.tree[id]||0;
 const unlocked=t=>t===0||lv('u'+t)>0;
 function newState(seed){
   return{v:2,seed,pixels:25,gems:0,purple:0,mined:0,sel:0,time:0,golden:false,
-    typ:T.map(()=>({cnt:0,hand:0})),tree:{core:1},L:{x:SX,y:SY},found:[]};
+    typ:T.map(()=>({cnt:0,hand:0})),tree:{core:1,u0:1},L:{x:SX,y:SY},found:[]};
 }
 function recalc(){
   for(let t=0;t<T.length;t++){
-    const p=lv('p'+t);ABL[t]=lv('a'+t);
+    const p=lv('p'+t);ABL[t]=lv('a'+t);SPW[t]=lv('x'+t)>0?1:0;
     let d=T[t].dmg*(1+0.5*p)*Math.pow(1.08,p)*(1+0.15*lv('dmg'));
     if(t===0)d*=1+0.25*ABL[0];
     DMG[t]=d;SPD[t]=T[t].spd*(1+0.05*p)*(1+0.08*lv('spd'));
   }
 }
-const ballCost=t=>Math.ceil(T[t].cost*Math.pow(1.08,st.typ[t].cnt)*(1-0.05*lv('disc')));
+const ballCost=t=>Math.ceil(T[t].cost*Math.pow(1.08,st.typ[t].cnt)*(1-0.05*lv('disc'))*(1-0.05*lv('c'+t)));
 const recallCd=l=>20/(1+0.5*l);
 
 function spawnBall(t,ang){
@@ -428,10 +430,14 @@ function breakPx(i,src){
   v*=1+0.25*lv('val');
   if(src===MIDAS)v*=3+0.5*ABL[MIDAS];
   st.pixels+=v;st.mined++;
+  const of=flags[i];
   mat[i]=0;flags[i]=1;dk[i]=0;
   if(m===ART){const o=obj[i];obj[i]=0;const a=artifacts[o-1];if(a){a.left--;if(a.left<=0&&!a.found)artifactFound(a);}}
   if(m===GOLD)goldenFound();
   lightAround(x,y);mmBump(x,y);
+  if((of&4)&&SPW[3])poisonAround(x,y);
+  if((of&2)&&SPW[7]&&shatterN<shatterQ.length)shatterQ[shatterN++]=i;
+  if(src===MIDAS&&SPW[12]&&Math.random()<0.0015){st.gems+=1;gemsPending++;}
   if(x>0&&mat[i-1]===0&&!(flags[i-1]&1))exploreCave(i-1);
   if(x<W-1&&mat[i+1]===0&&!(flags[i+1]&1))exploreCave(i+1);
   if(y>0&&mat[i-W]===0&&!(flags[i-W]&1))exploreCave(i-W);
@@ -480,22 +486,30 @@ function beam(b,A,d){
 const CHAOS_POOL=[1,2,3,4,5,7,9,12];
 function ability(t,A,b,i,cx,cy,d){
   switch(t){
+    case 0:{const r=damage(i,d,0);if(SPW[0]&&mat[i]&&Math.random()<0.25)damage(i,d,0);return r;}
     case 1:{const r=damage(i,d,0);const ax=Math.abs(b.vx)>0.5?Math.sign(b.vx):0,ay=Math.abs(b.vy)>0.5?Math.sign(b.vy):0;
-      for(let k=1;k<=A;k++){const x=cx+ax*k,y=cy+ay*k;if(x<0||y<0||x>=W||y>=H)break;const j=y*W+x;if(mat[j])damage(j,d*0.6,0);}return r;}
-    case 2:{const r=damage(i,d,0);area(cx,cy,1.5+A*0.5,d*0.7,0,i);return r;}
+      for(let k=1;k<=A;k++){const x=cx+ax*k,y=cy+ay*k;if(x<0||y<0||x>=W||y>=H)break;const j=y*W+x;if(mat[j])damage(j,d*0.6,0);}
+      if(SPW[1])for(let k=1;k<=3;k++)for(const sg of[1,-1]){const x=cx-ay*k*sg,y=cy+ax*k*sg;if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;if(mat[j])damage(j,d*0.6,0);}
+      return r;}
+    case 2:{const r=damage(i,d,0);area(cx,cy,1.5+A*0.5,d*0.7,0,i);if(r&&SPW[2]&&Math.random()<0.5)area(cx,cy,2.5,d*0.5,0,-1);return r;}
     case 3:{const r=damage(i,d,0);poisonAround(cx,cy);return r;}
     case 4:{const r=damage(i,d,0);chain(cx,cy,2+A,6+A,d*0.6);return r;}
     case 5:{const r=damage(i,d,0);if(!(b.cd>0)){split(b,1+(A>>1),d*0.5,1.2+0.25*A);b.cd=0.35;}return r;}
+    case 6:{const r=damage(i,d,0);if(SPW[6]){const hz=Math.abs(b.vx)>Math.abs(b.vy);for(const sg of[1,-1]){const x=hz?cx:cx+sg,y=hz?cy+sg:cy;if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;if(mat[j])damage(j,d,0);}}return r;}
     case 7:{const r=damage(i,d,0);freezeAround(cx,cy,1+A*0.5);return r;}
-    case 9:{const r=damage(i,d,0);b.hits=(b.hits||0)+1;if(b.hits>=Math.max(3,12-A)){b.hits=0;explode(cx,cy,6+A*1.5,d*2.5);}return r;}
+    case 9:{const r=damage(i,d,0);b.hits=(b.hits||0)+1;if(b.hits>=Math.max(3,12-A)){b.hits=0;explode(cx,cy,6+A*1.5,d*2.5);if(SPW[9])split(b,3,d,1.6);}return r;}
     case 12:return damage(i,d,MIDAS);
-    case 14:{const p=CHAOS_POOL[(Math.random()*CHAOS_POOL.length)|0];if(p===9){if(Math.random()<0.15)explode(cx,cy,5+A,d*2);return damage(i,d,0);}return ability(p,A,b,i,cx,cy,d);}
-    case 15:{const r=damage(i,d,0);b.hits++;if(b.hits>=30+15*A)b.dead=true;return r;}
+    case 14:{const rounds=SPW[14]?2:1;let r=false;for(let q=0;q<rounds;q++){const p=CHAOS_POOL[(Math.random()*CHAOS_POOL.length)|0];
+      if(p===9){if(Math.random()<0.15)explode(cx,cy,5+A,d*2);r=damage(i,d,0)||r;}else r=ability(p,A,b,i,cx,cy,q?d*0.5:d)||r;}return r;}
+    case 15:{const r=damage(i,d,0);b.hits++;if(!SPW[15]&&b.hits>=30+15*A)b.dead=true;return r;}
     default:return damage(i,d,0);
   }
 }
 function onHit(b,i,cx,cy){
-  if(b.mini)return damage(i,b.dm,b.src);
+  if(b.mini){
+    if(b.t===5&&SPW[5]&&!b.g&&miniCount<MAXMINI&&Math.random()<0.25){const a=Math.random()*Math.PI*2;balls.push({t:5,x:b.x,y:b.y,vx:Math.cos(a),vy:Math.sin(a),mini:true,dm:b.dm,sp:b.sp,life:b.life,src:0,g:1});miniCount++;}
+    return damage(i,b.dm,b.src);
+  }
   const t=b.t;let d=DMG[t];const c=lv('crit');
   if(c&&Math.random()<0.03*c)d*=5;
   return ability(t,ABL[t],b,i,cx,cy,d);
@@ -503,11 +517,17 @@ function onHit(b,i,cx,cy){
 
 // ================= SIMULATION =================
 function seekTarget(b,A){
-  const R=25+8*A,bx=b.x|0,by=b.y|0;let best=1e9,tx=-1,ty=-1;
-  for(let dy=-R;dy<=R;dy+=2){const y=by+dy;if(y<0||y>=H)continue;const r=y*W;
-    for(let dx=-R;dx<=R;dx+=2){const x=bx+dx;if(x<0||x>=W)continue;const m=mat[r+x];
-      if(m>=ORE){const dd=dx*dx+dy*dy;if(dd<best){best=dd;tx=x;ty=y;}}}}
+  const hunt=SPW[8],R=(25+8*A)*(hunt?2:1),st2=hunt?3:2,bx=b.x|0,by=b.y|0;let best=1e9,tx=-1,ty=-1,bg=1e9,gx=-1,gy=-1;
+  for(let dy=-R;dy<=R;dy+=st2){const y=by+dy;if(y<0||y>=H)continue;const r=y*W;
+    for(let dx=-R;dx<=R;dx+=st2){const x=bx+dx;if(x<0||x>=W)continue;const m=mat[r+x];
+      if(m>=ORE){const dd=dx*dx+dy*dy;if(dd<best){best=dd;tx=x;ty=y;}if(hunt&&m===GEM&&dd<bg){bg=dd;gx=x;gy=y;}}}}
+  if(hunt&&gx>=0){tx=gx;ty=gy;}
   b.tx=tx;b.ty=ty;
+}
+function storm(b){
+  const d=DMG[4]*1.5;
+  for(let k=0;k<12;k++){const x=(b.x+(Math.random()*2-1)*25)|0,y=(b.y+(Math.random()*2-1)*25)|0;if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;
+    if(fx.length<300)fx.push({k:'zap',x1:x+.5+(Math.random()-.5)*6,y1:y-8,x2:x+.5,y2:y+.5,life:0.2,max:0.2});if(mat[j])damage(j,d,0);}
 }
 function steer(b,tx,ty,rate){
   const want=Math.atan2(ty-b.y,tx-b.x),cur=Math.atan2(b.vy,b.vx);let df=want-cur;
@@ -522,10 +542,12 @@ function stepBalls(dt){
     if(b.mini){b.life-=dt;if(b.life<=0){balls[k]=balls[balls.length-1];balls.pop();miniCount--;continue;}sp=b.sp;}
     else{
       const t=b.t,A=ABL[t];sp=SPD[t];b.cd-=dt;
+      if(t===4&&SPW[4]){b.pt-=dt;if(b.pt<=0){b.pt=3;storm(b);}}
+      else if(t===10&&SPW[10]){b.pt-=dt;if(b.pt<=0){b.pt=2;area(b.x|0,b.y|0,4,DMG[10],0,-1);if(fx.length<300)fx.push({k:'ring',x:b.x,y:b.y,r:4,life:0.3,max:0.3});}}
       if(t===8){b.seekT-=dt;if(b.seekT<=0){b.seekT=0.5;seekTarget(b,A);}if(b.tx>=0)steer(b,b.tx+.5,b.ty+.5,4*dt);}
-      else if(t===11){b.pt-=dt;if(b.pt<=0){b.pt=Math.max(0.5,2.5-0.2*A);beam(b,A,DMG[t]*0.8);}}
-      else if(t===13){b.pt-=dt;if(b.pt<=0){b.pt=0.12;area(b.x|0,b.y|0,2+0.7*A,DMG[t]*0.5,0,-1);}}
-      else if(t===GOLDB){if(!st.golden)steer(b,golden.x+.5,golden.y+.5,1.3*dt);
+      else if(t===11){b.pt-=dt;if(b.pt<=0){b.pt=Math.max(0.5,2.5-0.2*A);for(let q=SPW[11]?3:1;q>0;q--)beam(b,A,DMG[t]*0.8);}}
+      else if(t===13){b.pt-=dt;if(b.pt<=0){b.pt=0.12;area(b.x|0,b.y|0,2+0.7*A,DMG[t]*0.5,0,-1);}if(SPW[13]){b.p2=(b.p2??4)-dt;if(b.p2<=0){b.p2=8;explode(b.x|0,b.y|0,(2+0.7*A)*3,DMG[t]*2);}}}
+      else if(t===GOLDB){if(!st.golden)steer(b,golden.x+.5,golden.y+.5,(SPW[15]?3.5:1.3)*dt);
         if(Math.random()<0.3&&particles.length<900&&onScreen(b.x,b.y))particles.push({x:b.x,y:b.y,vx:0,vy:0,life:0.5,c:'#ffe25a'});}
     }
     let dist=sp*dt;
@@ -556,6 +578,11 @@ function stepBalls(dt){
       }
     }
   }
+}
+const shatterQ=new Int32Array(20000);let shatterN=0;
+function stepShatter(){
+  const n=shatterN;shatterN=0;const list=shatterQ.slice(0,n),d=DMG[7]*2;
+  for(const i of list){const x=i%W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W]){if(j<0||j>=N)continue;if(mat[j]&&(flags[j]&2))damage(j,d,0);}}
 }
 let poisonT=0;
 function stepPoison(dt){
@@ -854,36 +881,49 @@ const GLOB={
  xray:{n:'X-Ray Goggles',ic:'👁',max:2,cost:()=>({g:1}),d:l=>['Buried gems twinkle in the dark (Lv1), treasure too (Lv2).','Buried gems twinkle in the dark.','Buried gems and treasure show through the dark.'][l]},
 };
 function addNode(id,x,y,req,o){const n=Object.assign({},o,{id,x:Math.round(x),y:Math.round(y),req});TREE.push(n);TI[id]=n;return n;}
+const SPEC=[
+ ['Echo','25% chance to hit the same pixel twice.'],
+ ['Crossfire','Every hit also stabs 3 pixels out to both sides.'],
+ ['Aftershock','Breaking a pixel can set off a second smash.'],
+ ['Plague','Poisoned pixels burst when they break and poison everything next to them.'],
+ ['Thunderstorm','Every 3 seconds, lightning strikes 12 pixels around the ball.'],
+ ['Family Tree','Mini balls can split into even more mini balls.'],
+ ['Tunnel Bore','Drills a tunnel 3 pixels wide.'],
+ ['Shatter','Breaking a frozen pixel cracks the frozen pixels next to it, in a chain.'],
+ ['Treasure Hunter','Senses twice as far and goes for gems first.'],
+ ['Cluster Bomb','Every explosion throws out 3 mini bombs.'],
+ ['Haunting Howl','Every 2 seconds it howls, hurting everything around it.'],
+ ['Spectrum','Fires 3 lasers at once.'],
+ ['Lucky Strike','Pixels it breaks have a tiny chance to give you a gem.'],
+ ['Supermassive','Every 8 seconds it pulses and swallows a huge area.'],
+ ['Pure Chaos','Uses two random powers on every hit.'],
+ ['Homing Instinct','Never breaks, and the Golden Pixel pulls it much harder.'],
+];
+const SPEC_AT=3; // ability level that makes the special power appear
 (function buildTree(){
-  const C=1100;
+  const C=1300,NS=18;
   addNode('core',C,C,[],{kind:'g',...GLOB.core});
-  const SP=[
-    {g:['dmg'],b:[1,6]},{g:['spd'],b:[2,9]},{g:['val'],b:[3,7]},{g:['recall'],b:[4,11]},
-    {g:['disc'],b:[5,14]},{g:['crit'],b:[8,10]},{g:['multi'],b:[12,13]},{g:['auto','xray'],b:[GOLDB]},
-  ];
   const put=(a,r,side)=>[C+Math.cos(a)*r-Math.sin(a)*side,C+Math.sin(a)*r+Math.cos(a)*side];
-  const ballNodes=(t,a,r,req)=>{
-    const tn=T[t];
-    addNode('u'+t,...put(a,r,0),req,{kind:'u',t,n:`${tn.n} Ball`,max:1,cost:()=>({g:2}),d:()=>tn.d});
-    addNode('a'+t,...put(a,r+65,-90),['u'+t],{kind:'a',t,n:`${tn.n}: ${tn.ab}`,max:10,cost:()=>({g:1}),d:l=>`${tn.ab} Lv${l}: ${tn.abd(l)}`});
-    addNode('p'+t,...put(a,r+65,90),['u'+t],{kind:'p',t,n:`${tn.n}: Power`,max:10,cost:()=>({g:1}),d:l=>`+50% damage and +5% speed per level. (now Lv${l})`});
-  };
-  SP.forEach((s,k)=>{
-    const a=-Math.PI/2+k*Math.PI/4;
-    addNode(s.g[0],...put(a,150,0),['core'],{kind:'g',...GLOB[s.g[0]]});
-    if(s.g[1])addNode(s.g[1],...put(a,215,95),[s.g[0]],{kind:'g',...GLOB[s.g[1]]});
-    let req=[s.g[0]];
-    s.b.forEach((t,j)=>{ballNodes(t,a,j===0?290:500,req);req=['u'+t];});
-  });
-  const t0=T[0],a0=-Math.PI/2-Math.PI/8;
-  addNode('a0',...put(a0,235,0),['core'],{kind:'a',t:0,n:'Basic: Sturdy',max:10,cost:()=>({g:1}),d:l=>`Sturdy Lv${l}: ${t0.abd(l)}`});
-  addNode('p0',...put(a0+Math.PI/4,235,0),['core'],{kind:'p',t:0,n:'Basic: Power',max:10,cost:()=>({g:1}),d:l=>`+50% damage and +5% speed per level. (now Lv${l})`});
+  const G1=['dmg','spd','val','crit','disc'],G2=['recall','multi','auto','xray'];
+  let t=0;
+  for(let k=0;k<NS;k++){
+    const a=-Math.PI/2+k*2*Math.PI/NS;
+    if(k===0||k===9){let req=['core'];(k===0?G1:G2).forEach((id,j)=>{addNode(id,...put(a,150+j*100,0),req,{kind:'g',...GLOB[id]});req=[id];});continue;}
+    const tn=T[t],tt=t;
+    addNode('u'+t,...put(a,420,0),['core'],{kind:'u',t,n:`${tn.n} Ball`,max:1,cost:()=>({g:tt===0?0:2}),d:()=>tn.d});
+    addNode('p'+t,...put(a,510,-45),['u'+t],{kind:'p',t,n:`${tn.n}: Power`,max:10,cost:()=>({g:1}),d:l=>`+50% damage and +5% speed per level. (now Lv${l})`});
+    addNode('a'+t,...put(a,510,45),['u'+t],{kind:'a',t,n:`${tn.n}: ${tn.ab}`,max:10,cost:()=>({g:1}),d:l=>`${tn.ab} Lv${l}: ${tn.abd(l)}${l<SPEC_AT?`<br><i style="color:#ffd54a">Something special appears at Lv${SPEC_AT}…</i>`:''}`});
+    addNode('c'+t,...put(a,600,-45),['p'+t],{kind:'c',t,n:`${tn.n}: Cheaper`,max:5,cost:()=>({g:1}),d:l=>`${tn.n} balls cost 5% less. (now ${l*5}% off)`});
+    addNode('x'+t,...put(a,600,45),['a'+t],{kind:'x',t,appear:'a'+t,n:`★ ${tn.n}: ${SPEC[t][0]}`,max:1,cost:()=>({g:1}),d:()=>`Special power! ${SPEC[tt][1]}`});
+    t++;
+  }
 })();
 const treeEl=document.getElementById('tree'),tworld=document.getElementById('tworld'),tscroll=document.getElementById('tscroll'),tinfo=document.getElementById('tinfo'),tlines=document.getElementById('tlines');
-let treeSel='p0';
+let treeSel='u0';
 function nodeState(n){
   const l=lv(n.id);
   if(l>0)return l>=n.max?'max':'have';
+  if(n.appear&&lv(n.appear)<SPEC_AT)return 'hidden';
   if(n.req.every(r=>lv(r)>0))return 'avail';
   if(n.req.some(r=>lv(r)>0||TI[r].req.every(q=>lv(q)>0)))return 'hint';
   return 'hidden';
@@ -892,14 +932,14 @@ function canBuy(n){const l=lv(n.id);if(l>=n.max)return false;if(!n.req.every(r=>
 function costText(c){return(`${c.g?c.g+'💎':''}${c.g&&c.p?' + ':''}${c.p?c.p+'◆':''}`)||'free';}
 function nodeIcon(n){
   if(n.kind==='g')return`<div class="ti" style="background:#3a2d60">${n.ic}</div>`;
-  return`<div class="ti" style="${dotStyle(n.t)}">${n.kind==='a'?'★':n.kind==='p'?'▲':''}</div>`;
+  return`<div class="ti" style="${dotStyle(n.t)}">${{a:'◆',p:'▲',c:'%',x:'★'}[n.kind]||''}</div>`;
 }
 function renderTree(){
   let h='',lines='';
   for(const n of TREE){
     const s=nodeState(n);if(s==='hidden')continue;
     for(const r of n.req){const p=TI[r];const on=lv(r)>0&&lv(n.id)>0;lines+=`<line x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}" stroke="${on?'#5fd36a':'#4a4170'}" stroke-width="${on?4:2}" ${s==='hint'?'stroke-dasharray="4 6"':''}/>`;}
-    const l=lv(n.id),cls=s+((s==='avail'||s==='have')&&canBuy(n)?' can':'')+(treeSel===n.id?' sel':'');
+    const l=lv(n.id),cls=(n.kind==='x'?'spec ':'')+s+((s==='avail'||s==='have')&&canBuy(n)?' can':'')+(treeSel===n.id?' sel':'');
     h+=`<div class="tn ${cls}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px">${s==='hint'?'<div class="ti">?</div>':nodeIcon(n)}${s!=='hint'&&n.max>1?`<div class="tl">${l}/${n.max}</div>`:''}${n.kind==='u'&&s!=='hint'&&!l?'<div class="tb">🔒</div>':''}</div>`;
   }
   tlines.innerHTML=lines;
@@ -925,6 +965,8 @@ function buyNode(n){
   recalc();
   if(n.kind==='u'){st.sel=n.t;buildBar();toast(`Unlocked the ${T[n.t].n} ball!`,'gem');fanfare();}
   else blip(660+lv(n.id)*40,0.08,'triangle',0.06);
+  if(n.kind==='a'&&lv(n.id)===SPEC_AT){toast(`★ A special power appeared for the ${T[n.t].n} ball!`,'gold');fanfare();}
+  if(n.kind==='x'){toast(`★ ${SPEC[n.t][0]} unlocked!`,'gold');fanfare();}
   updateBar();treeAffordKey='';renderTree();
 }
 const ttip=document.getElementById('ttip');
@@ -949,7 +991,7 @@ addEventListener('pointermove',e=>{if(!tdrag.on)return;const dx=e.clientX-tdrag.
 addEventListener('pointerup',()=>{tdrag.on=false;setTimeout(()=>tdrag.moved=false,0);});
 function toggleTree(){
   treeEl.classList.toggle('open');tipId=null;ttip.style.display='none';
-  if(treeEl.classList.contains('open')){treeAffordKey='';renderTree();tscroll.scrollLeft=1100-tscroll.clientWidth/2;tscroll.scrollTop=1100-tscroll.clientHeight/2;}
+  if(treeEl.classList.contains('open')){treeAffordKey='';renderTree();tscroll.scrollLeft=1300-tscroll.clientWidth/2;tscroll.scrollTop=1300-tscroll.clientHeight/2;}
 }
 document.getElementById('tClose').onclick=()=>toggleTree();
 let treeAffordKey='';
@@ -980,8 +1022,8 @@ function showHelp(first){
   <h2>How to play</h2><ul>
   <li><b>Click</b> to shoot a ball from your launcher toward the cursor. <b>Hold</b> to rapid-fire.</li>
   <li>Every broken pixel gives <b style="color:#ffb05a">◼ pixels</b>, which you spend on more balls.</li>
-  <li>Lone <b style="color:#ff6ef0">pink gem pixels</b> are hidden around the world, spread far apart. Break one to collect it.</li>
-  <li>Spend gems in the <b>🌳 Tech Tree</b>: every upgrade costs <b>1 gem</b>, and new balls cost <b>2 gems</b>. Hover a node to read what it does.</li>
+  <li>Rare <b style="color:#ff6ef0">pink gem pixels</b> are hidden around the world, spread far apart. Break one to collect it.</li>
+  <li>Spend gems in the <b>🌳 Tech Tree</b>: every upgrade costs <b>1 gem</b>, and new balls cost <b>2 gems</b>. Every ball has its own little tree. Get its ability to level 3 and a secret <b style="color:#ffd54a">★ special power</b> appears!</li>
   <li><b>↩ Recall</b> pulls every ball back into your hand so you can shoot them somewhere better for free.</li>
   <li>Gold <b>ore</b> is worth 10x. 39 <b>treasures</b> are buried in the dark. The <b>Golden Ball</b> gets pulled toward the Golden Pixel!</li>
   <li><b>Right-click</b> (or ⌖ Launcher) an open spot to move your launcher.</li></ul>
@@ -1024,7 +1066,7 @@ function loop(now){
   if(pdown&&!pdown.moved&&now-pdown.t>260){pdown.rapid=true;fireT-=dt;if(fireT<=0){fireT=0.09;const[wx,wy]=s2w(mouse.x,mouse.y);shoot(wx,wy);}}
   const au=lv('auto');if(au){autoT-=dt;if(autoT<=0){autoT=3/(1+au*0.6);const a=Math.random()*7;shoot(st.L.x+Math.cos(a)*10,st.L.y+Math.sin(a)*10);}}
   frostMult=2+0.4*ABL[7];
-  stepBalls(dt);stepPoison(dt);
+  stepBalls(dt);stepPoison(dt);stepShatter();
   if(gemsPending||purpPending){gemToastT-=dt;if(gemToastT<=0){toast(`${gemsPending?'+'+gemsPending+'💎 ':''}${purpPending?'+'+purpPending+'◆':''}`,'gem');gemsPending=0;purpPending=0;gemToastT=1.5;}}
   ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
   renderWorld();renderBalls();renderFx(dt);renderLauncher();
@@ -1042,7 +1084,7 @@ function start(){
   const t0=performance.now();
   generate(seed);
   if(data&&data.st){
-    st=Object.assign(newState(seed),data.st);st.tree=Object.assign({core:1},data.st.tree||{});
+    st=Object.assign(newState(seed),data.st);st.tree=Object.assign({core:1,u0:1},data.st.tree||{});
     st.typ=T.map((_,i)=>Object.assign({cnt:0,hand:0},(data.st.typ||[])[i]||{}));
     applyMask(data.mask||'');
     for(const a of artifacts)if((st.found||[]).includes(a.id))a.found=true;
