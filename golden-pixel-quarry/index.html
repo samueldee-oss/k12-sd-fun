@@ -275,7 +275,7 @@ function genChunk(cx,cy){
       const r=rnd();if(r<.25)x++;else if(r<.5)x--;else if(r<.75)y++;else y--;}}
   // rare lone gem pixels: at most one per 128x128 quarter of a chunk, kept away from its edges
   for(let qy=0;qy<2;qy++)for(let qx=0;qx<2;qx++){
-    if(rnd()>0.42)continue;
+    if(rnd()>0.7)continue;
     const x=x0+qx*128+20+((rnd()*88)|0),y=y0+qy*128+20+((rnd()*88)|0);
     if(!inC(x,y)||Math.hypot(x-SX,y-SY)<130)continue;
     const i=y*W+x,m=mat[i];if(m<1||m>8)continue;
