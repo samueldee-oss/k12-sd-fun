@@ -55,7 +55,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
-- 2026-12-02: Golden Pixel Quarry: darkness, OG-style tech tree with a mini tree and a hidden special power per ball, 1-gem upgrades, rare spread-out gems, Recall, Golden Ball. On branch `claude/golden-pixel-quarry`, not merged yet. Commit `COMMIT`.
+- 2026-12-02: Golden Pixel Quarry: darkness, OG-style tech tree with a mini tree and a hidden special power per ball, 1-gem upgrades, rare spread-out gems, Recall, Golden Ball. On branch `claude/golden-pixel-quarry`, not merged yet. Commit `04b2048`.
 - 2026-12-01: New game Golden Pixel Quarry (`golden-pixel-quarry/`), like the Steam game 10 Million Pixels with more ball types and upgrades; on the dashboard with a recorded icon and a Home Screen app. Commit `56efe41`.
 - 2026-11-21: Tiny Realms: Gloopa Blobs have Skewer: every kill lets them attack again, chaining as long as they keep killing (the AI uses it too). Commit `c152f92`.
 - 2026-11-21: Tiny Realms: Cloaks get an Infiltrate button for nearby enemy cities that says why it can't be used (a unit is standing in the city, at peace, too far, no moves); Cloaks can no longer infiltrate friends at peace. Commit `e290ae2`.
