@@ -55,7 +55,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
-- 2026-12-02: Golden Pixel Quarry: gems a bit more common (about 4,100 in the 100M world, was about 2,500). Commit `COMMIT`.
+- 2026-12-02: Golden Pixel Quarry: gems a bit more common (about 4,100 in the 100M world, was about 2,500). Commit `7754640`.
 - 2026-12-02: Golden Pixel Quarry: the mined percentage now leaves out unbreakable mosaics and hidden caves; you can zoom out to see the whole world (far zooms sample one world pixel per screen pixel). Commit `b703918`.
 - 2026-12-02: Golden Pixel Quarry is now 100 million pixels, generated in chunks on demand, with chunked saves (old 10M saves start over). Auto-Launcher has an on/off switch (top bar or F). Commit `b097c42`.
 - 2026-12-02: Golden Pixel Quarry: buried pixel-art treasures are now invincible bright-white mosaics, collected when about 85% of their outline is dug out. Commit `ad76ca0`.
