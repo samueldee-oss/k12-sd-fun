@@ -69,6 +69,12 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
 #tinfo .d{flex:1;line-height:1.45;color:#ccd}
 #tinfo h3{color:#fff;font-size:16px}
 #tinfo .buy{font-size:15px;padding:10px 18px}
+#ttip{position:fixed;z-index:9;pointer-events:none;display:none;max-width:290px;background:#120d22f6;border:2px solid #ff6ef0;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.45;color:#dde;box-shadow:0 6px 20px #000a}
+#ttip h4{color:#fff;font-size:14px;margin-bottom:3px}
+#ttip .lv{color:#889;font-weight:400;font-size:11px}
+#ttip .nx{color:#9f9}
+#ttip .ct{margin-top:5px;color:#ff9cf0;font-weight:700}
+#ttip .ct.no{color:#f88}
 #toasts{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 .toast{background:#1d1833ee;border:2px solid #6a5aa8;border-radius:8px;padding:6px 12px;font-size:13px;animation:tin .25s ease-out}
 .toast.gold{border-color:#ffd54a;color:#ffe9a0}
@@ -102,7 +108,6 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
   <span class="logo">✦ GOLDEN PIXEL QUARRY</span>
   <span class="st px" title="Pixels (buy balls)">◼ <b id="sPx">0</b></span>
   <span class="st gm" title="Pink gems (tech tree)">💎 <b id="sGem">0</b></span>
-  <span class="st pu" title="Purple pixels (unlock balls)">◆ <b id="sPu">0</b></span>
   <span class="st" title="Balls out">● <b id="sBalls">0</b></span>
   <span class="st" title="Pixels mined">⛏ <b id="sMined">0</b> <span id="sPct"></span></span>
   <span class="st" title="Treasures">🏺 <b id="sArt">0</b></span>
@@ -123,10 +128,11 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
 <div id="hint">Click: shoot · Hold: rapid fire · Drag: look around · Wheel: zoom · Right-click: move launcher · T: tech tree · R: recall</div>
 <div id="panel"><div id="phead"><span>🏺 Treasures &amp; Save</span><span class="sp"></span><button id="pClose">✕</button></div><div id="pbody"></div></div>
 <div id="tree">
-  <div id="thead"><span class="t">🌳 TECH TREE</span><span class="gm">💎 <b id="tG">0</b> gems</span><span class="pu">◆ <b id="tP">0</b> purple</span><span style="color:#889;font-size:12px">Pink gems buy upgrades. Rare purple pixels unlock new balls. Drag to look around. Click a glowing node twice to buy.</span><span class="sp"></span><button id="tClose">✕ Close (T)</button></div>
+  <div id="thead"><span class="t">🌳 TECH TREE</span><span class="gm">💎 <b id="tG">0</b> gems</span><span style="color:#889;font-size:12px">Every upgrade costs 1 gem, new balls cost 2. Hover a node to read it. Drag to look around. Click a glowing node twice to buy.</span><span class="sp"></span><button id="tClose">✕ Close (T)</button></div>
   <div id="tscroll"><div id="tworld"><svg id="tlines" width="2200" height="2200"></svg></div></div>
   <div id="tinfo"></div>
 </div>
+<div id="ttip"></div>
 <div id="toasts"></div>
 <div id="ov"><div class="box" id="ovbox"><h1>Golden Pixel Quarry</h1><p>Generating 10,000,000 pixels…</p></div></div>
 
@@ -226,19 +232,14 @@ function generate(sd){
   }
   const r16=()=>(rnd()*16)|0;
   for(let k=0;k<7500;k++)cluster(rnd,(rnd()*W)|0,(rnd()*H)|0,8+((rnd()*22)|0),ORE,r16,2);
-  // pink gem pixels: lots of them (and a ring of them near the start)
-  for(let k=0;k<15000;k++){
-    let x,y;
-    if(k<40){const a=rnd()*Math.PI,r=30+rnd()*200;x=(SX+Math.cos(a)*r)|0;y=(SY+Math.sin(a)*r)|0;}
-    else{x=(rnd()*W)|0;y=(rnd()*H)|0;}
-    const hue=(rnd()*4)|0;cluster(rnd,x,y,4+((rnd()*11)|0),GEM,()=>hue,2);
-  }
-  // rare purple upgrade pixels
-  for(let k=0;k<2200;k++){
-    let x,y;
-    if(k<5){const a=0.3+rnd()*2.5,r=90+rnd()*200;x=(SX+Math.cos(a)*r)|0;y=(SY+Math.sin(a)*r)|0;}
-    else{x=(rnd()*W)|0;y=(rnd()*H)|0;}
-    cluster(rnd,x,y,2+((rnd()*4)|0),PURP,r16,4);
+  // pink gem pixels: single pixels, spread out on a 60x60 grid (one per cell at most), none right by the start
+  const GC=60;
+  for(let gy=0;gy<H;gy+=GC)for(let gx=0;gx<W;gx+=GC){
+    if(rnd()>0.85)continue;
+    const x=gx+4+((rnd()*(GC-8))|0),y=gy+4+((rnd()*(GC-8))|0);
+    if(x<=0||y<=0||x>=W-1||y>=H-1||Math.hypot(x-SX,y-SY)<75)continue;
+    const i=y*W+x,h=mat[i];if(h<1||h>8)continue;
+    shade[i]=(h<<4)|((rnd()*4)|0);mat[i]=GEM;hp[i]=Math.min(65535,hp[i]*2);
   }
   artifacts=[];
   for(let k=0;k<TPLS.length*3;k++){
@@ -575,19 +576,19 @@ function stepPoison(dt){
 // ================= EVENTS =================
 function artifactFound(a){
   a.found=true;const nm=TPLS[a.t].n;
-  const g=10+Math.round(a.total/4),pu=2,p=Math.round(a.total*20*depthMul(a.x,a.y));
-  st.gems+=g;st.purple+=pu;st.pixels+=p;st.found.push(a.id);
-  toast(`🏺 Unearthed: ${nm}! +${g}💎 +${pu}◆ +${fmt(p)}◼`,'gold');fanfare();
+  const g=3,p=Math.round(a.total*20*depthMul(a.x,a.y));
+  st.gems+=g;st.pixels+=p;st.found.push(a.id);
+  toast(`🏺 Unearthed: ${nm}! +${g}💎 +${fmt(p)}◼`,'gold');fanfare();
   fx.push({k:'text',x:a.x+a.sc*4,y:a.y,s:nm+'!',life:2.5,max:2.5});
 }
 function goldenFound(){
-  if(st.golden)return;st.golden=true;st.gems+=500;st.purple+=20;st.pixels+=1e6;
+  if(st.golden)return;st.golden=true;st.gems+=25;st.pixels+=1e6;
   fanfare();setTimeout(fanfare,350);setTimeout(fanfare,700);
   for(let k=0;k<200;k++)particles.push({x:golden.x+.5,y:golden.y+.5,vx:(Math.random()-0.5)*160,vy:(Math.random()-0.9)*160,life:1.5+Math.random(),c:`hsl(${45+Math.random()*20},100%,${55+Math.random()*30}%)`});
   showOverlay(`<h1>★ You found the Golden Pixel! ★</h1>
   <p>Out of 10,000,000 pixels, your balls dug out the one that shines.</p>
   <h2>Your dig</h2><ul><li>Pixels mined: <b>${st.mined.toLocaleString()}</b></li><li>Balls bought: <b>${st.typ.reduce((a,t)=>a+t.cnt,0)}</b></li><li>Treasures found: <b>${artifacts.filter(a=>a.found).length} / ${artifacts.length}</b></li><li>Time: <b>${Math.round(st.time/60)} min</b></li></ul>
-  <p style="margin-top:8px">Reward: <b>+500💎 +20◆ +1M◼</b>. Keep digging to find every treasure, or start a new world from the 🏺 panel.</p>
+  <p style="margin-top:8px">Reward: <b>+25💎 +1M◼</b>. Keep digging to find every treasure, or start a new world from the 🏺 panel.</p>
   <button class="go" onclick="hideOverlay()">Keep digging</button>`);
 }
 
@@ -826,7 +827,7 @@ const panel=document.getElementById('panel'),pbody=document.getElementById('pbod
 function togglePanel(){panel.classList.toggle('open');if(panel.classList.contains('open'))buildPanel();}
 document.getElementById('pClose').onclick=()=>panel.classList.remove('open');
 function buildPanel(){
-  let h=`<p style="margin-bottom:8px;color:#aab">Treasures are buried in the dark somewhere in the 10 million pixels. Dig out every pixel of one to collect it (+gems, +purple). There are 3 of each.</p><div class="arts">`;
+  let h=`<p style="margin-bottom:8px;color:#aab">Treasures are buried in the dark somewhere in the 10 million pixels. Dig out every pixel of one to collect it (+3 gems). There are 3 of each.</p><div class="arts">`;
   TPLS.forEach((tp,k)=>{const got=artifacts.filter(a=>a.t===k&&a.found).length;h+=`<div class="art ${got?'':'no'}"><canvas width="10" height="10" data-tpl="${k}"></canvas>${got?tp.n:'???'}<br><b>${got}/3</b></div>`;});
   h+=`</div><div class="row" style="margin-top:10px"><h4>Save</h4><p>The game saves by itself every 30 seconds. World seed: ${st.seed}</p><button data-act="save">Save now</button> <button data-act="reset">New world (erase save)</button></div>`;
   pbody.innerHTML=h;
@@ -842,15 +843,15 @@ pbody.addEventListener('click',e=>{
 const TREE=[],TI={};
 const GLOB={
  core:{n:'Quarry Core',ic:'✦',max:1,cost:()=>({g:0}),d:()=>'Where your dig begins. Everything grows out from here.'},
- dmg:{n:'Heavy Hits',ic:'⚔',max:15,cost:l=>({g:Math.ceil(4*Math.pow(1.5,l))}),d:l=>`All balls +15% damage. (now +${l*15}%)`},
- spd:{n:'Momentum',ic:'➤',max:10,cost:l=>({g:Math.ceil(4*Math.pow(1.6,l))}),d:l=>`All balls +8% speed. (now +${l*8}%)`},
- val:{n:'Pixel Value',ic:'◼',max:15,cost:l=>({g:Math.ceil(5*Math.pow(1.55,l))}),d:l=>`+25% pixels from everything you break. (now +${l*25}%)`},
- recall:{n:'Quick Recall',ic:'↩',max:5,cost:l=>({g:Math.ceil(6*Math.pow(1.7,l))}),d:l=>`Recall gets ready faster. (now every ${recallCd(l).toFixed(0)}s)`},
- disc:{n:'Bargain Bin',ic:'%',max:8,cost:l=>({g:Math.ceil(8*Math.pow(1.8,l))}),d:l=>`Balls cost 5% less. (now ${l*5}% off)`},
- crit:{n:'Critical Hits',ic:'✸',max:10,cost:l=>({g:Math.ceil(8*Math.pow(1.6,l))}),d:l=>`3% chance per level for a 5x hit. (now ${l*3}%)`},
- multi:{n:'Multishot',ic:'⁂',max:4,cost:l=>({g:[25,60,140,300][l],p:[1,2,4,6][l]}),d:l=>`Each shot fires an extra free ball. (now +${l})`},
- auto:{n:'Auto-Launcher',ic:'⚙',max:8,cost:l=>({g:Math.ceil(10*Math.pow(1.7,l))}),d:l=>l?`Buys and fires your selected ball every ${(3/(1+l*0.6)).toFixed(1)}s.`:'Buys and fires your selected ball by itself.'},
- xray:{n:'X-Ray Goggles',ic:'👁',max:2,cost:l=>({g:[20,60][l],p:[1,3][l]}),d:l=>['Buried gems twinkle in the dark (Lv1), treasure too (Lv2).','Buried gems twinkle in the dark.','Buried gems and treasure show through the dark.'][l]},
+ dmg:{n:'Heavy Hits',ic:'⚔',max:15,cost:()=>({g:1}),d:l=>`All balls +15% damage. (now +${l*15}%)`},
+ spd:{n:'Momentum',ic:'➤',max:10,cost:()=>({g:1}),d:l=>`All balls +8% speed. (now +${l*8}%)`},
+ val:{n:'Pixel Value',ic:'◼',max:15,cost:()=>({g:1}),d:l=>`+25% pixels from everything you break. (now +${l*25}%)`},
+ recall:{n:'Quick Recall',ic:'↩',max:5,cost:()=>({g:1}),d:l=>`Recall gets ready faster. (now every ${recallCd(l).toFixed(0)}s)`},
+ disc:{n:'Bargain Bin',ic:'%',max:8,cost:()=>({g:1}),d:l=>`Balls cost 5% less. (now ${l*5}% off)`},
+ crit:{n:'Critical Hits',ic:'✸',max:10,cost:()=>({g:1}),d:l=>`3% chance per level for a 5x hit. (now ${l*3}%)`},
+ multi:{n:'Multishot',ic:'⁂',max:4,cost:()=>({g:1}),d:l=>`Each shot fires an extra free ball. (now +${l})`},
+ auto:{n:'Auto-Launcher',ic:'⚙',max:8,cost:()=>({g:1}),d:l=>l?`Buys and fires your selected ball every ${(3/(1+l*0.6)).toFixed(1)}s.`:'Buys and fires your selected ball by itself.'},
+ xray:{n:'X-Ray Goggles',ic:'👁',max:2,cost:()=>({g:1}),d:l=>['Buried gems twinkle in the dark (Lv1), treasure too (Lv2).','Buried gems twinkle in the dark.','Buried gems and treasure show through the dark.'][l]},
 };
 function addNode(id,x,y,req,o){const n=Object.assign({},o,{id,x:Math.round(x),y:Math.round(y),req});TREE.push(n);TI[id]=n;return n;}
 (function buildTree(){
@@ -863,9 +864,9 @@ function addNode(id,x,y,req,o){const n=Object.assign({},o,{id,x:Math.round(x),y:
   const put=(a,r,side)=>[C+Math.cos(a)*r-Math.sin(a)*side,C+Math.sin(a)*r+Math.cos(a)*side];
   const ballNodes=(t,a,r,req)=>{
     const tn=T[t];
-    addNode('u'+t,...put(a,r,0),req,{kind:'u',t,n:`${tn.n} Ball`,max:1,cost:()=>({g:tn.gems,p:tn.pu}),d:()=>tn.d});
-    addNode('a'+t,...put(a,r+65,-90),['u'+t],{kind:'a',t,n:`${tn.n}: ${tn.ab}`,max:10,cost:l=>({g:Math.ceil((tn.gems*0.25+3)*Math.pow(1.4,l))}),d:l=>`${tn.ab} Lv${l}: ${tn.abd(l)}`});
-    addNode('p'+t,...put(a,r+65,90),['u'+t],{kind:'p',t,n:`${tn.n}: Power`,max:10,cost:l=>({g:Math.ceil((tn.gems*0.2+2)*Math.pow(1.35,l))}),d:l=>`+50% damage and +5% speed per level. (now Lv${l})`});
+    addNode('u'+t,...put(a,r,0),req,{kind:'u',t,n:`${tn.n} Ball`,max:1,cost:()=>({g:2}),d:()=>tn.d});
+    addNode('a'+t,...put(a,r+65,-90),['u'+t],{kind:'a',t,n:`${tn.n}: ${tn.ab}`,max:10,cost:()=>({g:1}),d:l=>`${tn.ab} Lv${l}: ${tn.abd(l)}`});
+    addNode('p'+t,...put(a,r+65,90),['u'+t],{kind:'p',t,n:`${tn.n}: Power`,max:10,cost:()=>({g:1}),d:l=>`+50% damage and +5% speed per level. (now Lv${l})`});
   };
   SP.forEach((s,k)=>{
     const a=-Math.PI/2+k*Math.PI/4;
@@ -875,8 +876,8 @@ function addNode(id,x,y,req,o){const n=Object.assign({},o,{id,x:Math.round(x),y:
     s.b.forEach((t,j)=>{ballNodes(t,a,j===0?290:500,req);req=['u'+t];});
   });
   const t0=T[0],a0=-Math.PI/2-Math.PI/8;
-  addNode('a0',...put(a0,235,0),['core'],{kind:'a',t:0,n:'Basic: Sturdy',max:10,cost:l=>({g:Math.ceil(3*Math.pow(1.4,l))}),d:l=>`Sturdy Lv${l}: ${t0.abd(l)}`});
-  addNode('p0',...put(a0+Math.PI/4,235,0),['core'],{kind:'p',t:0,n:'Basic: Power',max:10,cost:l=>({g:Math.ceil(2*Math.pow(1.35,l))}),d:l=>`+50% damage and +5% speed per level. (now Lv${l})`});
+  addNode('a0',...put(a0,235,0),['core'],{kind:'a',t:0,n:'Basic: Sturdy',max:10,cost:()=>({g:1}),d:l=>`Sturdy Lv${l}: ${t0.abd(l)}`});
+  addNode('p0',...put(a0+Math.PI/4,235,0),['core'],{kind:'p',t:0,n:'Basic: Power',max:10,cost:()=>({g:1}),d:l=>`+50% damage and +5% speed per level. (now Lv${l})`});
 })();
 const treeEl=document.getElementById('tree'),tworld=document.getElementById('tworld'),tscroll=document.getElementById('tscroll'),tinfo=document.getElementById('tinfo'),tlines=document.getElementById('tlines');
 let treeSel='p0';
@@ -905,7 +906,8 @@ function renderTree(){
   tworld.querySelectorAll('.tn').forEach(e=>e.remove());
   tworld.insertAdjacentHTML('beforeend',h);
   renderTreeInfo();
-  document.getElementById('tG').textContent=fmt(st.gems);document.getElementById('tP').textContent=fmt(st.purple);
+  if(tipId){if(tworld.querySelector(`.tn[data-id="${tipId}"]`))ttip.innerHTML=tipHTML(TI[tipId]);else{tipId=null;ttip.style.display='none';}}
+  document.getElementById('tG').textContent=fmt(st.gems);
 }
 function renderTreeInfo(){
   const n=TI[treeSel];if(!n){tinfo.innerHTML='';return;}
@@ -925,20 +927,35 @@ function buyNode(n){
   else blip(660+lv(n.id)*40,0.08,'triangle',0.06);
   updateBar();treeAffordKey='';renderTree();
 }
+const ttip=document.getElementById('ttip');
+function tipHTML(n){
+  const s=nodeState(n),l=lv(n.id);
+  if(s==='hint')return'<h4>???</h4>Buy the upgrade next to it to find out what this is.';
+  const max=l>=n.max;let h=`<h4>${n.n} ${n.max>1?`<span class="lv">Lv ${l}/${n.max}</span>`:''}</h4>${n.d(l)}`;
+  if(!max&&n.max>1&&l>0)h+=`<div class="nx">Next: ${n.d(l+1)}</div>`;
+  if(max)h+='<div class="ct">Maxed out ✓</div>';
+  else{const c=n.cost(l),ok=canBuy(n);h+=`<div class="ct ${ok?'':'no'}">${n.kind==='u'?'Unlock':'Cost'}: ${costText(c)}${ok?' · click twice to buy':s==='avail'||s==='have'?' · need more gems':' · buy the one before it first'}</div>`;}
+  return h;
+}
+let tipId=null;
+function moveTip(e){const w=ttip.offsetWidth,h=ttip.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-6)x=e.clientX-w-16;if(y+h>innerHeight-6)y=e.clientY-h-16;ttip.style.left=x+'px';ttip.style.top=y+'px';}
+tworld.addEventListener('pointerover',e=>{const d=e.target.closest('.tn');if(!d||e.pointerType==='touch')return;tipId=d.dataset.id;ttip.innerHTML=tipHTML(TI[tipId]);ttip.style.display='block';moveTip(e);});
+tworld.addEventListener('pointermove',e=>{if(tipId)moveTip(e);});
+tworld.addEventListener('pointerout',e=>{const d=e.target.closest('.tn');if(d&&(!e.relatedTarget||!d.contains(e.relatedTarget))){tipId=null;ttip.style.display='none';}});
 const tdrag={on:false,moved:false};
 tworld.addEventListener('click',e=>{const d=e.target.closest('.tn');if(!d||tdrag.moved)return;const n=TI[d.dataset.id];if(treeSel===n.id&&canBuy(n)){buyNode(n);return;}treeSel=n.id;renderTree();});
 tscroll.addEventListener('pointerdown',e=>{tdrag.on=true;tdrag.moved=false;tdrag.x=e.clientX;tdrag.y=e.clientY;tdrag.sl=tscroll.scrollLeft;tdrag.st=tscroll.scrollTop;});
 addEventListener('pointermove',e=>{if(!tdrag.on)return;const dx=e.clientX-tdrag.x,dy=e.clientY-tdrag.y;if(dx*dx+dy*dy>36)tdrag.moved=true;if(tdrag.moved){tscroll.scrollLeft=tdrag.sl-dx;tscroll.scrollTop=tdrag.st-dy;}});
 addEventListener('pointerup',()=>{tdrag.on=false;setTimeout(()=>tdrag.moved=false,0);});
 function toggleTree(){
-  treeEl.classList.toggle('open');
+  treeEl.classList.toggle('open');tipId=null;ttip.style.display='none';
   if(treeEl.classList.contains('open')){treeAffordKey='';renderTree();tscroll.scrollLeft=1100-tscroll.clientWidth/2;tscroll.scrollTop=1100-tscroll.clientHeight/2;}
 }
 document.getElementById('tClose').onclick=()=>toggleTree();
 let treeAffordKey='';
 function refreshTree(){
   if(!treeEl.classList.contains('open'))return;
-  document.getElementById('tG').textContent=fmt(st.gems);document.getElementById('tP').textContent=fmt(st.purple);
+  document.getElementById('tG').textContent=fmt(st.gems);
   const key=TREE.map(n=>canBuy(n)?1:0).join('');
   if(key!==treeAffordKey){treeAffordKey=key;renderTree();}
 }
@@ -946,8 +963,7 @@ function refreshTree(){
 function updateHUD(){
   document.getElementById('sPx').textContent=fmt(st.pixels);
   document.getElementById('sGem').textContent=fmt(st.gems);
-  document.getElementById('sPu').textContent=fmt(st.purple);
-  document.getElementById('sBalls').textContent=mainCount.toLocaleString();
+    document.getElementById('sBalls').textContent=mainCount.toLocaleString();
   document.getElementById('sMined').textContent=fmt(st.mined);
   document.getElementById('sPct').textContent='('+(st.mined/totalSolid*100).toFixed(st.mined/totalSolid<0.01?3:2)+'%)';
   document.getElementById('sArt').textContent=artifacts.filter(a=>a.found).length+'/'+artifacts.length;
@@ -964,8 +980,8 @@ function showHelp(first){
   <h2>How to play</h2><ul>
   <li><b>Click</b> to shoot a ball from your launcher toward the cursor. <b>Hold</b> to rapid-fire.</li>
   <li>Every broken pixel gives <b style="color:#ffb05a">◼ pixels</b>, which you spend on more balls.</li>
-  <li>Bounce a ball into a <b style="color:#ff6ef0">pink gem pixel</b> to collect it. Spend gems in the <b>🌳 Tech Tree</b>.</li>
-  <li>New balls are unlocked in the Tech Tree. They also need rare <b style="color:#b98cff">◆ purple pixels</b>.</li>
+  <li>Lone <b style="color:#ff6ef0">pink gem pixels</b> are hidden around the world, spread far apart. Break one to collect it.</li>
+  <li>Spend gems in the <b>🌳 Tech Tree</b>: every upgrade costs <b>1 gem</b>, and new balls cost <b>2 gems</b>. Hover a node to read what it does.</li>
   <li><b>↩ Recall</b> pulls every ball back into your hand so you can shoot them somewhere better for free.</li>
   <li>Gold <b>ore</b> is worth 10x. 39 <b>treasures</b> are buried in the dark. The <b>Golden Ball</b> gets pulled toward the Golden Pixel!</li>
   <li><b>Right-click</b> (or ⌖ Launcher) an open spot to move your launcher.</li></ul>
