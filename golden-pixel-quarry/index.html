@@ -116,6 +116,7 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
   <span class="st" id="sGold">★ <b>hidden</b></span>
   <span class="sp"></span>
   <button id="bTree" class="big" title="Tech tree (T)">🌳 Tech Tree</button>
+  <button id="bAuto" title="Turn the Auto-Launcher on or off (F)" style="display:none"></button>
   <button id="bRecall" title="Recall all balls (R)">↩ Recall</button>
   <button id="bLaunch" title="Move launcher (L)">⌖ Launcher</button>
   <button id="bCol" title="Mosaics and save">🖼</button>
@@ -136,28 +137,45 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
 </div>
 <div id="ttip"></div>
 <div id="toasts"></div>
-<div id="ov"><div class="box" id="ovbox"><h1>Golden Pixel Quarry</h1><p>Generating 10,000,000 pixels…</p></div></div>
+<div id="ov"><div class="box" id="ovbox"><h1>Golden Pixel Quarry</h1><p>Getting the world ready…</p></div></div>
 
 <script>
 'use strict';
 // ================= WORLD =================
-const W=4000,H=2500,N=W*H;            // exactly 10,000,000 pixels
-const SX=2000,SY=44;                   // start cavity
+// The world is built in 256x256 chunks, only when you dig near them, so even
+// 100,000,000 pixels only use memory where you have explored.
+const SIZES=[[12500,8000],[10000,5000],[6250,4000],[5000,3000]]; // 100M, 50M, 25M, 15M pixels
+let W,H,N,SX,SY,mat,hp,shade,flags,dk,gen,NCX,NCY,WS;
+const CH=256;
 const ORE=9,GEM=10,ART=11,VAULT=12,GOLD=13,PURP=14;
 const BASE_HP=[0,1,2,4,8,15,30,50,80];
-const mat=new Uint8Array(N), hp=new Uint16Array(N), shade=new Uint8Array(N), flags=new Uint8Array(N), obj=new Uint8Array(N);
-const dk=new Uint8Array(N);            // darkness: distance from explored open space
-// flags: 1 explored (open pixels), 2 frozen, 4 poisoned
+// flags: 1 explored (open pixels), 2 frozen, 4 poisoned.  hp: 0-255 = fraction of the pixel's health left
 const LIGHT=12;                        // how far you can see into the rock
-const MW=200,MH=125,MC=20;
-const mmEmpty=new Uint16Array(MW*MH), mmBase=new Uint32Array(MW*MH), mmDirty=new Uint8Array(MW*MH); let mmList=[];
-let totalSolid=0, golden={x:0,y:0}, artifacts=[];
+let MW,MH,MC,mmEmpty,mmDirty,mmList=[];
+let golden={x:0,y:0}, artifacts=[], seed=1, ng1,ng2,ng3,GW;
 const HSH=new Uint8Array(4096); for(let i=0;i<4096;i++)HSH[i]=(Math.random()*16)|0;
 const LR=LIGHT, LS=2*LR+1, DT=new Uint8Array(LS*LS);
 for(let y=-LR;y<=LR;y++)for(let x=-LR;x<=LR;x++)DT[(y+LR)*LS+x+LR]=Math.min(31,Math.round(Math.sqrt(x*x+y*y)));
 
+function allocWorld(wanted){
+  const order=wanted?SIZES.filter(s=>s[0]*s[1]<=wanted):SIZES;
+  for(const[w,h]of order){
+    try{
+      const n=w*h;
+      const m=new Uint8Array(n),p=new Uint8Array(n),sh=new Uint8Array(n),f=new Uint8Array(n),d=new Uint8Array(n);
+      W=w;H=h;N=n;mat=m;hp=p;shade=sh;flags=f;dk=d;
+      SX=W>>1;SY=44;WS=Math.sqrt(N/1e7);
+      NCX=Math.ceil(W/CH);NCY=Math.ceil(H/CH);gen=new Uint8Array(NCX*NCY);
+      MC=Math.ceil(W/200);MW=Math.ceil(W/MC);MH=Math.ceil(H/MC);
+      mmEmpty=new Uint16Array(MW*MH);mmDirty=new Uint8Array(MW*MH);
+      return true;
+    }catch(e){mat=hp=shade=flags=dk=null;}
+  }
+  return false;
+}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
-function depthMul(x,y){const dx=x-SX,dy=y-SY;return 1+Math.sqrt(dx*dx+dy*dy)/450;}
+function hash3(a,b,c){let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(b+0x632be59b,0xc2b2ae35)^Math.imul(c^seed,0x27d4eb2f);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return h>>>0;}
+function depthMul(x,y){const dx=x-SX,dy=y-SY;return 1+Math.sqrt(dx*dx+dy*dy)/(450*WS);}
 function noiseGrid(gw,gh,step,rnd,scales,weights){
   const out=new Float32Array(gw*gh);let ws=0;
   for(let s=0;s<scales.length;s++){
@@ -189,104 +207,108 @@ const TPLS=[
 {n:'Fluffy Chicken',r:['..88...','.777...','77077..','777779.','.77777.','.777777','..7777.','..9..9.']},
 ];
 const PICO=['#000000','#1D2B53','#7E2553','#008751','#AB5236','#5F574F','#C2C3C7','#FFF1E8','#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#83769C','#FF77A8','#FFCCAA'];
-function hostAt(y){return Math.min(8,1+((y/310)|0));}
-
-function cluster(rnd,x,y,len,m,lowFn,hpMul){
-  for(let s=0;s<len;s++){
-    if(x>0&&x<W-1&&y>0&&y<H-1){const i=y*W+x,h=mat[i];if(h>=1&&h<=8){shade[i]=(h<<4)|lowFn();mat[i]=m;hp[i]=Math.min(65535,hp[i]*hpMul);}}
-    const r=rnd();if(r<.25)x++;else if(r<.5)x--;else if(r<.75)y++;else y--;
+function hostAt(y){return Math.min(8,1+((y*2500/H/310)|0));}
+function tplSize(T,sc){return[Math.max(...T.r.map(r=>r.length))*sc,T.r.length*sc];}
+// whole-world plan: noise maps, the Golden Pixel and where every mosaic is buried
+function planWorld(sd){
+  seed=sd;const rnd=mulberry32(sd);
+  GW=Math.ceil(W/8)+2;const gh=Math.ceil(H/8)+2;
+  ng1=noiseGrid(GW,gh,8,rnd,[460,170],[0.7,0.3]);
+  ng2=noiseGrid(GW,gh,8,rnd,[80,30],[0.7,0.3]);
+  ng3=noiseGrid(GW,gh,8,rnd,[130,50,24],[0.5,0.35,0.15]);
+  golden.x=((0.1+rnd()*0.8)*W)|0;golden.y=((0.78+rnd()*0.17)*H)|0;
+  artifacts=[];
+  const reps=Math.max(3,Math.round(3*WS));
+  for(let k=0;k<TPLS.length*reps;k++){
+    const T=TPLS[k%TPLS.length],sc=3+((rnd()*3)|0),[tw,th]=tplSize(T,sc);
+    let x,y,tries=0,ok;
+    do{x=60+((rnd()*(W-120-tw))|0);y=170+((rnd()*(H-230-th))|0);tries++;
+      ok=Math.hypot(x-SX,y-SY)>=230&&Math.hypot(x+tw/2-golden.x,y+th/2-golden.y)>=80&&!artifacts.some(a=>x<a.x+a.tw+20&&a.x<x+tw+20&&y<a.y+a.th+20&&a.y<y+th+20);}
+    while(tries<60&&!ok);
+    if(!ok)continue;
+    const cell=(xx,yy)=>{const c=Math.floor((xx-x)/sc),r=Math.floor((yy-y)/sc);const row=T.r[r];if(!row||c<0||c>=row.length)return -1;const ch=row[c];return ch==='.'||ch===' '?-1:parseInt(ch,16);};
+    const edge=[];let tot=0;
+    for(let yy=y;yy<y+th;yy++)for(let xx=x;xx<x+tw;xx++){if(cell(xx,yy)<0)continue;tot++;
+      if(cell(xx-1,yy)<0||cell(xx+1,yy)<0||cell(xx,yy-1)<0||cell(xx,yy+1)<0)edge.push(yy*W+xx);}
+    artifacts.push({id:artifacts.length+1,t:k%TPLS.length,x,y,sc,tw,th,total:tot,edge,cell,found:false});
   }
 }
-function generate(sd){
-  const rnd=mulberry32(sd);
-  flags.fill(0);obj.fill(0);
-  const gw=W/4+2,gh=H/4+2;
-  const n1=noiseGrid(gw,gh,4,rnd,[460,170],[0.7,0.3]);
-  const n2=noiseGrid(gw,gh,4,rnd,[80,28],[0.7,0.3]);
-  const n3=noiseGrid(gw,gh,4,rnd,[130,50,20],[0.5,0.35,0.15]);
-  const TH=[150,390,730,1090,1460,1820,2170];
-  let h=(sd>>>0)||12345;
-  for(let y=0;y<H;y++){
-    const fy=y*0.25,iy=fy|0,ty=fy-iy;
-    for(let x=0;x<W;x++){
-      const i=y*W+x;
-      h^=h<<13;h^=h>>>17;h^=h<<5;
-      const fx=x*0.25,ix=fx|0,tx=fx-ix,k=iy*gw+ix;
-      let a=n1[k],b=n1[k+1],c=n1[k+gw],d=n1[k+gw+1];let t1=a+(b-a)*tx;const v1=t1+((c+(d-c)*tx)-t1)*ty;
-      a=n2[k];b=n2[k+1];c=n2[k+gw];d=n2[k+gw+1];t1=a+(b-a)*tx;const v2=t1+((c+(d-c)*tx)-t1)*ty;
-      a=n3[k];b=n3[k+1];c=n3[k+gw];d=n3[k+gw+1];t1=a+(b-a)*tx;const v3=t1+((c+(d-c)*tx)-t1)*ty;
+function mosaicAt(x,y){for(const a of artifacts)if(x>=a.x&&y>=a.y&&x<a.x+a.tw&&y<a.y+a.th)return a;return null;}
+function ensureChunk(cx,cy){if(cx<0||cy<0||cx>=NCX||cy>=NCY)return;const c=cy*NCX+cx;if(gen[c])return;gen[c]=1;genChunk(cx,cy);}
+function ensureAround(x,y){const cx=(x/CH)|0,cy=(y/CH)|0;for(let b=cy-1;b<=cy+1;b++)for(let a=cx-1;a<=cx+1;a++)ensureChunk(a,b);}
+function ensureIdx(i){const cx=((i%W)/CH)|0,cy=((i/W)/CH)|0;if(!gen[cy*NCX+cx])ensureChunk(cx,cy);}
+function genChunk(cx,cy){
+  const x0=cx*CH,y0=cy*CH,x1=Math.min(W,x0+CH),y1=Math.min(H,y0+CH);
+  const TH=[150,390,730,1090,1460,1820,2170],ys=2500/H;
+  for(let y=y0;y<y1;y++){
+    const fy=y*0.125,iy=fy|0,ty=fy-iy;
+    for(let x=x0;x<x1;x++){
+      const i=y*W+x,h=hash3(x,y,7);
+      const fx=x*0.125,ix=fx|0,tx=fx-ix,k=iy*GW+ix;
+      let a=ng1[k],b=ng1[k+1],c=ng1[k+GW],d=ng1[k+GW+1];let t1=a+(b-a)*tx;const v1=t1+((c+(d-c)*tx)-t1)*ty;
+      a=ng2[k];b=ng2[k+1];c=ng2[k+GW];d=ng2[k+GW+1];t1=a+(b-a)*tx;const v2=t1+((c+(d-c)*tx)-t1)*ty;
+      a=ng3[k];b=ng3[k+1];c=ng3[k+GW];d=ng3[k+GW+1];t1=a+(b-a)*tx;const v3=t1+((c+(d-c)*tx)-t1)*ty;
       const dx=x-SX,dy=y-SY,dist=Math.sqrt(dx*dx+dy*dy);
-      if(dist<16){mat[i]=0;flags[i]=1;continue;}
+      dk[i]=31;flags[i]=0;
+      if(dist<16){mat[i]=0;flags[i]=1;dk[i]=0;continue;}
       if(v3>0.80&&dist>80){mat[i]=0;continue;}            // hidden caves (dark until you break in)
-      const t=y+(v1-0.5)*560+Math.abs(dx)*0.07+(((h>>>3)&15)-7.5)*1.5;
+      const t=y*ys+(v1-0.5)*560+Math.abs(dx)*ys*0.07+(((h>>>3)&15)-7.5)*1.5;
       let m=8;for(let q=0;q<7;q++){if(t<TH[q]){m=q+1;break;}}
       if(v2>0.74&&m<8)m++;else if(v2<0.24&&m>1)m--;
-      mat[i]=m;shade[i]=(h>>>9)&15;
-      hp[i]=Math.min(65535,Math.max(1,Math.round(BASE_HP[m]*(1+dist/450))));
+      mat[i]=m;shade[i]=(h>>>9)&15;hp[i]=255;
     }
   }
-  golden.x=400+((rnd()*3200)|0);golden.y=1950+((rnd()*420)|0);
-  for(let dy=-9;dy<=9;dy++)for(let dx=-9;dx<=9;dx++){
-    if(dx*dx+dy*dy>81)continue;const x=golden.x+dx,y=golden.y+dy,i=y*W+x,host=hostAt(y),dm=depthMul(x,y);
-    flags[i]=0;
-    if(dx===0&&dy===0){mat[i]=GOLD;shade[i]=host<<4;hp[i]=Math.min(65535,Math.round(600*dm));}
-    else{mat[i]=VAULT;shade[i]=(host<<4)|(((dx+9)>>1)+((dy+9)>>1)&1);hp[i]=Math.min(65535,Math.round(120*dm));}
+  const rnd=mulberry32(hash3(cx,cy,11));
+  const inC=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1&&x>0&&y>0&&x<W-1&&y<H-1;
+  // gold ore veins
+  const ores=Math.round(49*(x1-x0)*(y1-y0)/(CH*CH));
+  for(let k=0;k<ores;k++){let x=x0+((rnd()*(x1-x0))|0),y=y0+((rnd()*(y1-y0))|0);const len=8+((rnd()*22)|0);
+    for(let s=0;s<len;s++){if(inC(x,y)){const i=y*W+x,m=mat[i];if(m>=1&&m<=8){shade[i]=(m<<4)|((rnd()*16)|0);mat[i]=ORE;}}
+      const r=rnd();if(r<.25)x++;else if(r<.5)x--;else if(r<.75)y++;else y--;}}
+  // rare lone gem pixels: at most one per 128x128 quarter of a chunk, kept away from its edges
+  for(let qy=0;qy<2;qy++)for(let qx=0;qx<2;qx++){
+    if(rnd()>0.42)continue;
+    const x=x0+qx*128+20+((rnd()*88)|0),y=y0+qy*128+20+((rnd()*88)|0);
+    if(!inC(x,y)||Math.hypot(x-SX,y-SY)<130)continue;
+    const i=y*W+x,m=mat[i];if(m<1||m>8)continue;
+    shade[i]=(m<<4)|((rnd()*4)|0);mat[i]=GEM;
   }
-  const r16=()=>(rnd()*16)|0;
-  for(let k=0;k<7500;k++)cluster(rnd,(rnd()*W)|0,(rnd()*H)|0,8+((rnd()*22)|0),ORE,r16,2);
-  // pink gem pixels: rare single pixels, spread out on a 140x140 grid (one per cell at most), none right by the start
-  const GC=140;
-  for(let gy=0;gy<H;gy+=GC)for(let gx=0;gx<W;gx+=GC){
-    if(rnd()>0.6)continue;
-    const x=gx+4+((rnd()*(GC-8))|0),y=gy+4+((rnd()*(GC-8))|0);
-    if(x<=0||y<=0||x>=W-1||y>=H-1||Math.hypot(x-SX,y-SY)<130)continue;
-    const i=y*W+x,h=mat[i];if(h<1||h>8)continue;
-    shade[i]=(h<<4)|((rnd()*4)|0);mat[i]=GEM;hp[i]=Math.min(65535,hp[i]*2);
-  }
-  artifacts=[];
-  for(let k=0;k<TPLS.length*3;k++){
-    const T=TPLS[k%TPLS.length],sc=3+((rnd()*3)|0);
-    const tw=Math.max(...T.r.map(r=>r.length))*sc,th=T.r.length*sc;
-    let x,y,tries=0;
-    do{x=60+((rnd()*(W-120-tw))|0);y=170+((rnd()*(H-230-th))|0);tries++;}
-    while(tries<40&&(Math.hypot(x-SX,y-SY)<230||Math.hypot(x-golden.x,y-golden.y)<60));
-    const id=k+1;let tot=0;
-    for(let r=0;r<T.r.length;r++)for(let cc=0;cc<T.r[r].length;cc++){
-      const ch=T.r[r][cc];if(ch==='.'||ch===' ')continue;const pi=parseInt(ch,16);
-      for(let a=0;a<sc;a++)for(let b=0;b<sc;b++){
-        const px=x+cc*sc+b,py=y+r*sc+a,i=py*W+px;
-        if(obj[i]!==0||mat[i]===VAULT||mat[i]===GOLD)continue;
-        let host=mat[i];if(host<1||host>8)host=hostAt(py);
-        mat[i]=ART;shade[i]=(host<<4)|pi;obj[i]=id;flags[i]=0;
-        hp[i]=Math.min(65535,Math.round(BASE_HP[host]*3*depthMul(px,py)));tot++;
-      }
+  // the Golden Pixel and its vault
+  if(golden.x+9>=x0&&golden.x-9<x1&&golden.y+9>=y0&&golden.y-9<y1){
+    for(let dy=-9;dy<=9;dy++)for(let dx=-9;dx<=9;dx++){
+      if(dx*dx+dy*dy>81)continue;const x=golden.x+dx,y=golden.y+dy;if(!inC(x,y))continue;const i=y*W+x,host=hostAt(y);
+      flags[i]=0;dk[i]=31;hp[i]=255;
+      if(dx===0&&dy===0){mat[i]=GOLD;shade[i]=host<<4;}
+      else{mat[i]=VAULT;shade[i]=(host<<4)|(((dx+9)>>1)+((dy+9)>>1)&1);}
     }
-    const edge=[];
-    for(let yy=y;yy<y+th;yy++)for(let xx=x;xx<x+tw;xx++){const i=yy*W+xx;if(obj[i]!==id)continue;
-      if(obj[i-1]!==id||obj[i+1]!==id||obj[i-W]!==id||obj[i+W]!==id)edge.push(i);}
-    artifacts.push({id,t:k%TPLS.length,x,y,sc,tw,th,total:tot,edge,found:false});
   }
-  for(let cy=0;cy<MH;cy++)for(let cx=0;cx<MW;cx++){
-    const x=cx*MC+10,y=cy*MC+10,i=y*W+x;let m=mat[i];
-    if(m>8)m=shade[i]>>4;if(m<1)m=hostAt(y);
-    mmBase[cy*MW+cx]=PAL[(m<<4)|8];
+  // mosaics (unbreakable pixel art)
+  for(const a of artifacts){
+    if(a.x>=x1||a.x+a.tw<=x0||a.y>=y1||a.y+a.th<=y0)continue;
+    for(let y=Math.max(a.y,y0);y<Math.min(a.y+a.th,y1);y++)for(let x=Math.max(a.x,x0);x<Math.min(a.x+a.tw,x1);x++){
+      const pi=a.cell(x,y);if(pi<0)continue;const i=y*W+x;if(mat[i]===VAULT||mat[i]===GOLD)continue;
+      let host=mat[i];if(host<1||host>8)host=hostAt(y);
+      mat[i]=ART;shade[i]=(host<<4)|pi;flags[i]=0;dk[i]=31;hp[i]=255;
+    }
   }
-  totalSolid=0;for(let i=0;i<N;i++)if(mat[i])totalSolid++;
 }
-// after generating (and loading a save): darkness map, minimap, treasure counts
-function finalize(){
-  mmEmpty.fill(0);
-  for(let i=0;i<N;i++)dk[i]=(mat[i]===0&&(flags[i]&1))?0:31;
-  for(let y=0;y<H;y++){const row=y*W;for(let x=0;x<W;x++){const i=row+x;let d=dk[i];if(d===0)continue;
-    if(x>0&&dk[i-1]+1<d)d=dk[i-1]+1;
-    if(y>0){if(dk[i-W]+1<d)d=dk[i-W]+1;if(x>0&&dk[i-W-1]+1<d)d=dk[i-W-1]+1;if(x<W-1&&dk[i-W+1]+1<d)d=dk[i-W+1]+1;}
-    dk[i]=d;}}
-  for(let y=H-1;y>=0;y--){const row=y*W;for(let x=W-1;x>=0;x--){const i=row+x;let d=dk[i];if(d===0)continue;
-    if(x<W-1&&dk[i+1]+1<d)d=dk[i+1]+1;
-    if(y<H-1){if(dk[i+W]+1<d)d=dk[i+W]+1;if(x<W-1&&dk[i+W+1]+1<d)d=dk[i+W+1]+1;if(x>0&&dk[i+W-1]+1<d)d=dk[i+W-1]+1;}
-    dk[i]=d;}}
-  for(let y=0;y<H;y++){const cr=((y/MC)|0)*MW,row=y*W;for(let x=0;x<W;x++){const i=row+x;if(mat[i]===0&&(flags[i]&1))mmEmpty[cr+((x/MC)|0)]++;}}
-  for(let k=0;k<MW*MH;k++)drawMMCell(k);
+// how much damage a pixel can take in total
+function maxHp(i){
+  const m=mat[i],y=(i/W)|0,x=i-y*W,dm=depthMul(x,y);
+  if(m<=8)return Math.max(1,Math.round(BASE_HP[m]*dm));
+  if(m===ORE||m===GEM)return Math.max(1,Math.round(BASE_HP[shade[i]>>4]*2*dm));
+  if(m===VAULT)return Math.round(120*dm);
+  if(m===GOLD)return Math.round(600*dm);
+  return 1e9;
+}
+function relightChunks(list){
+  // after loading a save: light up the rock around every explored opening, recount the minimap
+  for(const c of list){
+    const cx=c%NCX,cy=(c/NCX)|0,x0=cx*CH,y0=cy*CH,x1=Math.min(W,x0+CH),y1=Math.min(H,y0+CH);
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*W+x;if(mat[i]!==0||!(flags[i]&1))continue;
+      dk[i]=0;mmEmpty[((y/MC)|0)*MW+((x/MC)|0)]++;
+      if((x>0&&(mat[i-1]||!(flags[i-1]&1)))||(x<W-1&&(mat[i+1]||!(flags[i+1]&1)))||(y>0&&(mat[i-W]||!(flags[i-W]&1)))||(y<H-1&&(mat[i+W]||!(flags[i+W]&1))))lightAround(x,y);}
+  }
 }
 function lightAround(x,y){
   const x0=Math.max(0,x-LR),x1=Math.min(W-1,x+LR),y0=Math.max(0,y-LR),y1=Math.min(H-1,y+LR);
@@ -299,16 +321,18 @@ function mmBump(x,y){
   else mmMark(mc);
 }
 // breaking into a hidden cave lights it all up
+let caveToastT=-1e9;
 function exploreCave(start){
+  ensureIdx(start);if(mat[start]!==0||(flags[start]&1))return;
   const stack=[start];flags[start]|=1;let n=0;
   while(stack.length&&n<200000){
     const i=stack.pop(),x=i%W,y=(i/W)|0;n++;dk[i]=0;mmBump(x,y);
     let edge=false;
     const nb=[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1];
-    for(const j of nb){if(j<0)continue;if(mat[j]===0){if(!(flags[j]&1)){flags[j]|=1;stack.push(j);}}else edge=true;}
-    if(edge)lightAround(x,y);
+    for(const j of nb){if(j<0)continue;ensureIdx(j);if(mat[j]===0){if(!(flags[j]&1)){flags[j]|=1;stack.push(j);}}else edge=true;}
+    if(edge){ensureAround(x,y);lightAround(x,y);}
   }
-  if(n>30)toast('You broke into a hidden cave!');
+  if(n>30&&performance.now()-caveToastT>6000){caveToastT=performance.now();toast('You broke into a hidden cave!');}
 }
 
 // ================= PALETTE =================
@@ -330,8 +354,8 @@ const PAL=new Uint32Array(16*16);
   PAL[(12<<4)|0]=rgb(122,96,34);PAL[(12<<4)|1]=rgb(92,72,26);
   for(let s=0;s<16;s++){const f=0.7+s*0.025;PAL[(14<<4)|s]=rgb((150*f)|0,(80*f)|0,Math.min(255,255*f)|0);}
 })();
-const BG=new Uint32Array(H);
-for(let y=0;y<H;y++){const t=y/H;BG[y]=rgb((24-15*t)|0,(20-15*t)|0,(32-19*t)|0);}
+let BG;
+function initBG(){BG=new Uint32Array(H);for(let y=0;y<H;y++){const t=y/H;BG[y]=rgb((24-15*t)|0,(20-15*t)|0,(32-19*t)|0);}}
 const BLACK=rgb(0,0,0),WHITE=rgb(255,255,255);
 const GOLDC=[rgb(255,215,64),rgb(255,240,150),rgb(255,255,255),rgb(255,190,30)];
 const TF=rgb(150,230,255),TP=rgb(80,230,70);
@@ -418,13 +442,16 @@ let sndBudget=10,gemsPending=0,purpPending=0,gemToastT=0;
 function damage(i,amt,src){
   if(mat[i]===ART)return false;            // mosaics can't be broken
   if(flags[i]&2)amt*=frostMult;
-  const h=hp[i]-amt;
-  if(h<=0){breakPx(i,src);return true;}
-  hp[i]=h<1?1:h;return false;
+  const cur=hp[i],dl=amt*255/maxHp(i);
+  if(dl>=cur){breakPx(i,src);return true;}
+  let dd=dl|0;if(Math.random()<dl-dd)dd++;
+  if(dd>=cur){breakPx(i,src);return true;}
+  hp[i]=cur-dd;return false;
 }
 function breakPx(i,src){
   const m=mat[i];if(m===0)return;
   const x=i%W,y=(i/W)|0;
+  ensureAround(x,y);
   const base=Math.ceil(depthMul(x,y));let v=base;
   if(m===ORE)v=base*10;
   else if(m===GEM){st.gems+=1;gemsPending++;}
@@ -540,6 +567,7 @@ function steer(b,tx,ty,rate){
 function stepBalls(dt){
   for(let k=balls.length-1;k>=0;k--){
     const b=balls[k];let sp;
+    ensureAround(b.x|0,b.y|0);
     if(b.dead){if(particles.length<900)for(let q=0;q<10;q++)particles.push({x:b.x,y:b.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,life:0.6,c:'#ffe25a'});
       balls[k]=balls[balls.length-1];balls.pop();mainCount--;continue;}
     if(b.mini){b.life-=dt;if(b.life<=0){balls[k]=balls[balls.length-1];balls.pop();miniCount--;continue;}sp=b.sp;}
@@ -590,7 +618,7 @@ function stepShatter(){
 let mosaicT=0;
 function checkMosaics(dt){
   mosaicT-=dt;if(mosaicT>0)return;mosaicT=0.5;
-  for(const a of artifacts){if(a.found)continue;let ok=0;for(const i of a.edge)if(dk[i]<=2)ok++;
+  for(const a of artifacts){if(a.found)continue;let ok=0;for(const i of a.edge)if(mat[i]===ART&&dk[i]<=2)ok++;
     a.dug=ok/a.edge.length;if(a.dug>=0.85)artifactFound(a);}
 }
 let poisonT=0;
@@ -623,7 +651,7 @@ function goldenFound(){
   fanfare();setTimeout(fanfare,350);setTimeout(fanfare,700);
   for(let k=0;k<200;k++)particles.push({x:golden.x+.5,y:golden.y+.5,vx:(Math.random()-0.5)*160,vy:(Math.random()-0.9)*160,life:1.5+Math.random(),c:`hsl(${45+Math.random()*20},100%,${55+Math.random()*30}%)`});
   showOverlay(`<h1>★ You found the Golden Pixel! ★</h1>
-  <p>Out of 10,000,000 pixels, your balls dug out the one that shines.</p>
+  <p>Out of ${(N/1e6)} million pixels, your balls dug out the one that shines.</p>
   <h2>Your dig</h2><ul><li>Pixels mined: <b>${st.mined.toLocaleString()}</b></li><li>Balls bought: <b>${st.typ.reduce((a,t)=>a+t.cnt,0)}</b></li><li>Mosaics uncovered: <b>${artifacts.filter(a=>a.found).length} / ${artifacts.length}</b></li><li>Time: <b>${Math.round(st.time/60)} min</b></li></ul>
   <p style="margin-top:8px">Reward: <b>+25💎 +1M◼</b>. Keep digging to uncover every mosaic, or start a new world from the 🖼 panel.</p>
   <button class="go" onclick="hideOverlay()">Keep digging</button>`);
@@ -644,7 +672,7 @@ function fanfare(){[523,659,784,1047].forEach((f,k)=>setTimeout(()=>blip(f,0.18,
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),offx=off.getContext('2d');
 let img=null,img32=null,DPR=1;
-let camX=SX,camY=SY+60,zoom=4;
+let camX=0,camY=0,zoom=4;
 const ZOOMS=[0.5,0.75,1,1.5,2,3,4,6,8,12,16];
 let frame=0,particles=[],fx=[];
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);}
@@ -670,7 +698,7 @@ function renderWorld(){
       if(m===0){img32[p]=(flags[i]&1)?bgc:BLACK;continue;}
       const d=dk[i];
       if(m===ART){ // mosaics: bright where the light reaches them, fully shown once uncovered
-        const a=artifacts[obj[i]-1];
+        const a=mosaicAt(wx,wy);
         if(d<LIGHT||(a&&a.found)){let c=MOS[shade[i]&15];if(((Math.imul(i,-1640531535)>>>0)+tick*40503&255)<4)c=WHITE;img32[p]=c;continue;}
       }
       if(d>=LIGHT){
@@ -759,13 +787,14 @@ function renderLauncher(){
   if(launcherMode&&mouse.in){ctx.fillStyle='#ffd54a';ctx.font=`bold ${13*DPR}px monospace`;ctx.textAlign='center';ctx.fillText('click an open spot to move the launcher',mouse.x*DPR,mouse.y*DPR-14*DPR);}
 }
 const mmc=document.getElementById('mm'),mmx=mmc.getContext('2d');
-const mmImg=mmx.createImageData(MW,MH),mm32=new Uint32Array(mmImg.data.buffer);
+let mmImg,mm32;
+function initMM(){mmc.width=MW;mmc.height=MH;mmImg=mmx.createImageData(MW,MH);mm32=new Uint32Array(mmImg.data.buffer);mm32.fill(BLACK);}
 function drawMMCell(k){
   const cx=k%MW,cy=(k/MW)|0;
   if(mmEmpty[k]===0){let seen=false;
     for(let dy=-1;dy<=1&&!seen;dy++)for(let dx=-1;dx<=1;dx++){const a=cx+dx,b=cy+dy;if(a>=0&&b>=0&&a<MW&&b<MH&&mmEmpty[b*MW+a]){seen=true;break;}}
     if(!seen){mm32[k]=BLACK;return;}}
-  const f=Math.min(1,mmEmpty[k]/(MC*MC)*1.3),c=mmBase[k],bg=BG[cy*MC];
+  const f=Math.min(1,mmEmpty[k]/(MC*MC)*1.3),c=PAL[(hostAt(cy*MC)<<4)|8],bg=BG[Math.min(H-1,cy*MC)];
   const r=(c&255)*(1-f)+(bg&255)*f,g=((c>>8)&255)*(1-f)+((bg>>8)&255)*f,b=((c>>16)&255)*(1-f)+((bg>>16)&255)*f;
   mm32[k]=rgb(r|0,g|0,b|0);
 }
@@ -820,7 +849,7 @@ addEventListener('keydown',e=>{
   if(k==='t'){toggleTree();return;}
   if(treeEl.classList.contains('open')){if(k==='escape')toggleTree();return;}
   if(k>='1'&&k<='9')selectSlot(+k-1);else if(k==='0')selectSlot(9);
-  else if(k==='r')recall();else if(k==='l')toggleLauncher();else if(k==='h')goHome();
+  else if(k==='r')recall();else if(k==='f')toggleAuto();else if(k==='l')toggleLauncher();else if(k==='h')goHome();
   else if(k==='+'||k==='=')zoomStep(1);else if(k==='-'||k==='_')zoomStep(-1);
   else if(k===' '){e.preventDefault();initAudio();const[wx,wy]=s2w(mouse.x,mouse.y);shoot(wx,wy);}
 });
@@ -830,6 +859,8 @@ function toggleLauncher(){launcherMode=!launcherMode;document.getElementById('bL
 function goHome(){camX=st.L.x;camY=st.L.y;}
 document.getElementById('bLaunch').onclick=toggleLauncher;
 document.getElementById('bRecall').onclick=recall;
+function toggleAuto(){if(!lv('auto'))return;st.autoOn=st.autoOn===false;toast(`⚙ Auto-Launcher ${st.autoOn?'ON':'OFF'}`);updateHUD();}
+document.getElementById('bAuto').onclick=toggleAuto;
 document.getElementById('bZo').onclick=()=>zoomStep(-1);
 document.getElementById('bZi').onclick=()=>zoomStep(1);
 document.getElementById('bHome').onclick=goHome;
@@ -867,8 +898,8 @@ const panel=document.getElementById('panel'),pbody=document.getElementById('pbod
 function togglePanel(){panel.classList.toggle('open');if(panel.classList.contains('open'))buildPanel();}
 document.getElementById('pClose').onclick=()=>panel.classList.remove('open');
 function buildPanel(){
-  let h=`<p style="margin-bottom:8px;color:#aab">Bright white mosaics are buried in the dark. They can't be broken: dig away the rock all around one to uncover it (+3 gems). There are 3 of each.</p><div class="arts">`;
-  TPLS.forEach((tp,k)=>{const got=artifacts.filter(a=>a.t===k&&a.found).length;h+=`<div class="art ${got?'':'no'}"><canvas width="10" height="10" data-tpl="${k}"></canvas>${got?tp.n:'???'}<br><b>${got}/3</b></div>`;});
+  let h=`<p style="margin-bottom:8px;color:#aab">Bright white mosaics are buried in the dark. They can't be broken: dig away the rock all around one to uncover it (+3 gems). There are ${artifacts.length/TPLS.length|0} of each.</p><div class="arts">`;
+  TPLS.forEach((tp,k)=>{const got=artifacts.filter(a=>a.t===k&&a.found).length;h+=`<div class="art ${got?'':'no'}"><canvas width="10" height="10" data-tpl="${k}"></canvas>${got?tp.n:'???'}<br><b>${got}/${artifacts.filter(a=>a.t===k).length}</b></div>`;});
   h+=`</div><div class="row" style="margin-top:10px"><h4>Save</h4><p>The game saves by itself every 30 seconds. World seed: ${st.seed}</p><button data-act="save">Save now</button> <button data-act="reset">New world (erase save)</button></div>`;
   pbody.innerHTML=h;
   pbody.querySelectorAll('canvas[data-tpl]').forEach(c=>{const tp=TPLS[+c.dataset.tpl],x=c.getContext('2d');c.width=Math.max(...tp.r.map(r=>r.length));c.height=tp.r.length;tp.r.forEach((r,y)=>[...r].forEach((ch,xx)=>{if(ch!=='.'){x.fillStyle=PICO[parseInt(ch,16)];x.fillRect(xx,y,1,1);}}));});
@@ -979,6 +1010,7 @@ function buyNode(n){
   if(n.kind==='u'){st.sel=n.t;buildBar();toast(`Unlocked the ${T[n.t].n} ball!`,'gem');fanfare();}
   else blip(660+lv(n.id)*40,0.08,'triangle',0.06);
   if(n.kind==='a'&&lv(n.id)===SPEC_AT){toast(`★ A special power appeared for the ${T[n.t].n} ball!`,'gold');fanfare();}
+  if(n.id==='auto'&&lv('auto')===1){st.autoOn=true;toast('⚙ Auto-Launcher bought! Use the switch at the top (or F) to turn it on and off.','gold');}
   if(n.kind==='x'){toast(`★ ${SPEC[n.t][0]} unlocked!`,'gold');fanfare();}
   updateBar();treeAffordKey='';renderTree();
 }
@@ -1020,45 +1052,51 @@ function updateHUD(){
   document.getElementById('sGem').textContent=fmt(st.gems);
     document.getElementById('sBalls').textContent=mainCount.toLocaleString();
   document.getElementById('sMined').textContent=fmt(st.mined);
-  document.getElementById('sPct').textContent='('+(st.mined/totalSolid*100).toFixed(st.mined/totalSolid<0.01?3:2)+'%)';
+  document.getElementById('sPct').textContent='('+(st.mined/N*100).toFixed(st.mined/N<0.01?3:2)+'% of '+(N/1e6)+'M)';
   document.getElementById('sArt').textContent=artifacts.filter(a=>a.found).length+'/'+artifacts.length;
   document.getElementById('sGold').innerHTML=st.golden?'★ <b style="color:#ffd54a">FOUND!</b>':'★ <b>hidden</b>';
   const rb=document.getElementById('bRecall');const txt=recallT>0?`↩ ${Math.ceil(recallT)}s`:'↩ Recall';if(rb.textContent!==txt)rb.textContent=txt;
   document.getElementById('bTree').classList.toggle('on',TREE.some(canBuy));
+  const ab=document.getElementById('bAuto');
+  if(lv('auto')){ab.style.display='';const on=st.autoOn!==false,txt=on?'⚙ Auto: ON':'⚙ Auto: OFF';if(ab.textContent!==txt)ab.textContent=txt;ab.classList.toggle('on',on);}else ab.style.display='none';
 }
 const ovEl=document.getElementById('ov'),ovBox=document.getElementById('ovbox');
 function showOverlay(html){ovBox.innerHTML=html;ovEl.style.display='flex';}
 function hideOverlay(){ovEl.style.display='none';}
 function showHelp(first){
   showOverlay(`<h1>✦ Golden Pixel Quarry</h1>
-  <p>Somewhere in this world of <b>10,000,000 pixels</b> hides one <b style="color:#ffd54a">Golden Pixel</b>. It's dark down there: you can only see a little way into the rock around the holes you've dug.</p>
+  <p>Somewhere in this world of <b>${(N/1e6)} million pixels</b> hides one <b style="color:#ffd54a">Golden Pixel</b>. It's dark down there: you can only see a little way into the rock around the holes you've dug.</p>
   <h2>How to play</h2><ul>
   <li><b>Click</b> to shoot a ball from your launcher toward the cursor. <b>Hold</b> to rapid-fire.</li>
   <li>Every broken pixel gives <b style="color:#ffb05a">◼ pixels</b>, which you spend on more balls.</li>
   <li>Rare <b style="color:#ff6ef0">pink gem pixels</b> are hidden around the world, spread far apart. Break one to collect it.</li>
   <li>Spend gems in the <b>🌳 Tech Tree</b>: every upgrade costs <b>1 gem</b>, and new balls cost <b>2 gems</b>. Every ball has its own little tree. Get its ability to level 3 and a secret <b style="color:#ffd54a">★ special power</b> appears!</li>
   <li><b>↩ Recall</b> pulls every ball back into your hand so you can shoot them somewhere better for free.</li>
-  <li>Gold <b>ore</b> is worth 10x. 39 bright white <b>mosaics</b> are buried in the dark. They can't be broken, so dig all the way around one to uncover it. The <b>Golden Ball</b> gets pulled toward the Golden Pixel!</li>
+  <li>Gold <b>ore</b> is worth 10x. ${artifacts.length} bright white <b>mosaics</b> are buried in the dark. They can't be broken, so dig all the way around one to uncover it. The <b>Golden Ball</b> gets pulled toward the Golden Pixel!</li>
   <li><b>Right-click</b> (or ⌖ Launcher) an open spot to move your launcher.</li></ul>
-  <h2>Controls</h2><ul><li>Drag or WASD/arrows: look around · Wheel or +/−: zoom · 1–0: pick a ball · T: tech tree · R: recall · H: back to launcher · Space: shoot</li></ul>
+  <h2>Controls</h2><ul><li>Drag or WASD/arrows: look around · Wheel or +/−: zoom · 1–0: pick a ball · T: tech tree · R: recall · F: auto-launcher on/off · H: back to launcher · Space: shoot</li></ul>
   <button class="go" onclick="hideOverlay()">${first?'Start digging ⛏':'Back to digging'}</button>`);
 }
 
 // ================= SAVE =================
-const SAVE_KEY='gpq_save_v2';let wiped=false;
-function encodeMask(){
-  const out=[];let cur=0,run=0;
-  for(let i=0;i<N;i++){const e=(mat[i]===0&&(flags[i]&1))?1:0;if(e===cur)run++;else{out.push(run.toString(36));cur=e;run=1;}}
-  out.push(run.toString(36));return out.join(',');
+const SAVE_KEY='gpq_save_v3';let wiped=false;
+// saves only the chunks that have been built: which of their pixels are dug out
+function encodeChunk(c){
+  const cx=c%NCX,cy=(c/NCX)|0,x0=cx*CH,y0=cy*CH,x1=Math.min(W,x0+CH),y1=Math.min(H,y0+CH);
+  const out=[];let cur=0,run=0,any=false;
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*W+x,e=(mat[i]===0&&(flags[i]&1))?1:0;if(e)any=true;if(e===cur)run++;else{out.push(run.toString(36));cur=e;run=1;}}
+  out.push(run.toString(36));return any?out.join(','):'';
 }
-function applyMask(s){
-  const parts=s.split(',');let i=0,cur=0;
-  for(const p of parts){const n=parseInt(p,36);if(cur===1)for(let k=0;k<n&&i+k<N;k++){mat[i+k]=0;obj[i+k]=0;flags[i+k]=1;}i+=n;cur^=1;}
+function applyChunk(c,str){
+  const cx=c%NCX,cy=(c/NCX)|0,x0=cx*CH,y0=cy*CH,x1=Math.min(W,x0+CH),cw=x1-x0;
+  let k=0,cur=0;
+  for(const p of str.split(',')){const n=parseInt(p,36);if(cur===1)for(let q=k;q<k+n;q++){const i=(y0+((q/cw)|0))*W+x0+q%cw;if(i<N){mat[i]=0;flags[i]=1;}}k+=n;cur^=1;}
 }
 function save(manual){
   if(wiped||!st)return;
   try{
-    const data={st,mask:encodeMask(),balls:balls.filter(b=>!b.mini).map(b=>[b.t,Math.round(b.x*10)/10,Math.round(b.y*10)/10,Math.round(b.vx*1000)/1000,Math.round(b.vy*1000)/1000,b.hits||0])};
+    const chunks={};for(let c=0;c<gen.length;c++)if(gen[c]){const e=encodeChunk(c);if(e)chunks[c]=e;}
+    const data={size:N,st,chunks,balls:balls.filter(b=>!b.mini).map(b=>[b.t,Math.round(b.x*10)/10,Math.round(b.y*10)/10,Math.round(b.vx*1000)/1000,Math.round(b.vy*1000)/1000,b.hits||0])};
     localStorage.setItem(SAVE_KEY,JSON.stringify(data));if(manual)toast('Saved!');
   }catch(e){if(manual)toast('Could not save (browser storage is full or blocked)');}
 }
@@ -1077,7 +1115,7 @@ function loop(now){
     if(keys['w']||keys['arrowup'])camY-=pan;if(keys['s']||keys['arrowdown'])camY+=pan;clampCam();
   }
   if(pdown&&!pdown.moved&&now-pdown.t>260){pdown.rapid=true;fireT-=dt;if(fireT<=0){fireT=0.09;const[wx,wy]=s2w(mouse.x,mouse.y);shoot(wx,wy);}}
-  const au=lv('auto');if(au){autoT-=dt;if(autoT<=0){autoT=3/(1+au*0.6);const a=Math.random()*7;shoot(st.L.x+Math.cos(a)*10,st.L.y+Math.sin(a)*10);}}
+  const au=lv('auto');if(au&&st.autoOn!==false){autoT-=dt;if(autoT<=0){autoT=3/(1+au*0.6);const a=Math.random()*7;shoot(st.L.x+Math.cos(a)*10,st.L.y+Math.sin(a)*10);}}
   frostMult=2+0.4*ABL[7];
   stepBalls(dt);stepPoison(dt);stepShatter();checkMosaics(dt);
   if(gemsPending||purpPending){gemToastT-=dt;if(gemToastT<=0){toast(`${gemsPending?'+'+gemsPending+'💎 ':''}${purpPending?'+'+purpPending+'◆':''}`,'gem');gemsPending=0;purpPending=0;gemToastT=1.5;}}
@@ -1092,22 +1130,31 @@ addEventListener('visibilitychange',()=>{if(document.hidden)save(false);});
 addEventListener('beforeunload',()=>save(false));
 
 function start(){
-  const data=load();
-  const seed=data&&data.st&&data.st.seed?data.st.seed:((Math.random()*2**31)|0)+1;
+  let data=load();
+  if(!allocWorld(data&&data.size)){showOverlay('<h1>Not enough memory</h1><p>This device could not make room for even a 15 million pixel world. Try closing other tabs and reloading.</p>');return;}
+  if(data&&data.size&&data.size!==N)data=null;   // the saved world was bigger than this device can hold now
+  initBG();initMM();
+  const sd=data&&data.st&&data.st.seed?data.st.seed:((Math.random()*2**31)|0)+1;
   const t0=performance.now();
-  generate(seed);
+  planWorld(sd);
   if(data&&data.st){
-    st=Object.assign(newState(seed),data.st);st.tree=Object.assign({core:1,u0:1},data.st.tree||{});
+    st=Object.assign(newState(sd),data.st);st.tree=Object.assign({core:1,u0:1},data.st.tree||{});
     st.typ=T.map((_,i)=>Object.assign({cnt:0,hand:0},(data.st.typ||[])[i]||{}));
-    applyMask(data.mask||'');
+    const list=Object.keys(data.chunks||{}).map(Number);
+    for(const c of list){const cx=c%NCX,cy=(c/NCX)|0;for(let b=cy-1;b<=cy+1;b++)for(let a=cx-1;a<=cx+1;a++)ensureChunk(a,b);}
+    for(const c of list)applyChunk(c,data.chunks[c]);
+    relightChunks(list);
     for(const a of artifacts)if((st.found||[]).includes(a.id))a.found=true;
-  }else st=newState(seed);
-  finalize();recalc();
+  }else st=newState(sd);
+  ensureAround(SX,SY);ensureAround(st.L.x,st.L.y);
+  for(let y=SY-17;y<=SY+17;y++)for(let x=SX-17;x<=SX+17;x++){const i=y*W+x;if(y>=0&&mat[i]===0&&(flags[i]&1)){if(!data)mmBump(x,y);lightAround(x,y);}}
+  for(let k=0;k<MW*MH;k++)drawMMCell(k);
+  recalc();
   if(data&&data.balls){for(const[t,x,y,vx,vy,hits]of data.balls){if(mainCount>=MAXB)break;const cx=x|0,cy=y|0;if(!T[t]||cx<0||cy<0||cx>=W||cy>=H||mat[cy*W+cx]!==0)continue;
     balls.push({t,x,y,vx,vy,mini:false,cd:0,pierce:1+ABL[t],pt:Math.random()*2,seekT:0,tx:-1,ty:-1,hits:hits||0,lc:-1});mainCount++;}}
   if(!unlocked(st.sel))st.sel=0;
   camX=st.L.x;camY=st.L.y+40;
-  console.log('world ready in',Math.round(performance.now()-t0),'ms');
+  console.log('world of',N,'pixels ready in',Math.round(performance.now()-t0),'ms');
   buildBar();updateBar();updateHUD();
   if(data)hideOverlay();else showHelp(true);
   requestAnimationFrame(t=>{last=t;loop(t);});
