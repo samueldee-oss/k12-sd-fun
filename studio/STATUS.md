@@ -55,7 +55,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
-- 2026-12-02: Golden Pixel Quarry: buried pixel-art treasures are now invincible bright-white mosaics, collected when about 85% of their outline is dug out. Commit `COMMIT`.
+- 2026-12-02: Golden Pixel Quarry: buried pixel-art treasures are now invincible bright-white mosaics, collected when about 85% of their outline is dug out. Commit `ad76ca0`.
 - 2026-12-02: Golden Pixel Quarry: darkness, OG-style tech tree with a mini tree and a hidden special power per ball, 1-gem upgrades, rare spread-out gems, Recall, Golden Ball. On branch `claude/golden-pixel-quarry`, not merged yet. Commit `04b2048`.
 - 2026-12-01: New game Golden Pixel Quarry (`golden-pixel-quarry/`), like the Steam game 10 Million Pixels with more ball types and upgrades; on the dashboard with a recorded icon and a Home Screen app. Commit `56efe41`.
 - 2026-11-21: Tiny Realms: Gloopa Blobs have Skewer: every kill lets them attack again, chaining as long as they keep killing (the AI uses it too). Commit `c152f92`.
