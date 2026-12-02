@@ -33,6 +33,7 @@ _Kept by Claude Code. Last updated 2026-11-18._
 | Wanderleaf | `wanderleaf/` | Works. Hand-drawn silkie chicken platformer. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Chameleon Hide & Seek | `chameleon-hide-seek/` | Works. Hide by copying colors; map with levels. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Brainy Owl (CogAT Level 7 practice) | `brainy-owl/` | Works. Adaptive no-reading practice for all 9 CogAT Level 7 question types, 5 levels each, generated and validated questions, 3-part diagnostic, skills profile, spaced review, parent dashboard. Tests in `brainy-owl/dev/test/` pass (2026-11-18). On the dashboard with a drawn folding-owl icon; Home Screen app and offline copy work. | Touch-first layout tested in a simulated phone size; not yet tried on a real iPad. Spoken instructions need a browser with speech synthesis. |
+| Golden Pixel Quarry | `golden-pixel-quarry/` | Works. 10 Million Pixels-style incremental: a 4000x2500 (10,000,000 pixel) procedural world, 15 ball types (Basic, Directional, Smash, Poison plus 11 new), per-ball damage/speed/ability upgrades, 9 global upgrades, 39 buried treasures, the hidden Golden Pixel, autosave. Tested in headless Chrome (60 fps with ~400 balls). | Drag, tap and hold-to-fire work with touch; zoom with the on-screen buttons (no pinch). Not yet tried on a real iPad. |
 | Snake (side project) | `experiments/snake-blender-mode/` | Works. Fixed 2026-10-20: body was invisible and the game "auto-ended" around 60-70 points. Swipe to steer. | Yes (simulated touch tested; not yet tried on a real iPad). |
 
 A comparison of the Bank Game versions (features, fun, systems lessons) is in `to-desktop/2026-10-21-1600-bank-game-version-comparison.md`.
@@ -54,6 +55,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-01: New game Golden Pixel Quarry (`golden-pixel-quarry/`), like the Steam game 10 Million Pixels with more ball types and upgrades; on the dashboard with a recorded icon and a Home Screen app. Commit `COMMIT`.
 - 2026-11-21: Tiny Realms: Gloopa Blobs have Skewer: every kill lets them attack again, chaining as long as they keep killing (the AI uses it too). Commit `c152f92`.
 - 2026-11-21: Tiny Realms: Cloaks get an Infiltrate button for nearby enemy cities that says why it can't be used (a unit is standing in the city, at peace, too far, no moves); Cloaks can no longer infiltrate friends at peace. Commit `e290ae2`.
 - 2026-11-21: Tiny Realms: ice-tribe Snowlings no longer freeze units of tribes they are at peace with (only enemies). Commit `4968c3b`.

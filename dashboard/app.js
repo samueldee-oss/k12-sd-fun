@@ -33,6 +33,7 @@ const GAMES = [
   { id: "hypernova-3d", name: "Hypernova 3D", desc: "Fly through a 3D tunnel, clear 7 trials, unlock ships.", src: "../hypernova-3d/index.html" },
   { id: "wanderleaf", name: "Wanderleaf", desc: "Hand-drawn platformer adventure as a silkie chicken.", src: "../wanderleaf/index.html" },
   { id: "chameleon-hide-seek", name: "Chameleon Hide & Seek", desc: "Copy colors from the world onto your chameleon and hide.", src: "../chameleon-hide-seek/index.html" },
+  { id: "golden-pixel-quarry", name: "Golden Pixel Quarry", desc: "Shoot 15 kinds of balls into 10 million pixels to find the one Golden Pixel.", src: "../golden-pixel-quarry/index.html" },
   { id: "pong", name: "Pong", desc: "Classic Pong with touch controls, 1–2 players.", src: "../pong/index.html" },
   { id: "snake", name: "Blender Mode Snake", desc: "Snake (side project). Swipe to steer.", src: "../experiments/snake-blender-mode/index.html" },
   {

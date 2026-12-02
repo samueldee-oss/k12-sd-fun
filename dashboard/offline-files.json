@@ -1,5 +1,5 @@
 {
- "version": "fa4a5cd53b10",
+ "version": "1c128f338b2a",
  "files": [
   "./",
   "index.html",
@@ -19,6 +19,7 @@
   "app-icons/chameleon-hide-seek.gif",
   "app-icons/dropper-3d.gif",
   "app-icons/endless-crucible.gif",
+  "app-icons/golden-pixel-quarry.gif",
   "app-icons/hypernova-3d.gif",
   "app-icons/ionuts-climb.gif",
   "app-icons/kitty-and-lotl.gif",
@@ -239,6 +240,12 @@
   "../chameleon-hide-seek/icons/icon-192.png",
   "../chameleon-hide-seek/manifest.webmanifest",
   "../chameleon-hide-seek/sw.js",
+  "../golden-pixel-quarry/",
+  "../golden-pixel-quarry/index.html",
+  "../golden-pixel-quarry/icons/apple-touch-icon.png",
+  "../golden-pixel-quarry/icons/icon-192.png",
+  "../golden-pixel-quarry/manifest.webmanifest",
+  "../golden-pixel-quarry/sw.js",
   "../experiments/snake-blender-mode/",
   "../experiments/snake-blender-mode/index.html",
   "../experiments/snake-blender-mode/icons/apple-touch-icon.png",

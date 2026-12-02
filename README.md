@@ -35,7 +35,7 @@ k12-sd-fun/
 │   tiny-realms/ bounce-pit/ blade-mosaic/ mochi-star-quest/ slice-flip-3d/
 │   blips-climb/ dropper-3d/ ionuts-climb/ spark-burst/ supernova-run/
 │   underglow/ pal-island/ hypernova-3d/ wanderleaf/ chameleon-hide-seek/
-│   brainy-owl/
+│   brainy-owl/ golden-pixel-quarry/
 │                             # More browser-native games (one index.html each)
 ├── experiments/              # Side projects, not part of the curriculum
 │   └── snake-blender-mode/
@@ -94,6 +94,7 @@ Links assume GitHub Pages is enabled for this repo (Settings → Pages → deplo
 | Hypernova 3D | `https://samueldee-oss.github.io/k12-sd-fun/hypernova-3d/index.html` |
 | Wanderleaf | `https://samueldee-oss.github.io/k12-sd-fun/wanderleaf/index.html` |
 | Chameleon Hide & Seek | `https://samueldee-oss.github.io/k12-sd-fun/chameleon-hide-seek/index.html` |
+| Golden Pixel Quarry | `https://samueldee-oss.github.io/k12-sd-fun/golden-pixel-quarry/index.html` |
 | Snake (experiment) | `https://samueldee-oss.github.io/k12-sd-fun/experiments/snake-blender-mode/index.html` |
 | Bank Game (Current) | `https://samueldee-oss.github.io/k12-sd-fun/bank-game/index.html` |
 | Bank Dynamics | `https://samueldee-oss.github.io/k12-sd-fun/bank-dynamics/index.html` |

@@ -71,6 +71,7 @@ GAMES = [
     ("hypernova-3d", "Hypernova 3D", "Hypernova 3D", "HY", "#140c2c", "#ffffff", "#ffd34d"),
     ("wanderleaf", "Wanderleaf", "Wanderleaf", "WA", "#ece7d4", "#ffffff", "#ffd34d"),
     ("chameleon-hide-seek", "Chameleon Hide & Seek", "Chameleon Hide & Seek", "CH", "#2e5b2a", "#ffffff", "#ffd34d"),
+    ("golden-pixel-quarry", "Golden Pixel Quarry", "Pixel Quarry", "GP", "#0d0b16", "#ffd54a", "#ff5cf2"),
     ("experiments/snake-blender-mode", "Blender Mode Snake", "Blender Mode Snake", "S", "#0f172a", "#22c55e", "#ef4444"),
 ]
 

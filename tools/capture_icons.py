@@ -624,7 +624,19 @@ async def chameleon_step(pg, i):
         await hold(pg, keys[(i // 7) % 4], keys)
 
 
+async def gpq_setup(pg):
+    await js_click(pg, selector=".go")
+    await pg.wait_for_timeout(300)
+    # icon only: give the dig a head start with a colourful mix of balls
+    await pg.evaluate("""st.pixels=1e8;st.gems=1e4;for(const t of st.typ){t.un=true;t.a=3;}recalc();
+      [0,1,2,3,4,5,7,8,12].forEach(t=>{st.sel=t;for(let k=0;k<6;k++)shoot(st.L.x+Math.cos(k*1.3+t)*40,st.L.y+Math.sin(k*1.3+t)*40);});
+      st.sel=0;zoom=6;camX=st.L.x;camY=st.L.y+12;
+      document.getElementById('panel').classList.remove('open');""")
+    await pg.wait_for_timeout(2500)
+
+
 RECIPES_NEW = {
+    "golden-pixel-quarry": dict(path="golden-pixel-quarry/index.html", setup=gpq_setup, step=nothing, crop=(270, 70, 420), load_ms=2500),
     "tiny-realms": dict(path="tiny-realms/index.html", setup=tiny_setup, step=tiny_step, crop=(290, 40, 380)),
     "bounce-pit": dict(path="bounce-pit/index.html", setup=bounce_setup, step=bounce_step, crop=(300, 0, 360)),
     "blade-mosaic": dict(path="blade-mosaic/index.html", setup=blade_setup, step=blade_step, crop=(220, 60, 480)),
