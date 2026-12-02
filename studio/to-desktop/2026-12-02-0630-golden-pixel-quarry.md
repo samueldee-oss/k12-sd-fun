@@ -13,7 +13,7 @@ John asked in chat for a game like the Steam game 10 Million Pixels, keeping its
 
 ## Details
 - Folder `golden-pixel-quarry/`, one HTML file, saves in the browser. Listed on the dashboard with a recorded icon and Home Screen app files.
-- World of exactly 10,000,000 pixels with a hidden Golden Pixel, 39 buried pixel-art treasures and hidden caves.
+- World of exactly 10,000,000 pixels with a hidden Golden Pixel, 39 buried bright-white mosaics (pixel art that can't be broken; you uncover one by digging all around it) and hidden caves.
 - 16 balls. Each one has a mini tree off the centre of the tech tree: unlock (2 gems), Power, Ability, Cheaper, and a ★ special power that only appears once its Ability reaches level 3. Every upgrade costs 1 gem. Gems are rare single pixels (about 300 in the world).
 - Tested in headless Chrome: about 60 fps in normal play, and about 47 fps with every upgrade bought and about 1,800 balls and mini balls out at once. Saving and reloading work. No console errors.
 - Not tried on a real iPad yet. Tapping works, but there is no pinch zoom (it uses the +/− buttons).

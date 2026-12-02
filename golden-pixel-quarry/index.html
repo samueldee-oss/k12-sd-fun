@@ -112,13 +112,13 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
   <span class="st gm" title="Pink gems (tech tree)">💎 <b id="sGem">0</b></span>
   <span class="st" title="Balls out">● <b id="sBalls">0</b></span>
   <span class="st" title="Pixels mined">⛏ <b id="sMined">0</b> <span id="sPct"></span></span>
-  <span class="st" title="Treasures">🏺 <b id="sArt">0</b></span>
+  <span class="st" title="Mosaics uncovered">🖼 <b id="sArt">0</b></span>
   <span class="st" id="sGold">★ <b>hidden</b></span>
   <span class="sp"></span>
   <button id="bTree" class="big" title="Tech tree (T)">🌳 Tech Tree</button>
   <button id="bRecall" title="Recall all balls (R)">↩ Recall</button>
   <button id="bLaunch" title="Move launcher (L)">⌖ Launcher</button>
-  <button id="bCol" title="Treasures and save">🏺</button>
+  <button id="bCol" title="Mosaics and save">🖼</button>
   <button id="bZo" title="Zoom out (-)">－</button>
   <button id="bZi" title="Zoom in (+)">＋</button>
   <button id="bHome" title="Back to launcher (H)">⌂</button>
@@ -128,7 +128,7 @@ button.big.on{box-shadow:0 0 12px #ff6ef0;animation:pulse 1.2s infinite}
 <div id="bar"></div>
 <canvas id="mm" width="200" height="125"></canvas>
 <div id="hint">Click: shoot · Hold: rapid fire · Drag: look around · Wheel: zoom · Right-click: move launcher · T: tech tree · R: recall</div>
-<div id="panel"><div id="phead"><span>🏺 Treasures &amp; Save</span><span class="sp"></span><button id="pClose">✕</button></div><div id="pbody"></div></div>
+<div id="panel"><div id="phead"><span>🖼 Mosaics &amp; Save</span><span class="sp"></span><button id="pClose">✕</button></div><div id="pbody"></div></div>
 <div id="tree">
   <div id="thead"><span class="t">🌳 TECH TREE</span><span class="gm">💎 <b id="tG">0</b> gems</span><span style="color:#889;font-size:12px">Every upgrade costs 1 gem, new balls cost 2. Hover a node to read it. Drag to look around. Click a glowing node twice to buy.</span><span class="sp"></span><button id="tClose">✕ Close (T)</button></div>
   <div id="tscroll"><div id="tworld"><svg id="tlines" width="2600" height="2600"></svg></div></div>
@@ -261,7 +261,10 @@ function generate(sd){
         hp[i]=Math.min(65535,Math.round(BASE_HP[host]*3*depthMul(px,py)));tot++;
       }
     }
-    artifacts.push({id,t:k%TPLS.length,x,y,sc,total:tot,left:tot,found:false});
+    const edge=[];
+    for(let yy=y;yy<y+th;yy++)for(let xx=x;xx<x+tw;xx++){const i=yy*W+xx;if(obj[i]!==id)continue;
+      if(obj[i-1]!==id||obj[i+1]!==id||obj[i-W]!==id||obj[i+W]!==id)edge.push(i);}
+    artifacts.push({id,t:k%TPLS.length,x,y,sc,tw,th,total:tot,edge,found:false});
   }
   for(let cy=0;cy<MH;cy++)for(let cx=0;cx<MW;cx++){
     const x=cx*MC+10,y=cy*MC+10,i=y*W+x;let m=mat[i];
@@ -283,9 +286,6 @@ function finalize(){
     if(y<H-1){if(dk[i+W]+1<d)d=dk[i+W]+1;if(x<W-1&&dk[i+W+1]+1<d)d=dk[i+W+1]+1;if(x>0&&dk[i+W-1]+1<d)d=dk[i+W-1]+1;}
     dk[i]=d;}}
   for(let y=0;y<H;y++){const cr=((y/MC)|0)*MW,row=y*W;for(let x=0;x<W;x++){const i=row+x;if(mat[i]===0&&(flags[i]&1))mmEmpty[cr+((x/MC)|0)]++;}}
-  for(const a of artifacts)a.left=0;
-  for(let i=0;i<N;i++){const o=obj[i];if(o&&mat[i]===ART)artifacts[o-1].left++;}
-  for(const a of artifacts)if(a.left===0)a.found=true;
   for(let k=0;k<MW*MH;k++)drawMMCell(k);
 }
 function lightAround(x,y){
@@ -335,6 +335,9 @@ for(let y=0;y<H;y++){const t=y/H;BG[y]=rgb((24-15*t)|0,(20-15*t)|0,(32-19*t)|0);
 const BLACK=rgb(0,0,0),WHITE=rgb(255,255,255);
 const GOLDC=[rgb(255,215,64),rgb(255,240,150),rgb(255,255,255),rgb(255,190,30)];
 const TF=rgb(150,230,255),TP=rgb(80,230,70);
+const MOS=new Uint32Array(16);   // mosaics: bright, nearly white versions of their colours (dark details stay dark)
+for(let k=0;k<16;k++){const[r,g,b]=hexc(PICO[k]);const lum=0.3*r+0.59*g+0.11*b;
+  MOS[k]=lum<70?rgb(40,36,52):rgb((r*0.3+255*0.7)|0,(g*0.3+255*0.7)|0,(b*0.3+255*0.7)|0);}
 const LUT=new Uint16Array(32);for(let d=0;d<32;d++)LUT[d]=d<=3?256:d>=LIGHT?0:Math.round(256*Math.pow(1-(d-3)/(LIGHT-3),1.4));
 function tint(c,t){return(((c&0xfefefe)>>>1)+((t&0xfefefe)>>>1)|0xff000000)>>>0;}
 function dim(c,f){return((255<<24)|((((c>>16)&255)*f>>8)<<16)|((((c>>8)&255)*f>>8)<<8)|((c&255)*f>>8))>>>0;}
@@ -350,7 +353,7 @@ const T=[
  {n:'Splitter',c:'#b45cff',cost:70,gems:35,pu:2,dmg:2,spd:84,d:'Bursts into short-lived mini balls when it hits.',ab:'Splits',abd:l=>`${1+(l>>1)} minis living ${(1.2+0.25*l).toFixed(1)}s`},
  {n:'Drill',c:'#d8d8e0',cost:85,gems:45,pu:3,dmg:4,spd:78,d:'Pierces straight through pixels it breaks instead of bouncing.',ab:'Pierce',abd:l=>`goes through ${1+l} broken pixels per bounce`},
  {n:'Frost',c:'#8ff0ff',cost:100,gems:60,pu:3,dmg:3,spd:78,d:'Freezes pixels. Frozen pixels take extra damage from everything.',ab:'Deep freeze',abd:l=>`freeze radius ${(1+l*0.5).toFixed(1)}, frozen take x${(2+l*0.4).toFixed(1)}`},
- {n:'Seeker',c:'#ff6fb5',cost:120,gems:75,pu:4,dmg:5,spd:101,d:'Curves toward nearby ore, gems and treasure, even in the dark.',ab:'Sense range',abd:l=>`senses ${25+l*8} px away`},
+ {n:'Seeker',c:'#ff6fb5',cost:120,gems:75,pu:4,dmg:5,spd:101,d:'Curves toward nearby ore and gems, even in the dark.',ab:'Sense range',abd:l=>`senses ${25+l*8} px away`},
  {n:'Bomb',c:'#a1132b',cost:150,gems:95,pu:4,dmg:6,spd:70,d:'Every few hits it explodes in a huge blast.',ab:'Fuse',abd:l=>`explodes every ${Math.max(3,12-l)} hits, radius ${(6+l*1.5).toFixed(1)}`},
  {n:'Ghost',c:'#c9b8ff',cost:180,gems:120,pu:5,dmg:3,spd:53,d:'Floats right through rock, hurting every pixel it passes.',ab:'Haunt',abd:l=>`${Math.round((0.5+l*0.15)*100)}% dmg to each pixel passed`},
  {n:'Prism',c:'rainbow',cost:220,gems:150,pu:5,dmg:8,spd:78,d:'Fires laser beams in random directions.',ab:'Laser',abd:l=>`beam ${30+l*15} px every ${Math.max(0.5,2.5-l*0.2).toFixed(1)}s`},
@@ -413,6 +416,7 @@ let frostMult=2;
 const poisonList=new Int32Array(80000);let poisonN=0;
 let sndBudget=10,gemsPending=0,purpPending=0,gemToastT=0;
 function damage(i,amt,src){
+  if(mat[i]===ART)return false;            // mosaics can't be broken
   if(flags[i]&2)amt*=frostMult;
   const h=hp[i]-amt;
   if(h<=0){breakPx(i,src);return true;}
@@ -432,7 +436,6 @@ function breakPx(i,src){
   st.pixels+=v;st.mined++;
   const of=flags[i];
   mat[i]=0;flags[i]=1;dk[i]=0;
-  if(m===ART){const o=obj[i];obj[i]=0;const a=artifacts[o-1];if(a){a.left--;if(a.left<=0&&!a.found)artifactFound(a);}}
   if(m===GOLD)goldenFound();
   lightAround(x,y);mmBump(x,y);
   if((of&4)&&SPW[3])poisonAround(x,y);
@@ -457,11 +460,11 @@ function area(cx,cy,R,d,src,skip){
 function explode(cx,cy,R,d){area(cx,cy,R,d,0,-1);fx.push({k:'ring',x:cx+.5,y:cy+.5,r:R,life:0.35,max:0.35});if(sndBudget>=1){sndBudget-=1;boom();}}
 function poisonAround(cx,cy){
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;
-    if(mat[j]&&!(flags[j]&4)&&poisonN<poisonList.length){flags[j]|=4;poisonList[poisonN++]=j;}}
+    if(mat[j]&&mat[j]!==ART&&!(flags[j]&4)&&poisonN<poisonList.length){flags[j]|=4;poisonList[poisonN++]=j;}}
 }
 function freezeAround(cx,cy,R){
   const r=Math.ceil(R),R2=R*R;
-  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>R2)continue;const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;if(mat[j])flags[j]|=2;}
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>R2)continue;const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x;if(mat[j]&&mat[j]!==ART)flags[j]|=2;}
 }
 function chain(cx,cy,n,range,d){
   let lx=cx,ly=cy;
@@ -520,7 +523,7 @@ function seekTarget(b,A){
   const hunt=SPW[8],R=(25+8*A)*(hunt?2:1),st2=hunt?3:2,bx=b.x|0,by=b.y|0;let best=1e9,tx=-1,ty=-1,bg=1e9,gx=-1,gy=-1;
   for(let dy=-R;dy<=R;dy+=st2){const y=by+dy;if(y<0||y>=H)continue;const r=y*W;
     for(let dx=-R;dx<=R;dx+=st2){const x=bx+dx;if(x<0||x>=W)continue;const m=mat[r+x];
-      if(m>=ORE){const dd=dx*dx+dy*dy;if(dd<best){best=dd;tx=x;ty=y;}if(hunt&&m===GEM&&dd<bg){bg=dd;gx=x;gy=y;}}}}
+      if(m>=ORE&&m!==ART){const dd=dx*dx+dy*dy;if(dd<best){best=dd;tx=x;ty=y;}if(hunt&&m===GEM&&dd<bg){bg=dd;gx=x;gy=y;}}}}
   if(hunt&&gx>=0){tx=gx;ty=gy;}
   b.tx=tx;b.ty=ty;
 }
@@ -584,6 +587,12 @@ function stepShatter(){
   const n=shatterN;shatterN=0;const list=shatterQ.slice(0,n),d=DMG[7]*2;
   for(const i of list){const x=i%W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W]){if(j<0||j>=N)continue;if(mat[j]&&(flags[j]&2))damage(j,d,0);}}
 }
+let mosaicT=0;
+function checkMosaics(dt){
+  mosaicT-=dt;if(mosaicT>0)return;mosaicT=0.5;
+  for(const a of artifacts){if(a.found)continue;let ok=0;for(const i of a.edge)if(dk[i]<=2)ok++;
+    a.dug=ok/a.edge.length;if(a.dug>=0.85)artifactFound(a);}
+}
 let poisonT=0;
 function stepPoison(dt){
   poisonT-=dt;if(poisonT>0)return;poisonT=0.3;
@@ -594,7 +603,7 @@ function stepPoison(dt){
     if(Math.random()<sp&&poisonN<poisonList.length){
       const r=(Math.random()*4)|0,x=i%W;let j=-1;
       if(r===0&&x>0)j=i-1;else if(r===1&&x<W-1)j=i+1;else if(r===2&&i>=W)j=i-W;else if(r===3&&i<N-W)j=i+W;
-      if(j>=0&&mat[j]&&!(flags[j]&4)){flags[j]|=4;poisonList[poisonN++]=j;}
+      if(j>=0&&mat[j]&&mat[j]!==ART&&!(flags[j]&4)){flags[j]|=4;poisonList[poisonN++]=j;}
     }
     damage(i,d,0);
   }
@@ -605,8 +614,9 @@ function artifactFound(a){
   a.found=true;const nm=TPLS[a.t].n;
   const g=3,p=Math.round(a.total*20*depthMul(a.x,a.y));
   st.gems+=g;st.pixels+=p;st.found.push(a.id);
-  toast(`🏺 Unearthed: ${nm}! +${g}💎 +${fmt(p)}◼`,'gold');fanfare();
-  fx.push({k:'text',x:a.x+a.sc*4,y:a.y,s:nm+'!',life:2.5,max:2.5});
+  toast(`🖼 Mosaic uncovered: ${nm}! +${g}💎 +${fmt(p)}◼`,'gold');fanfare();
+  fx.push({k:'text',x:a.x+a.tw/2,y:a.y-4,s:nm+'!',life:2.5,max:2.5});
+  for(let k=0;k<60&&particles.length<900;k++)particles.push({x:a.x+Math.random()*a.tw,y:a.y+Math.random()*a.th,vx:(Math.random()-.5)*50,vy:-Math.random()*60,life:1+Math.random(),c:'#ffffff'});
 }
 function goldenFound(){
   if(st.golden)return;st.golden=true;st.gems+=25;st.pixels+=1e6;
@@ -614,8 +624,8 @@ function goldenFound(){
   for(let k=0;k<200;k++)particles.push({x:golden.x+.5,y:golden.y+.5,vx:(Math.random()-0.5)*160,vy:(Math.random()-0.9)*160,life:1.5+Math.random(),c:`hsl(${45+Math.random()*20},100%,${55+Math.random()*30}%)`});
   showOverlay(`<h1>★ You found the Golden Pixel! ★</h1>
   <p>Out of 10,000,000 pixels, your balls dug out the one that shines.</p>
-  <h2>Your dig</h2><ul><li>Pixels mined: <b>${st.mined.toLocaleString()}</b></li><li>Balls bought: <b>${st.typ.reduce((a,t)=>a+t.cnt,0)}</b></li><li>Treasures found: <b>${artifacts.filter(a=>a.found).length} / ${artifacts.length}</b></li><li>Time: <b>${Math.round(st.time/60)} min</b></li></ul>
-  <p style="margin-top:8px">Reward: <b>+25💎 +1M◼</b>. Keep digging to find every treasure, or start a new world from the 🏺 panel.</p>
+  <h2>Your dig</h2><ul><li>Pixels mined: <b>${st.mined.toLocaleString()}</b></li><li>Balls bought: <b>${st.typ.reduce((a,t)=>a+t.cnt,0)}</b></li><li>Mosaics uncovered: <b>${artifacts.filter(a=>a.found).length} / ${artifacts.length}</b></li><li>Time: <b>${Math.round(st.time/60)} min</b></li></ul>
+  <p style="margin-top:8px">Reward: <b>+25💎 +1M◼</b>. Keep digging to uncover every mosaic, or start a new world from the 🖼 panel.</p>
   <button class="go" onclick="hideOverlay()">Keep digging</button>`);
 }
 
@@ -659,10 +669,14 @@ function renderWorld(){
       const i=row+wx,m=mat[i];
       if(m===0){img32[p]=(flags[i]&1)?bgc:BLACK;continue;}
       const d=dk[i];
+      if(m===ART){ // mosaics: bright where the light reaches them, fully shown once uncovered
+        const a=artifacts[obj[i]-1];
+        if(d<LIGHT||(a&&a.found)){let c=MOS[shade[i]&15];if(((Math.imul(i,-1640531535)>>>0)+tick*40503&255)<4)c=WHITE;img32[p]=c;continue;}
+      }
       if(d>=LIGHT){
         // pitch dark. X-ray goggles let buried gems twinkle through
         if(xray&&(m===GEM||m===PURP)&&((Math.imul(i,-1640531535)>>>0)+tick*40503&255)<5)img32[p]=m===GEM?PAL[(10<<4)|2]:PAL[(14<<4)|10];
-        else if(xray>=2&&m===ART&&((i+tick)&7)===0)img32[p]=dim(PAL[(11<<4)|(shade[i]&15)],120);
+        else if(xray>=2&&m===ART&&((i+tick)&7)===0)img32[p]=dim(MOS[shade[i]&15],110);
         else img32[p]=BLACK;
         continue;
       }
@@ -672,12 +686,11 @@ function renderWorld(){
         c=PAL[(s&0xf0)|HSH[i&4095]];
         if(xray){if((m===GEM||m===PURP)&&((Math.imul(i,-1640531535)>>>0)+tick*40503&127)<12)c=m===GEM?PAL[(10<<4)|3]:PAL[(14<<4)|12];
           else if(m===ORE&&((i*7919+tick)&31)<3)c=PAL[(9<<4)|8];
-          else if(m===ART&&xray>=2)c=tint(PAL[(11<<4)|(s&15)],c);}
+}
       }
       else if(m===ORE)c=PAL[(9<<4)|(s&15)];
       else if(m===GEM)c=((Math.imul(i,-1640531535)>>>0)+tick*40503&255)<8?WHITE:PAL[(10<<4)|((s&3)*4+(HSH[i&4095]&3))];
       else if(m===PURP)c=((Math.imul(i,-1640531535)>>>0)+tick*40503&255)<10?WHITE:PAL[(14<<4)|(s&15)];
-      else if(m===ART)c=PAL[(11<<4)|(s&15)];
       else if(m===VAULT)c=PAL[(12<<4)|(s&1)];
       else c=gc;
       if(f&6)c=tint(c,(f&2)?TF:TP);
@@ -854,7 +867,7 @@ const panel=document.getElementById('panel'),pbody=document.getElementById('pbod
 function togglePanel(){panel.classList.toggle('open');if(panel.classList.contains('open'))buildPanel();}
 document.getElementById('pClose').onclick=()=>panel.classList.remove('open');
 function buildPanel(){
-  let h=`<p style="margin-bottom:8px;color:#aab">Treasures are buried in the dark somewhere in the 10 million pixels. Dig out every pixel of one to collect it (+3 gems). There are 3 of each.</p><div class="arts">`;
+  let h=`<p style="margin-bottom:8px;color:#aab">Bright white mosaics are buried in the dark. They can't be broken: dig away the rock all around one to uncover it (+3 gems). There are 3 of each.</p><div class="arts">`;
   TPLS.forEach((tp,k)=>{const got=artifacts.filter(a=>a.t===k&&a.found).length;h+=`<div class="art ${got?'':'no'}"><canvas width="10" height="10" data-tpl="${k}"></canvas>${got?tp.n:'???'}<br><b>${got}/3</b></div>`;});
   h+=`</div><div class="row" style="margin-top:10px"><h4>Save</h4><p>The game saves by itself every 30 seconds. World seed: ${st.seed}</p><button data-act="save">Save now</button> <button data-act="reset">New world (erase save)</button></div>`;
   pbody.innerHTML=h;
@@ -878,7 +891,7 @@ const GLOB={
  crit:{n:'Critical Hits',ic:'✸',max:10,cost:()=>({g:1}),d:l=>`3% chance per level for a 5x hit. (now ${l*3}%)`},
  multi:{n:'Multishot',ic:'⁂',max:4,cost:()=>({g:1}),d:l=>`Each shot fires an extra free ball. (now +${l})`},
  auto:{n:'Auto-Launcher',ic:'⚙',max:8,cost:()=>({g:1}),d:l=>l?`Buys and fires your selected ball every ${(3/(1+l*0.6)).toFixed(1)}s.`:'Buys and fires your selected ball by itself.'},
- xray:{n:'X-Ray Goggles',ic:'👁',max:2,cost:()=>({g:1}),d:l=>['Buried gems twinkle in the dark (Lv1), treasure too (Lv2).','Buried gems twinkle in the dark.','Buried gems and treasure show through the dark.'][l]},
+ xray:{n:'X-Ray Goggles',ic:'👁',max:2,cost:()=>({g:1}),d:l=>['Buried gems twinkle in the dark (Lv1), mosaics too (Lv2).','Buried gems twinkle in the dark.','Buried gems and mosaics show through the dark.'][l]},
 };
 function addNode(id,x,y,req,o){const n=Object.assign({},o,{id,x:Math.round(x),y:Math.round(y),req});TREE.push(n);TI[id]=n;return n;}
 const SPEC=[
@@ -1025,7 +1038,7 @@ function showHelp(first){
   <li>Rare <b style="color:#ff6ef0">pink gem pixels</b> are hidden around the world, spread far apart. Break one to collect it.</li>
   <li>Spend gems in the <b>🌳 Tech Tree</b>: every upgrade costs <b>1 gem</b>, and new balls cost <b>2 gems</b>. Every ball has its own little tree. Get its ability to level 3 and a secret <b style="color:#ffd54a">★ special power</b> appears!</li>
   <li><b>↩ Recall</b> pulls every ball back into your hand so you can shoot them somewhere better for free.</li>
-  <li>Gold <b>ore</b> is worth 10x. 39 <b>treasures</b> are buried in the dark. The <b>Golden Ball</b> gets pulled toward the Golden Pixel!</li>
+  <li>Gold <b>ore</b> is worth 10x. 39 bright white <b>mosaics</b> are buried in the dark. They can't be broken, so dig all the way around one to uncover it. The <b>Golden Ball</b> gets pulled toward the Golden Pixel!</li>
   <li><b>Right-click</b> (or ⌖ Launcher) an open spot to move your launcher.</li></ul>
   <h2>Controls</h2><ul><li>Drag or WASD/arrows: look around · Wheel or +/−: zoom · 1–0: pick a ball · T: tech tree · R: recall · H: back to launcher · Space: shoot</li></ul>
   <button class="go" onclick="hideOverlay()">${first?'Start digging ⛏':'Back to digging'}</button>`);
@@ -1066,7 +1079,7 @@ function loop(now){
   if(pdown&&!pdown.moved&&now-pdown.t>260){pdown.rapid=true;fireT-=dt;if(fireT<=0){fireT=0.09;const[wx,wy]=s2w(mouse.x,mouse.y);shoot(wx,wy);}}
   const au=lv('auto');if(au){autoT-=dt;if(autoT<=0){autoT=3/(1+au*0.6);const a=Math.random()*7;shoot(st.L.x+Math.cos(a)*10,st.L.y+Math.sin(a)*10);}}
   frostMult=2+0.4*ABL[7];
-  stepBalls(dt);stepPoison(dt);stepShatter();
+  stepBalls(dt);stepPoison(dt);stepShatter();checkMosaics(dt);
   if(gemsPending||purpPending){gemToastT-=dt;if(gemToastT<=0){toast(`${gemsPending?'+'+gemsPending+'💎 ':''}${purpPending?'+'+purpPending+'◆':''}`,'gem');gemsPending=0;purpPending=0;gemToastT=1.5;}}
   ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
   renderWorld();renderBalls();renderFx(dt);renderLauncher();
