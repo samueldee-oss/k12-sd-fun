@@ -628,8 +628,8 @@ async def gpq_setup(pg):
     await js_click(pg, selector=".go")
     await pg.wait_for_timeout(300)
     # icon only: give the dig a head start with a colourful mix of balls
-    await pg.evaluate("""st.pixels=1e8;st.gems=1e4;for(const t of st.typ){t.un=true;t.a=3;}recalc();
-      [0,1,2,3,4,5,7,8,12].forEach(t=>{st.sel=t;for(let k=0;k<6;k++)shoot(st.L.x+Math.cos(k*1.3+t)*40,st.L.y+Math.sin(k*1.3+t)*40);});
+    await pg.evaluate("""st.pixels=1e8;for(let t=1;t<T.length;t++){st.tree['u'+t]=1;st.tree['a'+t]=3;}recalc();buildBar();
+      [0,1,2,3,4,5,7,8,15].forEach(t=>{st.sel=t;for(let k=0;k<6;k++)shoot(st.L.x+Math.cos(k*1.3+t)*40,st.L.y+Math.sin(k*1.3+t)*40);});
       st.sel=0;zoom=6;camX=st.L.x;camY=st.L.y+12;
       document.getElementById('panel').classList.remove('open');""")
     await pg.wait_for_timeout(2500)
