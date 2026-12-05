@@ -29,6 +29,7 @@ const GAMES = [
   { id: "spark-burst", name: "Spark Burst", desc: "Pop glowing orbs into chain reactions and supernovas.", src: "../spark-burst/index.html" },
   { id: "supernova-run", name: "Supernova Run", desc: "Spin the track, dodge everything, go as fast as you can.", src: "../supernova-run/index.html" },
   { id: "underglow", name: "Underglow: A Fungal Network Game", desc: "Grow glowing fungus threads through the dark soil.", src: "../underglow/index.html" },
+  { id: "cosmic-patty-co", name: "The Cosmic Patty Co.", desc: "Burger empire idle game: grill, trade, prestige, grow forever.", src: "../cosmic-patty-co/index.html" },
   { id: "pal-island", name: "Pal Island 3D", desc: "Island life sim: make pals and watch them live together.", src: "../pal-island/index.html" },
   { id: "hypernova-3d", name: "Hypernova 3D", desc: "Fly through a 3D tunnel, clear 7 trials, unlock ships.", src: "../hypernova-3d/index.html" },
   { id: "wanderleaf", name: "Wanderleaf", desc: "Hand-drawn platformer adventure as a silkie chicken.", src: "../wanderleaf/index.html" },

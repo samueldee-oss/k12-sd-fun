@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Cosmic Patty Co.</title>
+<meta name="theme-color" content="#141216">
+<style>
+:root{
+  --bg:#121014;--panel:#1c191f;--panel2:#24202a;--line:#332d3a;
+  --amber:#ffb547;--amber2:#ff9f1c;--ketchup:#e5383b;--lettuce:#6fcf5a;
+  --text:#f3e9dc;--dim:#a89d92;--gold:#ffd86b;--plasma:#b16cff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:14px/1.35 "Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;height:100dvh;
+  background:radial-gradient(ellipse at 20% 0%,#2a1d24 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#1b2420 0%,transparent 50%),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+.hidden{display:none!important}
+
+/* header */
+#top{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(#1f1a22,#17141a);border-bottom:2px solid #2c2330;flex-wrap:wrap}
+#brand{flex:1 1 220px;min-width:0}
+#empireName{font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--amber);
+  text-shadow:0 0 10px rgba(255,181,71,.55),0 0 24px rgba(229,56,59,.35);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#empireName:hover,#burgerNameEl:hover{text-decoration:underline dotted}
+.sub{color:var(--dim);font-size:12px}
+#burgerNameEl{color:var(--lettuce);cursor:pointer;font-weight:700}
+#bankBox{text-align:center;flex:1 1 220px}
+#bank{font-size:24px;font-weight:800;color:#fff;text-shadow:0 0 12px rgba(255,181,71,.4);white-space:nowrap}
+#bank small{font-size:13px;color:var(--amber);font-weight:600}
+#bpsLine{font-size:12px;color:var(--dim)}
+#bpsLine b{color:var(--lettuce)}
+#topCtl{display:flex;gap:6px;align-items:center}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;transition:transform .08s,background .15s}
+.btn:hover{background:#2e2834}
+.btn:active{transform:scale(.95)}
+.btn.primary{background:linear-gradient(#ffb547,#f08a1c);color:#2a1505;border-color:#ffcf85;font-weight:800}
+.btn.danger{background:linear-gradient(#e5383b,#a81d22);border-color:#ff7a7a;font-weight:700}
+.btn.green{background:linear-gradient(#6fcf5a,#3f9a33);color:#0d230a;border-color:#a9f29b;font-weight:800}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#vol{width:80px;accent-color:var(--amber)}
+
+/* ticker */
+#ticker{height:28px;overflow:hidden;position:relative;background:#0c0a0d;border-bottom:1px solid #2a2330;white-space:nowrap}
+#ticker::before{content:"NEWS";position:absolute;left:0;top:0;bottom:0;z-index:2;background:var(--ketchup);color:#fff;font-weight:900;font-size:11px;padding:7px 8px;letter-spacing:1px}
+#tickerText{position:absolute;top:5px;left:100%;color:#ffd9a0;font-size:13px;will-change:transform}
+
+/* columns */
+#cols{flex:1;display:grid;grid-template-columns:340px 1fr 390px;min-height:0}
+.col{min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px;scrollbar-width:thin;scrollbar-color:#3a3240 transparent}
+#colLeft{background:linear-gradient(180deg,#1a1519,#141116);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden}
+#colCenter{border-right:1px solid var(--line)}
+#colRight{background:#161318}
+#mobileNav{display:none}
+
+/* stage */
+#stage{position:relative;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:0;flex:0 0 auto}
+#burgerArea{position:relative;width:230px;height:230px;flex:0 0 auto}
+#spatRing{position:absolute;inset:-8px;pointer-events:none;animation:spin 40s linear infinite}
+#spatRing .sp{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#burgerWrap{position:absolute;inset:18px;cursor:pointer;touch-action:manipulation;will-change:transform}
+#burger{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+#burger .top{display:none}
+#burger.t-cheddar .cheddar,#burger.t-bacon .bacon,#burger.t-pickles .pickles,#burger.t-truffle .truffle,#burger.t-gold .gold,#burger.t-plasma .plasma{display:inline}
+#burger.t-gold{filter:drop-shadow(0 0 10px rgba(255,216,107,.75)) drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+#burger.t-plasma{animation:plasmaGlow 3s ease-in-out infinite}
+@keyframes plasmaGlow{0%,100%{filter:drop-shadow(0 0 12px rgba(177,108,255,.9)) drop-shadow(0 0 26px rgba(80,200,255,.5))}50%{filter:drop-shadow(0 0 20px rgba(255,90,200,.9)) drop-shadow(0 0 36px rgba(120,120,255,.6))}}
+#burger .plasmaRing{animation:ringPulse 2.4s ease-in-out infinite;transform-origin:150px 140px}
+@keyframes ringPulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.8;transform:scale(1.05)}}
+#burger .gleam{animation:gleam 4s ease-in-out infinite}
+@keyframes gleam{0%,70%{opacity:0;transform:translateX(-60px)}85%{opacity:.8}100%{opacity:0;transform:translateX(90px)}}
+#tester{width:105px;height:150px;flex:0 0 auto;margin-left:-10px;margin-bottom:6px}
+#tester svg{width:100%;height:100%;overflow:visible}
+#tArm{transform-origin:62px 112px;transition:transform .12s ease-out}
+#tester.bite #tArm{transform:rotate(-38deg) translate(-4px,-6px)}
+#tMouthO{display:none}
+#tester.bite #tMouthO{display:inline}#tester.bite #tMouthC{display:none}
+#tester.chew #tHead{animation:chew .25s ease-in-out 2}
+@keyframes chew{50%{transform:translateY(2px)}}
+#tBurger{transition:transform .25s}
+#tBurger.newb{transform:scale(0)}
+.fl{position:fixed;pointer-events:none;font-weight:900;color:#fff;text-shadow:0 2px 0 #000,0 0 8px rgba(255,181,71,.8);font-size:18px;animation:floatUp 1.1s ease-out forwards;z-index:50;white-space:nowrap}
+@keyframes floatUp{to{transform:translateY(-70px);opacity:0}}
+.part{position:fixed;pointer-events:none;z-index:49;border-radius:50%}
+
+#comboBox{width:100%;max-width:300px}
+#comboLabel{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+#comboLabel b{color:var(--amber);font-size:15px}
+#comboBar{height:10px;background:#0d0b0e;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#comboFill{height:100%;width:0;background:linear-gradient(90deg,var(--lettuce),var(--amber),var(--ketchup));transition:width .1s}
+#clickInfo{font-size:12px;color:var(--dim);text-align:center}
+#buffs{width:100%;max-width:300px;display:flex;flex-direction:column;gap:4px}
+.buff{background:linear-gradient(90deg,rgba(255,216,107,.18),rgba(255,216,107,.04));border:1px solid rgba(255,216,107,.5);border-radius:8px;padding:4px 8px;font-size:12px;display:flex;justify-content:space-between}
+.buff b{color:var(--gold)}
+#jarRow{display:flex;align-items:center;gap:10px;margin-top:auto;width:100%;max-width:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+#jar{width:56px;height:70px;flex:0 0 auto}
+#jarText{font-size:12px;color:var(--dim)}
+#jarText b{color:var(--ketchup);font-size:16px;display:block}
+
+/* tabs */
+#tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:5}
+.tab{flex:1 1 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 4px 4px;padding:7px 10px;font-weight:700;color:var(--dim)}
+.tab.on{background:linear-gradient(#3a2a1d,#2a1f17);color:var(--amber);border-color:#7a5022;box-shadow:0 0 10px rgba(255,181,71,.2) inset}
+.tab .lock{opacity:.6;font-size:11px}
+.pane{display:none}.pane.on{display:block}
+h2{margin:6px 0 8px;font-size:17px;color:var(--amber)}
+h3{margin:10px 0 6px;font-size:14px;color:var(--lettuce)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.muted{color:var(--dim);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* upgrades */
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.ug{position:relative;aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:transform .1s;overflow:hidden}
+.ug svg{width:70%;height:70%}
+.ug:hover{transform:translateY(-2px)}
+.ug.can{border-color:var(--amber);box-shadow:0 0 10px rgba(255,181,71,.45)}
+.ug.cant{opacity:.55}
+.ug.own{border-color:#3d6b35;background:#1c2a1a}
+.ug.own::after{content:"✓";position:absolute;right:2px;bottom:-1px;font-size:11px;color:var(--lettuce)}
+.ug .tier{position:absolute;left:3px;top:1px;font-size:9px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000}
+#drawerHead{display:flex;justify-content:space-between;align-items:center}
+#upgDrawer{max-height:156px;overflow-y:auto;padding:2px;margin-bottom:10px}
+.filter{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.filter .btn{padding:3px 8px;font-size:12px}
+.filter .btn.on,.buyAmt .btn.on{background:var(--amber);color:#2a1505;font-weight:800}
+
+/* store */
+.buyAmt{display:flex;gap:4px;margin:6px 0}
+.buyAmt .btn{flex:1;padding:4px}
+.bld{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:linear-gradient(90deg,#221d26,#1b171e);border:1px solid var(--line);margin-bottom:6px;cursor:pointer;transition:transform .08s,border-color .15s}
+.bld:active{transform:scale(.98)}
+.bld.can{border-color:#6a4a20}
+.bld.can:hover{border-color:var(--amber)}
+.bld.cant{opacity:.6}
+.bld.locked{opacity:.35;filter:grayscale(1)}
+.bld .ic{width:44px;height:44px;flex:0 0 auto;border-radius:10px;background:#120f14;display:flex;align-items:center;justify-content:center}
+.bld .ic svg{width:38px;height:38px}
+.bld .nm{flex:1;min-width:0}
+.bld .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bld .cost{font-size:12px;color:var(--amber)}
+.bld.cant .cost{color:var(--ketchup)}
+.bld .own{font-size:26px;font-weight:900;color:#4a4050;min-width:36px;text-align:right}
+.bld .ms{height:3px;background:#0d0b0e;border-radius:2px;margin-top:3px;overflow:hidden}
+.bld .ms i{display:block;height:100%;background:var(--lettuce)}
+
+/* tooltip */
+#tip{position:fixed;z-index:200;max-width:300px;background:#0e0c10f2;border:1px solid #6a4a20;border-radius:10px;padding:8px 10px;font-size:12px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.6);display:none}
+#tip h4{margin:0 0 3px;color:var(--amber);font-size:14px}
+#tip .fl2{color:#c9b8a6;font-style:italic;margin-top:4px}
+#tip .math{color:var(--lettuce);margin-top:4px}
+#tip .price{color:var(--gold)}
+
+/* market */
+.good{display:grid;grid-template-columns:110px 1fr 120px;gap:8px;align-items:center;padding:8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);margin-bottom:6px}
+.good canvas{width:100%;height:42px;background:#0e0c10;border-radius:6px}
+.good .gname{font-weight:800}
+.good .gprice{font-size:16px;font-weight:800}
+.good .up{color:var(--lettuce)}.good .dn{color:var(--ketchup)}
+.good .acts{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.good .acts .btn{padding:3px 7px;font-size:12px}
+.bot{display:flex;gap:4px;align-items:center;font-size:12px;background:#161319;border-radius:8px;padding:3px 6px;margin-left:auto}
+.bot input{width:58px;background:#0e0c10;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:2px 4px}
+
+/* prestige */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.pcard{border-radius:12px;padding:10px;border:1px solid var(--line);background:var(--panel)}
+.pcard.l1{border-color:#8a6a1d;background:linear-gradient(#2a2213,#1c191f)}
+.pcard.l2{border-color:#2d7a5a;background:linear-gradient(#132a22,#1c191f)}
+.pcard.l3{border-color:#6a3aa8;background:linear-gradient(#22163a,#1c191f)}
+.pcard .big{font-size:20px;font-weight:900}
+#treeWrap{position:relative;height:440px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 50%,#1d1530,#07060b);touch-action:none}
+#treeCv{width:100%;height:100%;display:block;cursor:grab}
+#treeInfo{position:absolute;left:8px;right:8px;bottom:8px;background:#0e0c10ee;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px}
+#treeZoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+#treeZoom .btn{width:32px;padding:4px}
+.cur{display:inline-flex;gap:4px;align-items:center;font-weight:800}
+
+/* achievements */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}
+.ach{aspect-ratio:1;border-radius:9px;background:#151217;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;filter:grayscale(1);opacity:.35}
+.ach.got{filter:none;opacity:1;border-color:#8a6a1d;background:#2a2013}
+table.stats{width:100%;border-collapse:collapse;font-size:13px}
+table.stats td{padding:4px 6px;border-bottom:1px solid #2a2430}
+table.stats td:last-child{text-align:right;color:var(--amber);font-weight:700}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(5,4,6,.75);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:linear-gradient(#26202a,#1a171d);border:2px solid #7a5022;border-radius:16px;padding:18px;max-width:460px;width:100%;box-shadow:0 0 40px rgba(255,181,71,.25)}
+#modal h2{margin-top:0}
+#modalBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#modal textarea,#modal input[type=text]{width:100%;background:#0e0c10;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px}
+#modal textarea{height:110px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text}
+
+#toasts{position:fixed;right:12px;bottom:12px;z-index:250;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
+.toast{background:#1d1820f2;border:1px solid #8a6a1d;border-left:4px solid var(--amber);border-radius:10px;padding:8px 12px;max-width:290px;font-size:13px;animation:tin .3s ease-out;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.toast b{color:var(--amber)}
+@keyframes tin{from{transform:translateX(40px);opacity:0}}
+
+.gpickle{position:fixed;z-index:120;width:64px;height:64px;cursor:pointer;filter:drop-shadow(0 0 12px rgba(255,216,107,.95));animation:gpWob 1.2s ease-in-out infinite}
+@keyframes gpWob{50%{filter:drop-shadow(0 0 22px rgba(255,236,150,1))}}
+.mini{position:fixed;z-index:119;width:34px;height:34px;cursor:pointer}
+
+/* mobile */
+@media (max-width:900px){
+  #top{padding:6px 10px;gap:6px}
+  #empireName{font-size:17px}
+  #bank{font-size:19px}
+  #brand{flex:1 1 140px}#bankBox{flex:1 1 140px}
+  #topCtl{width:100%;justify-content:center}
+  #cols{display:flex;flex-direction:column}
+  #colLeft{flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;grid-template-areas:"stage combo" "stage info" "stage buffs";align-items:center;column-gap:10px;row-gap:4px;padding:6px 10px;overflow:visible}
+  #stage{grid-area:stage;width:auto}
+  #burgerArea{width:118px;height:118px}
+  #tester{width:54px;height:78px;margin-left:-4px}
+  #comboBox{grid-area:combo;max-width:none}
+  #clickInfo{grid-area:info;text-align:left}
+  #buffs{grid-area:buffs;max-width:none;max-height:56px;overflow:hidden}
+  .buff{padding:2px 6px;font-size:11px}
+  #jarRow{display:none}
+  #vol{display:none}
+  #toasts{bottom:8px;right:8px}
+  .toast{font-size:12px;max-width:230px;padding:6px 9px}
+  #mobileNav{display:flex;gap:4px;padding:4px 8px;background:#0e0c10}
+  #mobileNav .btn{flex:1;padding:6px}
+  #mobileNav .btn.on{background:var(--amber);color:#2a1505;font-weight:800}
+  #colCenter,#colRight{flex:1;border:0;display:none}
+  #colCenter.mshow,#colRight.mshow{display:block}
+  .good{grid-template-columns:90px 1fr}
+  .good .side{grid-column:1/-1}
+  #treeWrap{height:360px}
+}
+</style>
+<!-- home-screen-app -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5f9d3aa0">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=5f9d3aa0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cosmic Patty">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#121014">
+<script id="home-screen-sw">if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<!-- /home-screen-app -->
+</head>
+<body>
+<header id="top">
+  <div id="brand">
+    <span id="empireName" title="Tap to rename your empire">The Cosmic Patty Co.</span>
+    <div class="sub">Home of the <span id="burgerNameEl" title="Tap to rename your burger">Big Cosmic</span> · <span id="stageName">Backyard Startup</span></div>
+  </div>
+  <div id="bankBox">
+    <div id="bank">0 <small>burgers</small></div>
+    <div id="bpsLine">per second: <b id="bps">0</b> <span id="bpsBuff"></span></div>
+  </div>
+  <div id="topCtl">
+    <button class="btn" id="muteBtn" title="Mute / unmute">🔊</button>
+    <input type="range" id="vol" min="0" max="100" value="60" title="Volume">
+    <button class="btn" id="notBtn" title="Number notation">1.2 M</button>
+    <button class="btn" id="saveBtn" title="Save now">💾</button>
+  </div>
+</header>
+<div id="ticker"><span id="tickerText"></span></div>
+<nav id="mobileNav">
+  <button class="btn on" data-m="colRight">🏗 Store</button>
+  <button class="btn" data-m="colCenter">📋 Research &amp; more</button>
+</nav>
+<main id="cols">
+  <section id="colLeft" class="col">
+    <div id="stage">
+      <div id="burgerArea">
+        <div id="spatRing"></div>
+        <div id="burgerWrap">
+<svg id="burger" viewBox="0 0 300 280">
+<defs>
+  <radialGradient id="gBun" cx="45%" cy="25%" r="80%"><stop offset="0" stop-color="#ffd08a"/><stop offset=".45" stop-color="#f0a24a"/><stop offset="1" stop-color="#b8661f"/></radialGradient>
+  <linearGradient id="gBunB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e99a45"/><stop offset="1" stop-color="#a95a1a"/></linearGradient>
+  <linearGradient id="gPatty" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3a22"/><stop offset=".5" stop-color="#4a2414"/><stop offset="1" stop-color="#2e150b"/></linearGradient>
+  <linearGradient id="gCheese" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd35a"/><stop offset="1" stop-color="#f29b12"/></linearGradient>
+  <linearGradient id="gTruf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1f12" stop-opacity=".55"/><stop offset=".5" stop-color="#6b3a1d" stop-opacity=".3"/><stop offset="1" stop-color="#1c0f08" stop-opacity=".6"/></linearGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd24a"/><stop offset="1" stop-color="#c7901a"/></linearGradient>
+  <radialGradient id="gPlasma" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#b16cff" stop-opacity="0"/><stop offset=".85" stop-color="#b16cff" stop-opacity=".5"/><stop offset="1" stop-color="#40d0ff" stop-opacity="0"/></radialGradient>
+  <clipPath id="domeClip"><path d="M40 150 C40 70 95 38 150 38 C205 38 260 70 260 150 Z"/></clipPath>
+</defs>
+<g class="top plasma"><ellipse class="plasmaRing" cx="150" cy="140" rx="150" ry="135" fill="url(#gPlasma)"/></g>
+<ellipse cx="150" cy="262" rx="112" ry="12" fill="#000" opacity=".35"/>
+<path d="M44 222 Q44 208 60 208 L240 208 Q256 208 256 222 L252 238 Q248 252 230 252 L70 252 Q52 252 48 238 Z" fill="url(#gBunB)"/>
+<path d="M60 214 L240 214" stroke="#ffd08a" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+<rect x="36" y="168" width="228" height="42" rx="20" fill="url(#gPatty)"/>
+<g stroke="#20100a" stroke-width="3" opacity=".55" stroke-linecap="round"><path d="M70 182 l14 18"/><path d="M110 180 l14 20"/><path d="M150 180 l14 20"/><path d="M190 180 l14 20"/><path d="M228 182 l10 14"/></g>
+<g fill="#7a452a" opacity=".6"><circle cx="90" cy="176" r="2"/><circle cx="170" cy="200" r="2"/><circle cx="210" cy="176" r="2"/><circle cx="130" cy="203" r="2"/></g>
+
+<g class="top cheddar"><path d="M34 160 L266 160 L262 170 L246 170 L244 190 Q240 198 236 190 L232 170 L190 170 L188 182 Q184 190 180 182 L178 170 L130 170 L127 196 Q122 205 117 196 L114 170 L74 170 L72 184 Q68 192 64 184 L62 170 L38 170 Z" fill="url(#gCheese)"/><path d="M40 162 L260 162" stroke="#fff2b0" stroke-width="2" opacity=".6"/></g><g class="top bacon"><path d="M18 170 q16 -10 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t20 -2 l2 10 q-16 10 -32 0 t-32 0 t-32 0 t-32 0 t-32 0 t-32 0 t-32 0 t-32 0 t-22 2z" fill="#b8402b"/><path d="M22 173 q16 -9 30 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t30 0" stroke="#f3b79c" stroke-width="2.6" fill="none"/></g>
+<path d="M30 152 q10 -10 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 l0 12 q-10 8 -20 0 t-20 0 t-20 0 t-20 0 t-20 0 t-20 0 t-20 0 t-20 0 t-20 0 t-20 0 t-20 0 t-20 0z" fill="#58b847"/>
+<path d="M34 156 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#9be58b" stroke-width="2" fill="none" opacity=".7"/>
+
+<g class="top pickles"><g transform="rotate(-12 52 160)"><ellipse cx="52" cy="160" rx="19" ry="7" fill="#4f7d22"/><ellipse cx="52" cy="160" rx="14" ry="4.4" fill="#a5cf5a"/><circle cx="47" cy="160" r="1.2" fill="#e6f5c0"/><circle cx="56" cy="159" r="1.2" fill="#e6f5c0"/></g><g transform="rotate(4 150 163)"><ellipse cx="150" cy="163" rx="19" ry="7" fill="#4f7d22"/><ellipse cx="150" cy="163" rx="14" ry="4.4" fill="#a5cf5a"/><circle cx="145" cy="163" r="1.2" fill="#e6f5c0"/><circle cx="155" cy="162" r="1.2" fill="#e6f5c0"/></g><g transform="rotate(12 248 160)"><ellipse cx="248" cy="160" rx="19" ry="7" fill="#4f7d22"/><ellipse cx="248" cy="160" rx="14" ry="4.4" fill="#a5cf5a"/><circle cx="243" cy="160" r="1.2" fill="#e6f5c0"/><circle cx="252" cy="159" r="1.2" fill="#e6f5c0"/></g></g>
+<path d="M40 150 C40 70 95 38 150 38 C205 38 260 70 260 150 Q260 158 250 158 L50 158 Q40 158 40 150 Z" fill="url(#gBun)"/>
+<path d="M70 86 Q100 52 150 50" stroke="#fff4d8" stroke-width="6" fill="none" opacity=".35" stroke-linecap="round"/>
+<g class="top truffle" clip-path="url(#domeClip)"><rect x="30" y="30" width="240" height="130" fill="url(#gTruf)"/><path d="M60 100 Q110 60 170 62" stroke="#fff" stroke-width="5" fill="none" opacity=".4" stroke-linecap="round"/><g class="gleam"><rect x="90" y="30" width="18" height="140" fill="#fff" opacity=".35" transform="rotate(20 100 100)"/></g></g>
+<g fill="#fff6dc" stroke="#d9b98a" stroke-width=".6">
+<ellipse cx="100" cy="80" rx="5" ry="2.6" transform="rotate(-30 100 80)"/><ellipse cx="130" cy="62" rx="5" ry="2.6" transform="rotate(10 130 62)"/><ellipse cx="165" cy="70" rx="5" ry="2.6" transform="rotate(-15 165 70)"/><ellipse cx="200" cy="85" rx="5" ry="2.6" transform="rotate(30 200 85)"/><ellipse cx="80" cy="110" rx="5" ry="2.6" transform="rotate(-50 80 110)"/><ellipse cx="120" cy="100" rx="5" ry="2.6" transform="rotate(5 120 100)"/><ellipse cx="155" cy="95" rx="5" ry="2.6" transform="rotate(-25 155 95)"/><ellipse cx="190" cy="110" rx="5" ry="2.6" transform="rotate(20 190 110)"/><ellipse cx="225" cy="115" rx="5" ry="2.6" transform="rotate(45 225 115)"/><ellipse cx="105" cy="130" rx="5" ry="2.6" transform="rotate(-10 105 130)"/><ellipse cx="140" cy="125" rx="5" ry="2.6" transform="rotate(35 140 125)"/><ellipse cx="175" cy="135" rx="5" ry="2.6" transform="rotate(-35 175 135)"/><ellipse cx="215" cy="140" rx="5" ry="2.6" transform="rotate(0 215 140)"/><ellipse cx="70" cy="138" rx="5" ry="2.6" transform="rotate(20 70 138)"/>
+</g>
+<g class="top gold"><g fill="url(#gGold)" stroke="#fff3b0" stroke-width=".5"><path d="M112 70 l10 -4 l4 8 l-9 5z"/><path d="M178 58 l12 2 l-3 9 l-10 -3z"/><path d="M140 110 l9 -6 l6 7 l-8 6z"/><path d="M205 100 l11 3 l-4 9 l-9 -4z"/><path d="M85 120 l10 -2 l1 9 l-10 1z"/><path d="M230 132 l8 -5 l5 7 l-8 4z"/></g><path d="M40 150 C40 70 95 38 150 38 C205 38 260 70 260 150" stroke="url(#gGold)" stroke-width="4" fill="none"/></g>
+<g class="top plasma"><path d="M40 150 C40 70 95 38 150 38 C205 38 260 70 260 150" stroke="#d9a8ff" stroke-width="3" fill="none" opacity=".85"/><g fill="#e9d0ff"><circle cx="95" cy="62" r="2"/><circle cx="215" cy="70" r="1.6"/><circle cx="150" cy="30" r="2.4"/><circle cx="252" cy="120" r="1.6"/><circle cx="45" cy="118" r="1.8"/></g></g>
+</svg>
+        </div>
+      </div>
+      <div id="tester">
+<svg viewBox="0 0 110 160">
+  <g id="tBody">
+    <path d="M22 160 Q22 112 55 108 Q88 112 88 160 Z" fill="#e5383b"/>
+    <path d="M42 112 L55 132 L68 112" fill="#fff" opacity=".9"/>
+    <rect x="50" y="128" width="10" height="30" fill="#fff" opacity=".25"/>
+  </g>
+  <g id="tHead">
+    <rect x="47" y="96" width="16" height="14" fill="#f2c18f"/>
+    <circle cx="55" cy="78" r="26" fill="#f6cc9c"/>
+    <path d="M30 70 Q32 46 55 44 Q80 46 81 70 Q72 58 55 58 Q38 58 30 70Z" fill="#5a3520"/>
+    <rect x="34" y="34" width="42" height="16" rx="3" fill="#fff"/>
+    <circle cx="40" cy="30" r="10" fill="#fff"/><circle cx="55" cy="25" r="12" fill="#fff"/><circle cx="70" cy="30" r="10" fill="#fff"/>
+    <circle cx="45" cy="76" r="3.4" fill="#2b1a10"/><circle cx="66" cy="76" r="3.4" fill="#2b1a10"/>
+    <circle cx="46" cy="75" r="1" fill="#fff"/><circle cx="67" cy="75" r="1" fill="#fff"/>
+    <ellipse cx="40" cy="86" rx="4" ry="2.4" fill="#ff8f8f" opacity=".5"/><ellipse cx="71" cy="86" rx="4" ry="2.4" fill="#ff8f8f" opacity=".5"/>
+    <path id="tMouthC" d="M47 89 Q55 96 63 89" stroke="#7a2a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse id="tMouthO" cx="55" cy="91" rx="7" ry="6" fill="#7a1f1a"/>
+  </g>
+  <g id="tArm">
+    <path d="M62 112 Q80 118 84 100" stroke="#e5383b" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <circle cx="84" cy="98" r="6" fill="#f6cc9c"/>
+    <g id="tBurger" style="transform-origin:84px 88px">
+      <path d="M68 88 Q68 74 84 74 Q100 74 100 88 Z" fill="#f0a24a"/>
+      <rect x="67" y="88" width="34" height="4" fill="#58b847"/>
+      <rect x="68" y="92" width="32" height="5" rx="2" fill="#4a2414"/>
+      <path d="M68 97 L100 97 L99 102 Q98 104 96 104 L72 104 Q70 104 69 102Z" fill="#d98a35"/>
+      <g fill="#fff6dc"><ellipse cx="78" cy="80" rx="1.6" ry="1"/><ellipse cx="86" cy="78" rx="1.6" ry="1"/><ellipse cx="92" cy="82" rx="1.6" ry="1"/></g>
+      <g id="tBites" fill="#19151b"><circle class="bt" cx="68" cy="86" r="6" style="display:none"/><circle class="bt" cx="70" cy="96" r="6" style="display:none"/><circle class="bt" cx="76" cy="78" r="6" style="display:none"/></g>
+    </g>
+  </g>
+</svg>
+      </div>
+    </div>
+    <div id="comboBox">
+      <div id="comboLabel"><span>Click Combo</span><b id="comboTxt">x1.0</b></div>
+      <div id="comboBar"><div id="comboFill"></div></div>
+    </div>
+    <div id="clickInfo">+<span id="perClick">1</span> per click</div>
+    <div id="buffs"></div>
+    <div id="jarRow" data-tip="jar">
+      <svg id="jar" viewBox="0 0 56 70">
+        <defs><clipPath id="jarClip"><path d="M8 18 Q6 20 6 26 L6 60 Q6 66 12 66 L44 66 Q50 66 50 60 L50 26 Q50 20 48 18 Z"/></clipPath></defs>
+        <rect x="12" y="4" width="32" height="10" rx="3" fill="#8a6a1d"/>
+        <g clip-path="url(#jarClip)"><rect x="0" y="0" width="56" height="70" fill="#1a1012"/><rect id="jarFill" x="0" y="66" width="56" height="70" fill="#d8332f"/><path id="jarWave" d="M0 66 q7 -4 14 0 t14 0 t14 0 t14 0 v4 h-56z" fill="#ff6b5e"/></g>
+        <path d="M8 18 Q6 20 6 26 L6 60 Q6 66 12 66 L44 66 Q50 66 50 60 L50 26 Q50 20 48 18 Z" fill="none" stroke="#c9b8a6" stroke-width="2" opacity=".7"/>
+        <rect x="10" y="14" width="36" height="5" rx="2" fill="#c9b8a6" opacity=".6"/>
+        <path d="M12 28 L12 56" stroke="#fff" stroke-width="3" opacity=".18" stroke-linecap="round"/>
+      </svg>
+      <div id="jarText"><b id="milkPct">+0%</b>Culinary Secret Sauce<br><span id="achCount">0 / 0</span> achievements</div>
+    </div>
+  </section>
+
+  <section id="colCenter" class="col">
+    <div id="tabs">
+      <button class="tab on" data-t="research">🔬 Research</button>
+      <button class="tab" data-t="market" id="tabMarket">📈 Wall Street Meat</button>
+      <button class="tab" data-t="prestige">⭐ Prestige</button>
+      <button class="tab" data-t="ach">🏆 Achievements</button>
+      <button class="tab" data-t="opts">⚙ Options</button>
+    </div>
+    <div class="pane on" id="p-research">
+      <h2>Research &amp; Toppings</h2>
+      <div class="muted" style="margin-bottom:8px">Every upgrade you have unlocked. Hover (or tap) for the exact math. Bought upgrades show a ✓.</div>
+      <div class="filter" id="rFilter">
+        <button class="btn on" data-f="all">All</button><button class="btn" data-f="avail">Available</button><button class="btn" data-f="owned">Owned</button><button class="btn" data-f="build">Buildings</button><button class="btn" data-f="click">Click</button><button class="btn" data-f="top">Toppings</button><button class="btn" data-f="syn">Synergy</button><button class="btn" data-f="misc">Special</button>
+      </div>
+      <div class="ugrid" id="researchGrid"></div>
+      <div class="muted" id="researchEmpty" style="margin-top:8px"></div>
+    </div>
+    <div class="pane" id="p-market"></div>
+    <div class="pane" id="p-prestige"></div>
+    <div class="pane" id="p-ach"></div>
+    <div class="pane" id="p-opts"></div>
+  </section>
+
+  <section id="colRight" class="col mshow">
+    <div id="drawerHead"><h2>Upgrades</h2><span class="muted" id="upgCount"></span></div>
+    <div class="ugrid" id="upgDrawer"></div>
+    <div id="drawerHead2" style="display:flex;justify-content:space-between;align-items:center"><h2>Building Store</h2><span class="muted" id="bldTotal"></span></div>
+    <div class="buyAmt" id="buyAmt"><button class="btn on" data-a="1">1x</button><button class="btn" data-a="10">10x</button><button class="btn" data-a="100">100x</button><button class="btn" data-a="max">Max</button></div>
+    <div id="store"></div>
+  </section>
+</main>
+<div id="tip"></div>
+<div id="modal" class="hidden"><div class="box"><div id="modalBody"></div><div id="modalBtns"></div></div></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+/* ================= CORE DATA ================= */
+const $ = id => document.getElementById(id);
+const MAXN = 1.7976931348623157e308;
+const cl = x => (x > MAXN || !isFinite(x)) ? MAXN : x;
+/* ---------- Number formatting ---------- */
+const ILL_U = ['','un','duo','tre','quattuor','quin','sex','septen','octo','novem'];
+const ILL_T = ['','dec','vigint','trigint','quadragint','quinquagint','sexagint','septuagint','octogint','nonagint'];
+const ILL_S = ['million','billion','trillion','quadrillion','quintillion','sextillion','septillion','octillion','nonillion'];
+const SHORT = ['','thousand'];
+for(let n=1;n<=100;n++){
+  let nm = n<10 ? ILL_S[n-1] : n===100 ? 'centillion' : ILL_U[n%10]+ILL_T[(n/10)|0]+'illion';
+  SHORT.push(nm);
+}
+let NOTATION = 'short';
+function fmt(n, dec){
+  if(n===undefined||n===null||isNaN(n)) return '0';
+  if(!isFinite(n)) n = MAXN;
+  const neg = n<0; if(neg) n=-n;
+  let s;
+  if(n < 1000){
+    s = (dec && n < 100 && n%1) ? n.toFixed(1) : Math.floor(n).toLocaleString('en-US');
+  } else if(NOTATION==='sci'){
+    let e = Math.floor(Math.log10(n)); let m = n/Math.pow(10,e);
+    if(m.toFixed(3)==='10.000'){ m=1; e++; } s = m.toFixed(3)+'e'+e;
+  } else if(n < 1e6){
+    s = Math.floor(n).toLocaleString('en-US');
+  } else {
+    const e3 = Math.floor(Math.log10(n)/3);
+    if(e3 >= SHORT.length){ const e = Math.floor(Math.log10(n)); s=(n/Math.pow(10,e)).toFixed(3)+'e'+e; }
+    else { let m = n/Math.pow(10,e3*3); if(m>=999.9995){ s=(m/1000).toFixed(3)+' '+cap(SHORT[e3+1]||''); } else s = m.toFixed(3)+' '+cap(SHORT[e3]); }
+  }
+  return (neg?'-':'')+s;
+}
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const d=Math.floor(sec/86400), h=Math.floor(sec%86400/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  if(d) return `${d}d ${h}h ${m}m`; if(h) return `${h}h ${m}m`; if(m) return `${m}m ${s}s`; return `${s}s`;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function nm(s){ return String(s).replace(/\{E\}/g, esc(S.empire)).replace(/\{B\}/g, esc(S.burger)); }
+
+
+const BUILDINGS = [
+ {id:'flipper', name:'Spatula Flipper', short:'Spatulas', cost:15, bps:0.1, desc:'A tireless spatula that flips the burger for you. Counts as an auto-clicker.'},
+ {id:'grill', name:'Charcoal Backyard Grill', short:'Grills', cost:100, bps:1, desc:'Smoky, slow and smells like summer at {E}.'},
+ {id:'truck', name:'Grease-Trap Food Truck', short:'Food Trucks', cost:1100, bps:8, desc:'Parks outside concerts. Leaves with everyone\'s lunch money.'},
+ {id:'drive', name:'Retro Neon Drive-Thru', short:'Drive-Thrus', cost:12000, bps:47, desc:'Roller-skating carhops deliver the {B} at 30 mph.'},
+ {id:'franchise', name:'Suburban Franchise', short:'Franchises', cost:130000, bps:260, desc:'Same {B}, same smile, in every cul-de-sac.'},
+ {id:'foundry', name:'Automated Patty Foundry', short:'Foundries', cost:1.4e6, bps:1400, desc:'Robot arms pour sizzling beef into perfect circles.'},
+ {id:'dome', name:'Hydroponic Lettuce Dome', short:'Lettuce Domes', cost:2e7, bps:7800, desc:'Crisp leaves grown under violet light, all day and all night.'},
+ {id:'ranch', name:'Genetically Engineered Mega-Ranch', short:'Mega-Ranches', cost:3.3e8, bps:44000, desc:'Cows the size of barns. Very polite. Very mooo-tivated.'},
+ {id:'orbital', name:'Orbital Sesame Harvester', short:'Harvesters', cost:5.1e9, bps:260000, desc:'Satellites skim sesame seeds from the upper atmosphere.'},
+ {id:'aquifer', name:'Subterranean Secret-Sauce Aquifer', short:'Aquifers', cost:7.5e10, bps:1.6e6, desc:'A hidden underground sea of {E} secret sauce.'},
+ {id:'collider', name:'Quantum Grill Collider', short:'Colliders', cost:1e12, bps:1e7, desc:'Smashes patties together at nearly light-speed. Searing results.'},
+ {id:'rift', name:'Dimensional Burger Rift', short:'Rifts', cost:1.4e13, bps:6.5e7, desc:'Borrows burgers from universes that will not miss them.'},
+ {id:'timeloop', name:'Time-Loop Fryer', short:'Fryers', cost:1.7e14, bps:4.3e8, desc:'The fries are done before you order them. And again. And again.'},
+ {id:'singularity', name:'The Great Bun Singularity', short:'Singularities', cost:2.1e15, bps:2.9e9, desc:'All buns become one bun. The one bun becomes all burgers.'}
+];
+const MILESTONES = [10,25,50,100,150,200,300];
+
+const BICON = [
+`<svg viewBox="0 0 40 40"><rect x="18" y="16" width="4" height="22" rx="2" fill="#8a5a2b"/><rect x="8" y="3" width="24" height="15" rx="3" fill="#c9d2da"/><g stroke="#7d8a96" stroke-width="1.5"><path d="M13 6v9M18 6v9M23 6v9M28 6v9"/></g></svg>`,
+`<svg viewBox="0 0 40 40"><path d="M8 20 Q8 8 20 8 Q32 8 32 20Z" fill="#2b2b2f"/><rect x="6" y="20" width="28" height="4" rx="2" fill="#444"/><path d="M12 24 L9 37M28 24 L31 37M20 24v12" stroke="#555" stroke-width="2"/><path d="M15 6 q-3 -3 0 -5M21 6 q-3 -3 0 -5" stroke="#bbb" fill="none" opacity=".6"/><circle cx="20" cy="22" r="1.5" fill="#ff8a3d"/></svg>`,
+`<svg viewBox="0 0 40 40"><rect x="3" y="12" width="26" height="18" rx="3" fill="#e5383b"/><path d="M29 17 L35 17 L38 24 L38 30 L29 30Z" fill="#ffb547"/><rect x="31" y="19" width="4" height="5" fill="#9fd8ff"/><rect x="7" y="16" width="16" height="7" rx="1" fill="#ffe9a8"/><circle cx="10" cy="31" r="4" fill="#222"/><circle cx="31" cy="31" r="4" fill="#222"/><circle cx="10" cy="31" r="1.5" fill="#999"/><circle cx="31" cy="31" r="1.5" fill="#999"/></svg>`,
+`<svg viewBox="0 0 40 40"><rect x="5" y="22" width="30" height="14" rx="2" fill="#2a2230"/><rect x="9" y="26" width="9" height="10" fill="#ffb547" opacity=".8"/><rect x="5" y="4" width="30" height="13" rx="4" fill="none" stroke="#ff4fd8" stroke-width="2.5"/><path d="M12 10 h12 l-3 -3 M24 10 l-3 3" stroke="#40e0ff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M20 17 v5" stroke="#777" stroke-width="2"/></svg>`,
+`<svg viewBox="0 0 40 40"><path d="M5 20 L20 7 L35 20Z" fill="#e5383b"/><rect x="8" y="20" width="24" height="16" fill="#f3e9dc"/><rect x="17" y="26" width="7" height="10" fill="#8a5a2b"/><rect x="10" y="23" width="5" height="5" fill="#9fd8ff"/><rect x="26" y="23" width="5" height="5" fill="#9fd8ff"/><circle cx="20" cy="15" r="3" fill="#ffb547"/></svg>`,
+`<svg viewBox="0 0 40 40"><path d="M3 36 V18 L12 23 V18 L21 23 V18 L30 23 V8 h6 V36Z" fill="#5d6873"/><rect x="31" y="3" width="4" height="6" fill="#444"/><path d="M33 3 q4 -3 2 -6" stroke="#aaa" fill="none"/><rect x="7" y="28" width="22" height="5" rx="2" fill="#ff8a3d"/><circle cx="12" cy="30.5" r="2" fill="#6b3a22"/><circle cx="18" cy="30.5" r="2" fill="#6b3a22"/><circle cx="24" cy="30.5" r="2" fill="#6b3a22"/></svg>`,
+`<svg viewBox="0 0 40 40"><path d="M4 34 Q4 6 20 6 Q36 6 36 34Z" fill="#9fd8ff" opacity=".35" stroke="#b9e6ff"/><path d="M8 34 q4 -10 8 0 q4 -12 8 0 q4 -10 8 0" fill="#6fcf5a"/><path d="M12 30 q2 -5 4 0M22 30 q2 -6 4 0" stroke="#b6f0a8" fill="none"/><rect x="2" y="33" width="36" height="4" rx="2" fill="#555"/><circle cx="20" cy="12" r="2" fill="#b16cff"/></svg>`,
+`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="13" ry="12" fill="#f3e9dc"/><path d="M9 18 Q13 14 16 18 Q14 24 9 22Z" fill="#2a2230"/><path d="M26 25 Q30 22 32 26 Q29 30 26 28Z" fill="#2a2230"/><path d="M7 12 l-4 -4 M33 12 l4 -4" stroke="#c9b8a6" stroke-width="3" stroke-linecap="round"/><ellipse cx="20" cy="30" rx="8" ry="5" fill="#ffb0b0"/><circle cx="17" cy="30" r="1.3" fill="#7a3a3a"/><circle cx="23" cy="30" r="1.3" fill="#7a3a3a"/><circle cx="15" cy="19" r="1.8" fill="#000"/><circle cx="25" cy="19" r="1.8" fill="#000"/></svg>`,
+`<svg viewBox="0 0 40 40"><rect x="15" y="15" width="10" height="10" rx="2" fill="#c9d2da"/><rect x="2" y="17" width="11" height="6" fill="#4a7bd8"/><rect x="27" y="17" width="11" height="6" fill="#4a7bd8"/><path d="M4 17v6M7 17v6M10 17v6M29 17v6M32 17v6M35 17v6" stroke="#2a4a90"/><ellipse cx="20" cy="33" rx="4" ry="2.2" fill="#fff6dc"/><path d="M20 25 v5" stroke="#ffd86b" stroke-dasharray="2 2"/><circle cx="20" cy="20" r="2" fill="#ffb547"/></svg>`,
+`<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="14" fill="#5a3a22"/><path d="M2 16 h36 v22 h-36z" fill="#3a261a"/><path d="M6 30 q7 -6 14 0 t14 0 v6 h-28z" fill="#e5383b"/><path d="M20 6 Q26 14 20 18 Q14 14 20 6Z" fill="#ff6b5e"/><circle cx="12" cy="10" r="1.5" fill="#7a5a3a"/><circle cx="30" cy="8" r="1.5" fill="#7a5a3a"/></svg>`,
+`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#40e0ff" stroke-width="3"/><circle cx="20" cy="20" r="9" fill="none" stroke="#b16cff" stroke-width="2" stroke-dasharray="3 3"/><circle cx="34" cy="20" r="3" fill="#ffb547"/><circle cx="6" cy="20" r="3" fill="#6b3a22"/><circle cx="20" cy="20" r="3.5" fill="#fff"/></svg>`,
+`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="16" ry="18" fill="#1a0b2e"/><path d="M20 4 Q34 10 28 22 Q22 32 14 26 Q8 20 16 16 Q22 14 22 20" stroke="#b16cff" stroke-width="3" fill="none"/><path d="M20 36 Q6 30 12 18" stroke="#40e0ff" stroke-width="2" fill="none"/><circle cx="20" cy="20" r="2.5" fill="#ffd86b"/></svg>`,
+`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#2a2230" stroke="#ffb547" stroke-width="2"/><path d="M20 20 V9 M20 20 L28 24" stroke="#ffd86b" stroke-width="2.5" stroke-linecap="round"/><path d="M33 9 a16 16 0 0 1 2 8 l-4 -2" stroke="#6fcf5a" stroke-width="2" fill="none"/><rect x="11" y="25" width="3" height="9" fill="#ffd34a"/><rect x="15" y="23" width="3" height="11" fill="#ffd34a"/><rect x="19" y="26" width="3" height="8" fill="#ffd34a"/><path d="M10 28 h13 l-2 8 h-9z" fill="#e5383b"/></svg>`,
+`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#none)" stroke="#ffb547" stroke-width="1" opacity=".5"/><ellipse cx="20" cy="20" rx="18" ry="6" fill="none" stroke="#ff9f1c" stroke-width="2" transform="rotate(-20 20 20)"/><path d="M9 21 Q9 10 20 10 Q31 10 31 21Z" fill="#f0a24a"/><rect x="9" y="21" width="22" height="5" rx="2" fill="#4a2414"/><circle cx="20" cy="22" r="4" fill="#000"/><g fill="#fff6dc"><circle cx="15" cy="15" r="1"/><circle cx="21" cy="13" r="1"/><circle cx="26" cy="16" r="1"/></g></svg>`
+];
+
+const TIER_REQ = [1,5,25,50,100,150,200,250];
+const TIER_COSTM = [10,50,500,5e4,5e6,5e8,5e10,5e12];
+const TIER_NAMES = ['Seasoned','Double-Stacked','Flame-Kissed','Industrial','Legendary','Mythic','Cosmic','Transcendent'];
+const TIER_COL = ['#c9b8a6','#6fcf5a','#ff9f1c','#40e0ff','#e5383b','#ff4fd8','#b16cff','#ffd86b'];
+const TIER_FLAV = [
+ 'A pinch of salt makes everything better at {E}.',
+ 'Two patties are better than one. Science agrees.',
+ 'Kissed by flame, blessed by grease.',
+ 'Conveyor belts hum the {B} anthem.',
+ 'Bards sing of these. Loudly. Badly.',
+ 'Older than the first bun. Wiser than the last.',
+ 'Calibrated against the cosmic microwave background (it was set to defrost).',
+ 'Beyond flavor. Beyond reason. Beyond the drive-thru window.'
+];
+const FLIP_FLAT = [0.1, 1, 10, 100, 1000];
+
+/* ---------- Upgrades ---------- */
+const UPGRADES = [];
+const UPG = {};
+function addU(u){ u.idx = UPGRADES.length; UPGRADES.push(u); UPG[u.id] = u; }
+BUILDINGS.forEach((b,i)=>{
+  TIER_REQ.forEach((req,t)=>{
+    const flipFlat = (i===0 && t>=3);
+    addU({id:`b${i}t${t}`, cat:'build', bld:i, tier:t,
+      name: i===0 && t>=3 ? `${['Thousand','Million','Billion','Trillion','Infinite'][t-3]} Spatula Hands` : `${TIER_NAMES[t]} ${b.short}`,
+      cost: flipFlat ? [1e5,1e8,1e11,1e15,1e20][t-3] : b.cost*TIER_COSTM[t],
+      req: ()=>S.b[i] >= (i===0 && t>=3 ? [0,0,0,25,50,100,150,200][t] : req),
+      eff: flipFlat ? {type:'flipflat', v:FLIP_FLAT[t-3]} : {type:'bmult', b:i, v:2},
+      math: flipFlat ? `Spatula Flippers and clicks gain +${FLIP_FLAT[t-3]} burgers for every non-Spatula building you own.`
+           : (i===0 ? `Spatula Flippers and your clicks are twice as efficient.` : `${b.name} production ×2.`),
+      flav: TIER_FLAV[t]});
+  });
+});
+const CLICK_NAMES = ['Grippy Rubber Spatula','Wrist-Flick Technique','Ambidextrous Flipping','Carbon-Fiber Tongs','Muscle Memory Masterclass','Hydraulic Forearms','Telekinetic Tossing','Quantum Fingertips','Chrono-Click Gauntlet','The Hand of the Bun God'];
+CLICK_NAMES.forEach((n,k)=>{
+  const req = Math.pow(10, 3+2*k);
+  addU({id:`c${k}`, cat:'click', name:n, cost: 5*Math.pow(10,4+2*k), req:()=>S.st.handmade >= req,
+    eff:{type:'clickpct', v:0.01}, math:`Each click also gains +1% of your burgers per second. (Unlocks after ${fmt(req)} hand-made burgers.)`,
+    flav:'Your clicking hand feels... beefier.'});
+});
+[['Rhythm of the Grill',100,1e5],['Sizzle Syncopation',1000,1e8],['Flawless Flip Flow',5000,1e12],['Combo Kitchen Legend',20000,1e17]].forEach(([n,c,cost],k)=>{
+  addU({id:`cm${k}`, cat:'click', name:n, cost, req:()=>S.st.clicks >= c, eff:{type:'combo', v:2},
+    math:`Maximum click combo +2x. (Unlocks after ${fmt(c)} clicks.)`, flav:'Tap tap tap, flip flip flip.'});
+});
+const TOPPINGS = [
+ {id:'cheddar', name:'Aged Cheddar Drip', cost:5e3, mult:1.10, flav:'A molten waterfall of orange joy.'},
+ {id:'bacon', name:'Crispy Bacon Lattice', cost:5e5, mult:1.15, flav:'Woven by hand. Crunched by mouth.'},
+ {id:'pickles', name:'Bread & Butter Pickles', cost:5e7, mult:1.20, flav:'Tangy green coins of destiny.'},
+ {id:'truffle', name:'Black Truffle Glaze', cost:5e10, mult:1.25, flav:'Glossy, dark, and frankly a little smug.'},
+ {id:'gold', name:'Edible Gold Leaf', cost:5e14, mult:1.30, flav:'Tastes like nothing. Looks like everything.'},
+ {id:'plasma', name:'Cosmic Plasma Sear', cost:5e19, mult:1.50, flav:'Seared on the surface of a dying star. Medium rare.'}
+];
+TOPPINGS.forEach((t,k)=>addU({id:`top_${t.id}`, cat:'top', name:t.name, cost:t.cost, topping:t.id,
+  req:()=>S.st.runBaked >= t.cost/5, eff:{type:'global', v:t.mult},
+  math:`All production ×${t.mult}. Also changes the look of your {B}!`, flav:t.flav}));
+for(let k=1;k<BUILDINGS.length;k++){
+  const a=k-1, b=k;
+  addU({id:`sy${k}`, cat:'syn', name:`${BUILDINGS[a].short} ⇄ ${BUILDINGS[b].short} Pipeline`, cost: BUILDINGS[b].cost*200,
+    req:()=>S.b[a]>=15 && S.b[b]>=15, eff:{type:'syn', b:b, src:a, v:0.05, b2:a, src2:b, v2:0.005},
+    math:`${BUILDINGS[b].name} +5% for each ${BUILDINGS[a].name}; ${BUILDINGS[a].name} +0.5% for each ${BUILDINGS[b].name}.`,
+    flav:'Supply chains, but delicious.'});
+}
+for(let k=0;k<7;k++){
+  const a=k, b=k+7;
+  addU({id:`sx${k}`, cat:'syn', name:`${BUILDINGS[a].short} × ${BUILDINGS[b].short} Accord`, cost: BUILDINGS[b].cost*5000,
+    req:()=>S.b[a]>=50 && S.b[b]>=50, eff:{type:'syn', b:a, src:b, v:0.02, b2:b, src2:a, v2:0.002},
+    math:`${BUILDINGS[a].name} +2% for each ${BUILDINGS[b].name}; ${BUILDINGS[b].name} +0.2% for each ${BUILDINGS[a].name}.`,
+    flav:'Old tech and new tech, sharing a booth.'});
+}
+[['Lucky Brine',3,7.77e6,'pickleFreq',1.1,'Golden Pickles appear 10% more often.'],
+ ['Dill With It',7,7.77e9,'buffDur',1.25,'Golden Pickle buffs last 25% longer.'],
+ ['Brine Time',27,7.77e12,'pickleFreq',1.1,'Golden Pickles appear 10% more often.'],
+ ['Kosher Dill Karma',77,7.77e18,'buffDur',1.25,'Golden Pickle buffs last 25% longer.']].forEach(([n,c,cost,type,v,m],k)=>
+  addU({id:`gp${k}`, cat:'misc', name:n, cost, req:()=>S.st.pickles>=c, eff:{type, v}, math:m+` (Unlocks after ${c} Golden Pickles.)`, flav:'Smells faintly of luck and vinegar.'}));
+[['Sauce Recipe: Grandma\'s',10,1e6,0.10],['Sauce Recipe: Smoky Chipotle',25,1e10,0.15],['Sauce Recipe: Ghost Pepper',45,1e15,0.20],['Sauce Recipe: Umami Bomb',65,1e21,0.25],['Sauce Recipe: The Forbidden One',90,1e28,0.30]].forEach(([n,a,cost,v],k)=>
+  addU({id:`ms${k}`, cat:'misc', name:n, cost, req:()=>S.ach.length>=a, eff:{type:'milk', v},
+   math:`Secret Sauce (achievement bonus) is ${Math.round(v*100)}% stronger. (Unlocks at ${a} achievements.)`, flav:'The jar glows a little brighter.'}));
+[['Neon Kitchen Lights',1e9,1.05],['Grease-Proof Aprons',1e13,1.05],['Employee of the Millennium',1e18,1.1],['Zero-Gravity Fryer Oil',1e24,1.1],['Multiversal Health Inspector',1e32,1.15],['Heat Death Grill Grate',1e45,1.2]].forEach(([n,cost,v],k)=>
+  addU({id:`gm${k}`, cat:'misc', name:n, cost, req:()=>S.st.runBaked>=cost/10, eff:{type:'global', v},
+   math:`All production ×${v}.`, flav:'Small things add up. Then they multiply.'}));
+
+/* ---------- Skill tree ---------- */
+const BRANCHES = [
+ {key:'C', name:'Click Mastery', col:'#ffb547', nodes:[
+  ['Flick of the Wrist','Clicks gain +1% of BPS.',{clickPct:0.01}],
+  ['Combo Instinct','Max click combo +2x.',{comboMax:2}],
+  ['Steady Rhythm','Combo drains 40% slower.',{comboDecay:0.6}],
+  ['Iron Spatula Arm','Click power ×3.',{clickMult:3}],
+  ['Phantom Flipper','Clicks gain +5% of BPS.',{clickPct:0.05}],
+  ['Devourer\'s Hunger','Click Devour lasts twice as long.',{devourDur:2}],
+  ['Thousand-Hand Chef','Click power ×10.',{clickMult:10}],
+  ['Combo Ascendant','Max click combo +10x.',{comboMax:10}]]},
+ {key:'I', name:'Idle Automation', col:'#6fcf5a', nodes:[
+  ['Slow Cooker Soul','All production +25%.',{bps:1.25}],
+  ['Bulk Buyer\'s Club','Buildings cost 5% less.',{cost:0.95}],
+  ['Milestone Madness','Building milestones give ×2.5 instead of ×2.',{mile:2.5}],
+  ['Overnight Marinade','All production +50%.',{bps:1.5}],
+  ['Robo-Researcher','AUTOMATION: buys the cheapest upgrade you can afford every second.',{autoUpg:1}],
+  ['Robo-Contractor','AUTOMATION: buys the cheapest building you can afford every second.',{autoBld:1}],
+  ['Eternal Flame','All production ×5.',{bps:5}],
+  ['The Kitchen Thinks','All production ×10.',{bps:10}]]},
+ {key:'M', name:'Stock Market Bots', col:'#40e0ff', nodes:[
+  ['Insider Recipes','Wall Street Meat unlocks right away.',{marketEarly:1}],
+  ['Dividend Dreams','Dividends ×2.',{div:2}],
+  ['Zero-Fee Broker','No 5% broker fee when buying.',{noFee:1}],
+  ['Bot Garage','+2 Auto-Trader Bot slots.',{botSlots:2}],
+  ['Open-Source Bots','Auto-Trader Bots are free.',{botsFree:1}],
+  ['Bigger Warehouses','Hold 2× more of each good.',{hold:2}],
+  ['Dividend Avalanche','Dividends ×5.',{div:5}],
+  ['Market Maker','+4 bot slots and hold 3× more.',{botSlots:4,hold:3}]]},
+ {key:'G', name:'Golden Pickle Luck', col:'#ffd86b', nodes:[
+  ['Pickle Radar','Golden Pickles 10% more often.',{pFreq:1.1}],
+  ['Long Brine','Buffs last 20% longer.',{buffDur:1.2}],
+  ['Pickle Magnet','Golden Pickles 20% more often.',{pFreq:1.2}],
+  ['Feast Mode','Lucky Feast gives 50% more.',{lucky:1.5}],
+  ['Pickle Butler','AUTOMATION: Golden Pickles click themselves after 1.5 s.',{autoPickle:1}],
+  ['Double Dill','15% chance a Golden Pickle gives two buffs.',{dbl:0.15}],
+  ['Supercharged Brine','Grease Frenzy and Click Devour are 50% stronger.',{power:1.5}],
+  ['Pickle Monsoon','Pickle Storm spawns twice as many pickles worth 3× more.',{storm:2}]]},
+ {key:'O', name:'Offline Efficiency', col:'#b16cff', nodes:[
+  ['Night Shift','Offline cap 48 h.',{offH:24}],
+  ['Graveyard Shift','Offline cap +24 h more.',{offH:24}],
+  ['Sleep-Cooking','Offline earnings 120%.',{offP:0.2}],
+  ['Week-Long Simmer','Offline cap +96 h more.',{offH:96}],
+  ['Vacation Mode','Offline cap +168 h more.',{offH:168}],
+  ['Dream Kitchen','Offline earnings +30%.',{offP:0.3}],
+  ['Month-Long Marinade','Offline cap +384 h more.',{offH:384}],
+  ['Time-Dilated Ovens','Offline earnings +50%.',{offP:0.5}]]}
+];
+const RING_CUR = ['star','star','star','star','share','share','shard','shard'];
+const RING_COST = [1,5,25,100,1,3,1,3];
+const NODES = [];
+const NODE = {};
+NODES.push({id:'root', name:'Kitchen Heart', desc:'All production +10%. The center of every great kitchen.', eff:{bps:1.1}, cur:'star', cost:1, x:0, y:0, req:[], col:'#ffffff'});
+BRANCHES.forEach((br,bi)=>{
+  const ang = -Math.PI/2 + bi*2*Math.PI/5;
+  br.nodes.forEach((n,k)=>{
+    const r = 110 + k*88, wob = (k%2?1:-1)*0.11;
+    NODES.push({id:br.key+k, name:n[0], desc:n[1], eff:n[2], cur:RING_CUR[k], cost:RING_COST[k],
+      x:Math.cos(ang+wob)*r, y:Math.sin(ang+wob)*r, req:[k===0?'root':br.key+(k-1)], col:br.col, branch:bi});
+  });
+});
+const REPEAT = [
+ {id:'R0', name:'Infinite Grease', desc:'All production ×1.5 per level.', eff:'bps', v:1.5},
+ {id:'R1', name:'Endless Crunch', desc:'Click power ×2 per level.', eff:'click', v:2},
+ {id:'R2', name:'Star Forge', desc:'Michelin Star gains ×1.25 per level.', eff:'starG', v:1.25},
+ {id:'R3', name:'Share Press', desc:'Golden Share gains ×1.2 per level.', eff:'shareG', v:1.2},
+ {id:'R4', name:'Shard Resonance', desc:'Flavor Shard gains +10% per level.', eff:'shardG', v:0.1}
+];
+REPEAT.forEach((r,k)=>{
+  const ang = -Math.PI/2 + (k+0.5)*2*Math.PI/5;
+  NODES.push({id:r.id, name:r.name+' ∞', desc:r.desc+' Repeatable forever; never resets.', rep:r, cur:'shard', x:Math.cos(ang)*820, y:Math.sin(ang)*820, req:['root'], col:'#ff4fd8'});
+});
+NODES.forEach(n=>NODE[n.id]=n);
+const CROSS = [['C3','I3'],['I3','M3'],['M3','G3'],['G3','O3'],['O3','C3'],['C7','R0'],['I7','R0'],['I7','R1'],['M7','R1'],['M7','R2'],['G7','R2'],['G7','R3'],['O7','R3'],['O7','R4'],['C7','R4']];
+function repCost(lvl){ return Math.ceil(2*Math.pow(1.6,lvl)); }
+
+/* ---------- Market ---------- */
+const GOODS = [
+ {id:'beef',name:'Beef',ic:'🥩',base:14},{id:'cheddar',name:'Cheddar',ic:'🧀',base:11},
+ {id:'bacon',name:'Bacon',ic:'🥓',base:18},{id:'lettuce',name:'Lettuce',ic:'🥬',base:6},
+ {id:'sesame',name:'Sesame',ic:'🌾',base:4},{id:'pickles',name:'Pickles',ic:'🥒',base:9},
+ {id:'sauce',name:'Special Sauce',ic:'🥫',base:30},{id:'grease',name:'Grease',ic:'🛢️',base:22}
+];
+
+/* ================= STATE ================= */
+const SAVE_KEY = 'cosmicPattyCo_v1';
+function freshState(){
+  return {
+    v:1, empire:'The Cosmic Patty Co.', burger:'Big Cosmic',
+    burgers:0, b:BUILDINGS.map(()=>0), u:[], ach:[],
+    combo:0, pickleT: 120, buffs:[],
+    stars:0, starsEarned:0, l1:0,
+    shares:0, sharesEarned:0,
+    shards:0, shardsEarned:0,
+    nodes:{}, rep:{}, ever:{},
+    market:{unlocked:false, money:0, goods:GOODS.map(g=>{ const h=[]; let p=g.base; for(let k=0;k<50;k++){ p=Math.max(1,p+(g.base-p)*0.05+(Math.random()-0.5)*g.base*0.12); h.push(+p.toFixed(2)); } return {p, h, hold:0, avg:0, trend:0, bot:null}; })},
+    st:{allTime:0, runBaked:0, handmade:0, clicks:0, pickles:0, startTime:Date.now(), runStart:Date.now(), liquidations:0, mergers:0, ascensions:0, maxCombo:1, maxBps:0, trades:0, profit:0, divs:0, renamedE:false, renamedB:false, offline:0, bought:0},
+    set:{vol:60, mute:false, notation:'short'},
+    last: Date.now()
+  };
+}
+let S = freshState();
+
+/* ================= DERIVED / MATH ================= */
+const D = {rawBps:0, bps:0, click:1, bMult:[], bProd:[], global:1, milk:0, comboMax:10, sk:null, buffMult:1, clickBuff:1};
+function skills(){
+  const k = {bps:1, clickPct:0, clickMult:1, comboMax:0, comboDecay:1, cost:1, mile:2, autoUpg:0, autoBld:0, autoPickle:0,
+    marketEarly:0, div:1, noFee:0, botSlots:0, botsFree:0, hold:1, pFreq:1, buffDur:1, lucky:1, dbl:0, power:1, storm:1,
+    offH:24, offP:1, devourDur:1, starG:1, shareG:1, shardG:1, repClick:1};
+  for(const id in S.nodes){ if(!S.nodes[id]) continue; const n=NODE[id]; if(!n||!n.eff) continue;
+    for(const key in n.eff){ const v=n.eff[key];
+      if(['bps','clickMult','cost','div','hold','pFreq','buffDur','lucky','power','storm','devourDur'].includes(key)) k[key]*=v;
+      else if(key==='mile'||key==='comboDecay') k[key]=v;
+      else k[key]+=v; } }
+  for(const r of REPEAT){ const L=S.rep[r.id]||0; if(!L) continue;
+    if(r.eff==='bps') k.bps*=Math.pow(r.v,L); else if(r.eff==='click') k.repClick*=Math.pow(r.v,L);
+    else if(r.eff==='starG') k.starG*=Math.pow(r.v,L); else if(r.eff==='shareG') k.shareG*=Math.pow(r.v,L); else if(r.eff==='shardG') k.shardG+=r.v*L; }
+  k.bps = cl(k.bps); k.repClick = cl(k.repClick);
+  return k;
+}
+function hasU(id){ return S.u.includes(id); }
+function recalc(){
+  const sk = D.sk = skills();
+  let global = 1, clickPct = 0, flipFlat = 0, milkBoost = 1, comboUp = 0, pFreq = 1, buffDur = 1;
+  const bm = BUILDINGS.map(()=>1), syn = BUILDINGS.map(()=>0);
+  let flipTiers = 0;
+  for(const id of S.u){ const u=UPG[id]; if(!u) continue; const e=u.eff;
+    if(e.type==='bmult'){ bm[e.b]*=e.v; if(e.b===0) flipTiers++; }
+    else if(e.type==='flipflat') flipFlat += e.v;
+    else if(e.type==='clickpct') clickPct += e.v;
+    else if(e.type==='global') global *= e.v;
+    else if(e.type==='syn'){ syn[e.b] += e.v*S.b[e.src]; syn[e.b2] += e.v2*S.b[e.src2]; }
+    else if(e.type==='milk') milkBoost += e.v;
+    else if(e.type==='combo') comboUp += e.v;
+    else if(e.type==='pickleFreq') pFreq *= e.v;
+    else if(e.type==='buffDur') buffDur *= e.v;
+  }
+  D.milk = 0.02*S.ach.length*milkBoost;
+  global *= (1 + D.milk);
+  global *= (1 + 0.01*S.starsEarned);
+  global *= (1 + 0.25*S.sharesEarned);
+  global *= Math.pow(1.25, Math.min(S.shardsEarned, 3000));
+  global *= sk.bps;
+  D.global = global = cl(global);
+  const nonFlip = S.b.reduce((a,c,i)=>a+(i?c:0),0);
+  let raw = 0;
+  BUILDINGS.forEach((b,i)=>{
+    let base = b.bps + (i===0 ? flipFlat*nonFlip : 0);
+    let ms = 0; for(const m of MILESTONES) if(S.b[i]>=m) ms++;
+    const mult = bm[i]*Math.pow(sk.mile, ms)*(1+syn[i]);
+    D.bMult[i] = mult; D.bEach = D.bEach||[]; D.bEach[i] = cl(base*mult*global);
+    D.bProd[i] = cl(D.bEach[i]*S.b[i]);
+    raw += D.bProd[i];
+  });
+  D.rawBps = cl(raw);
+  let bm2 = 1, cb = 1;
+  for(const f of S.buffs){ if(f.type==='frenzy') bm2*=f.mult; if(f.type==='devour') cb*=f.mult; }
+  D.buffMult = bm2; D.clickBuff = cb;
+  D.bps = cl(D.rawBps*bm2);
+  const clickBase = (1 + flipFlat*nonFlip) * Math.pow(2, Math.min(flipTiers,3)) * sk.clickMult * sk.repClick;
+  D.clickPct = clickPct + sk.clickPct;
+  D.clickRaw = cl(clickBase + D.rawBps*D.clickPct);
+  D.comboMax = 10 + comboUp + sk.comboMax;
+  D.pFreq = pFreq*sk.pFreq; D.buffDur = buffDur*sk.buffDur;
+  D.costMult = sk.cost;
+}
+function comboMult(){ return 1 + Math.min(S.combo, D.comboMax-1); }
+function clickValue(){ return cl(D.clickRaw*comboMult()*D.clickBuff); }
+
+function bCost(i, owned){ return cl(BUILDINGS[i].cost*Math.pow(1.15, owned)*D.costMult); }
+function bulkCost(i, k){ const c0 = bCost(i, S.b[i]); return cl(c0*(Math.pow(1.15,k)-1)/0.15); }
+function maxAfford(i){ const c0=bCost(i,S.b[i]); if(S.burgers<c0) return 0; return Math.max(0, Math.floor(Math.log(S.burgers*0.15/c0+1)/Math.log(1.15))); }
+function earn(x){ x = cl(x); if(x<=0) return; S.burgers=cl(S.burgers+x); S.st.runBaked=cl(S.st.runBaked+x); S.st.allTime=cl(S.st.allTime+x); S.l1=cl(S.l1+x); }
+
+/* prestige gains */
+function starsTotal(){ return Math.floor(Math.cbrt(S.l1/1e12)*D.sk.starG); }
+function starsPending(){ return Math.max(0, starsTotal()-S.starsEarned); }
+function sharesPending(){ return Math.floor(Math.sqrt(S.starsEarned/100)*D.sk.shareG); }
+function shardsPending(){ return Math.floor(Math.sqrt(S.sharesEarned/50)*D.sk.shardG); }
+
+/* ================= SOUND ================= */
+const Snd = {
+  ctx:null, master:null, pink:null, white:null, last:{},
+  init(){
+    if(this.ctx){ if(this.ctx.state==='suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    try{ this.ctx = new AC(); }catch(e){ return; }
+    this.master = this.ctx.createGain(); this.master.connect(this.ctx.destination); this.apply();
+    const sr=this.ctx.sampleRate, len=sr*2;
+    const pk=this.ctx.createBuffer(1,len,sr), d=pk.getChannelData(0);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(let i=0;i<len;i++){ const w=Math.random()*2-1;
+      b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.969*b2+w*0.153852; b3=0.8665*b3+w*0.3104856;
+      b4=0.55*b4+w*0.5329522; b5=-0.7616*b5-w*0.016898; d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926; }
+    this.pink=pk;
+    const wh=this.ctx.createBuffer(1,len,sr), d2=wh.getChannelData(0); for(let i=0;i<len;i++) d2[i]=Math.random()*2-1;
+    this.white=wh;
+  },
+  apply(){ if(this.master) this.master.gain.value = S.set.mute ? 0 : (S.set.vol/100)*0.9; },
+  ok(name, gap){ if(!this.ctx||S.set.mute||S.set.vol===0) return false; const t=performance.now(); if(this.last[name] && t-this.last[name]<gap) return false; this.last[name]=t; return true; },
+  burst(buf, t, dur, ftype, freq, q, peak, attack){
+    const c=this.ctx, src=c.createBufferSource(); src.buffer=buf; src.loop=true;
+    const f=c.createBiquadFilter(); f.type=ftype; f.frequency.value=freq; f.Q.value=q;
+    const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak, t+attack); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    src.connect(f); f.connect(g); g.connect(this.master); src.start(t, Math.random()*1.5); src.stop(t+dur+0.05);
+    return f;
+  },
+  tone(t, type, f0, f1, dur, peak){
+    const c=this.ctx, o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+0.02);
+  },
+  sizzle(){ if(!this.ok('sizzle',90)) return; const t=this.ctx.currentTime;
+    const f=this.burst(this.pink, t, 1.1, 'highpass', 1800, 0.7, 0.32, 0.03);
+    f.frequency.linearRampToValueAtTime(3200, t+1);
+    this.burst(this.white, t, 0.9, 'bandpass', 6000, 1.2, 0.08, 0.05);
+    for(let i=0;i<14;i++) this.burst(this.white, t+Math.random()*0.85, 0.012+Math.random()*0.02, 'bandpass', 3500+Math.random()*4500, 3, 0.25+Math.random()*0.2, 0.002);
+  },
+  crunch(){ if(!this.ok('crunch',110)) return; const t=this.ctx.currentTime;
+    const n=4+Math.floor(Math.random()*3);
+    for(let i=0;i<n;i++){ const tt=t+i*0.022+Math.random()*0.018; this.burst(this.white, tt, 0.035+Math.random()*0.045, 'bandpass', 1400+Math.random()*3200, 1.4, 0.35, 0.002); }
+    this.burst(this.pink, t, 0.14, 'lowpass', 600, 0.8, 0.25, 0.004);
+    this.tone(t, 'sine', 140, 70, 0.08, 0.18);
+  },
+  squish(){ if(!this.ok('squish',45)) return; const t=this.ctx.currentTime;
+    this.tone(t,'sine',210+Math.random()*30,95,0.09,0.16);
+    this.burst(this.pink, t, 0.06, 'lowpass', 900, 0.7, 0.12, 0.004);
+  },
+  pop(){ if(!this.ok('pop',40)) return; const t=this.ctx.currentTime;
+    this.tone(t,'sine',620,260,0.07,0.14); this.tone(t,'triangle',1240,900,0.03,0.05);
+    this.burst(this.white, t, 0.025, 'bandpass', 2200, 4, 0.08, 0.001);
+  },
+  chime(){ if(!this.ok('chime',200)) return; const t=this.ctx.currentTime;
+    [880,1108,1320,1760].forEach((f,i)=>this.tone(t+i*0.07,'triangle',f,0,0.5,0.12)); },
+  fanfare(){ if(!this.ok('fan',300)) return; const t=this.ctx.currentTime;
+    [523,659,784,1046].forEach((f,i)=>{ this.tone(t+i*0.09,'triangle',f,0,0.6,0.11); this.tone(t+i*0.09,'sine',f/2,0,0.6,0.06); }); },
+  coin(){ if(!this.ok('coin',60)) return; const t=this.ctx.currentTime; this.tone(t,'square',988,0,0.06,0.04); this.tone(t+0.06,'square',1318,0,0.18,0.04); }
+};
+</script>
+<script>
+/* ================= ACHIEVEMENTS ================= */
+const ACH = [];
+function A(id,name,desc,ic,check){ ACH.push({id,name,desc,ic,check}); }
+[[1,'First Bite'],[1e3,'Snack Attack'],[1e5,'Lunch Rush'],[1e6,'Millionaire Menu'],[1e8,'Grease Lightning'],[1e9,'Billions Served'],[1e11,'Patty Party'],[1e12,'Trillion Tasty Bites'],[1e15,'Quadrillion Quarter-Pounders'],[1e18,'Beef Overflow'],[1e21,'Sesame Galaxy'],[1e24,'Septillion Sliders'],[1e30,'Nonillion Nibbles'],[1e36,'Undecillion Umami'],[1e45,'Quattuordecillion Feast'],[1e60,'Novemdecillion Nosh'],[1e80,'Beyond Counting'],[1e100,'Googol Grill'],[1e150,'Infinite Appetite'],[1e200,'Edge of the Menu'],[1e300,'The Last Burger']]
+ .forEach(([v,n],k)=>A('bk'+k, n, ()=>`Bake ${fmt(v)} burgers in total (all time).`, '🍔', ()=>S.st.allTime>=v));
+[[1,'Warming Up'],[10,'Sizzle Starts'],[100,'Steady Grill'],[1e3,'Rush Hour'],[1e4,'Burger Torrent'],[1e5,'Patty Hurricane'],[1e6,'Million a Second'],[1e8,'Grease Tsunami'],[1e10,'Planet Feeder'],[1e12,'Trillion-Tick'],[1e15,'Stellar Sizzle'],[1e20,'Galactic Griddle'],[1e30,'Universe on a Bun'],[1e50,'Bun Beyond Time']]
+ .forEach(([v,n],k)=>A('bp'+k, n, ()=>`Reach ${fmt(v)} burgers per second.`, '🔥', ()=>D.bps>=v));
+BUILDINGS.forEach((b,i)=>{
+  [[1,`Hello, ${b.short}`],[50,`${b.short} Squad`],[100,`Century of ${b.short}`],[200,`${b.short} Overlord`]].forEach(([v,n],k)=>
+    A(`ob${i}_${k}`, n, ()=>`Own ${v} ${b.name}${v>1?'s':''}.`, ['🔹','🔷','💠','👑'][k], ()=>S.b[i]>=v));
+});
+[[100,'Clicky Chef'],[1000,'Tap Dancer'],[10000,'Carpal Champion'],[50000,'The Finger of {E}']].forEach(([v,n],k)=>A('cl'+k,n,()=>`Click the {B} ${fmt(v)} times.`,'👆',()=>S.st.clicks>=v));
+[[1e3,'Hand-Pressed'],[1e6,'Artisanal Flipper'],[1e9,'Hand of Midas'],[1e15,'Manual Mega-Chef']].forEach(([v,n],k)=>A('hm'+k,n,()=>`Make ${fmt(v)} burgers by clicking.`,'✋',()=>S.st.handmade>=v));
+[[5,'Getting Into It'],[10,'Max Combo!'],[20,'Combo Transcendence']].forEach(([v,n],k)=>A('co'+k,n,()=>`Reach a x${v} click combo.`,'🎵',()=>S.st.maxCombo>=v));
+[[1,'Golden Find'],[7,'Pickle Hunter'],[27,'Brine Seeker'],[77,'Dill-igent'],[277,'Pickle Emperor']].forEach(([v,n],k)=>A('gp'+k,n,()=>`Click ${v} Golden Pickle${v>1?'s':''}.`,'🥒',()=>S.st.pickles>=v));
+A('pr0','Fresh Start',()=>'Liquidate your franchise once.','⭐',()=>S.st.liquidations>=1);
+A('pr1','Serial Entrepreneur',()=>'Liquidate 10 times.','🌟',()=>S.st.liquidations>=10);
+A('pr2','Michelin Darling',()=>'Hold 100 earned Michelin Stars at once.','✨',()=>S.starsEarned>=100);
+A('pr3','Hostile Takeover',()=>'Complete a Corporate Merger.','💼',()=>S.st.mergers>=1);
+A('pr4','Cosmic Ascendant',()=>'Reach Cosmic Ascendancy.','💎',()=>S.st.ascensions>=1);
+A('mk0','Opening Bell',()=>'Make your first trade on Wall Street Meat.','📈',()=>S.st.trades>=1);
+A('mk1','Rise of the Machines',()=>'Buy an Auto-Trader Bot.','🤖',()=>S.market.goods.some(g=>g.bot));
+A('mk2','Buy Low, Grill High',()=>'Make $1,000 of trading profit.','💰',()=>S.st.profit>=1000);
+A('mk3','Dividend Diner',()=>'Earn 1 billion burgers from dividends.','🏦',()=>S.st.divs>=1e9);
+[[10,'Lab Rat'],[50,'Mad Scientist'],[100,'Research Director'],[150,'Nobel Patty Prize']].forEach(([v,n],k)=>A('up'+k,n,()=>`Own ${v} upgrades at once.`,'🔬',()=>S.u.length>=v));
+A('rn0','Brand New Name',()=>'Rename your empire.','🏷️',()=>S.st.renamedE);
+A('rn1','What\'s in a Name',()=>'Rename your signature burger.','🍔',()=>S.st.renamedB);
+A('tp0','The Works',()=>'Own all six toppings at once.','🌈',()=>TOPPINGS.every(t=>hasU('top_'+t.id)));
+A('sk0','Constellation Cook',()=>'Own 10 skill tree nodes.','🌌',()=>Object.values(S.nodes).filter(Boolean).length>=10);
+A('sk1','Star Chart',()=>'Own 30 skill tree nodes.','🪐',()=>Object.values(S.nodes).filter(Boolean).length>=30);
+A('sk2','Infinite Recipe',()=>'Raise any repeatable node to level 10.','♾️',()=>Object.values(S.rep).some(v=>v>=10));
+const ACHI = {}; ACH.forEach(a=>ACHI[a.id]=a);
+
+/* ================= NEWS ================= */
+const STAGES = [[0,'Backyard Startup'],[5,'Local Legend'],[100,'Regional Chain'],[1e4,'National Icon'],[1e6,'Global Empire'],[1e9,'Planetary Monopoly'],[1e13,'Galactic Franchise'],[1e20,'Multiversal Deity']];
+function stage(){ let s=0; STAGES.forEach(([v],i)=>{ if(D.bps>=v) s=i; }); return s; }
+const NEWS = [
+ [0,1,'Neighbors confused by smell of grilling at 3 a.m. "Is that... {E}?"'],
+ [0,1,'Local kid sells first {B} for a shiny pebble. Investors intrigued.'],
+ [0,1,'Backyard grill reportedly "having the time of its life."'],
+ [0,2,'Squirrels form a line outside {E}. Health inspector shrugs.'],
+ [0,2,'"It\'s just a burger," says man, moments before trying the {B}.'],
+ [0,2,'Grandma reveals secret sauce recipe was "mostly love and also ketchup."'],
+ [1,3,'{E} opens second location; first location jealous.'],
+ [1,3,'Food truck parking ticket framed as "first sign of fame."'],
+ [1,3,'Study finds 9 out of 10 dentists "would not say no" to a {B}.'],
+ [1,4,'Drive-thru carhop sets roller-skate land speed record.'],
+ [1,4,'Town renames Main Street to "Bun Boulevard." Mayor: "Worth it."'],
+ [2,4,'Rival chain "Meh Burger" announces it is "fine, actually."'],
+ [2,4,'{B} spotted in the background of every family photo this year.'],
+ [2,5,'Suburban franchises now outnumber mailboxes in three states.'],
+ [2,5,'Cows unionize; demand better hay and a 4-day moo-week.'],
+ [3,5,'Patty Foundry robots caught humming in harmony.'],
+ [3,5,'Lettuce Dome workers report lettuce "growing back louder."'],
+ [3,6,'Economists now measure GDP in {B}s per capita.'],
+ [3,6,'{E} stock symbol simply a picture of a burger.'],
+ [3,6,'Mega-Ranch cow elected to city council. First motion: more grass.'],
+ [4,6,'Orbital Sesame Harvester briefly mistaken for a new moon.'],
+ [4,6,'Astronauts complain space station "smells like sesame now."'],
+ [4,7,'Secret-Sauce Aquifer discovered under three continents. Possibly all of them.'],
+ [4,7,'Scientists: Earth\'s core "slightly beefier than in 2020."'],
+ [5,7,'Quantum Grill Collider detects the elusive "Medium-Rare Boson."'],
+ [5,7,'Physicists confirm burgers can be in two places at once. Both are eaten.'],
+ [5,7,'Mars colony votes {B} as official planetary sandwich.'],
+ [5,7,'Dimensional Rift returns a burger from a universe made entirely of pickles.'],
+ [6,7,'Time-Loop Fryer finishes your order yesterday. And tomorrow. And now.'],
+ [6,7,'Historians baffled by ancient cave paintings of the {B}.'],
+ [6,7,'Galactic Senate in recess: "Lunch at {E}," spokesperson confirms.'],
+ [6,7,'Black holes now classified as "very hungry customers."'],
+ [7,7,'The Great Bun Singularity achieves self-awareness; asks for extra cheese.'],
+ [7,7,'Reality patched to version 2.0: now with more sesame.'],
+ [7,7,'Universe declares itself "a {E} franchise location."'],
+ [7,7,'The Big Bang retroactively renamed "The Big Bun."'],
+ [7,7,'All of existence now smells faintly of grill smoke. No complaints filed.'],
+ [0,7,'Golden Pickle sightings up 300%. Experts: "Just click it."'],
+ [0,7,'Taste Tester takes 10,000th bite; "still delicious," he mumbles.'],
+ [0,7,'Breaking: ketchup and mustard sign historic peace treaty.'],
+ [0,7,'Weather: 100% chance of sizzle, with scattered sesame showers.'],
+ [0,7,'Poll: 87% of people prefer burgers; 13% are currently eating one.'],
+ [0,7,'Sports: competitive eater fails to finish {B}; cites "existential size."'],
+ [0,7,'Opinion: Is the {B} too delicious? (Answer: no.)'],
+ [0,7,'Local spatula retires after "a long, flipping career."'],
+ [0,7,'Pickle lobby denies being "the real power behind {E}."'],
+ [0,7,'Science: the perfect burger is 51% bun, 49% happiness.'],
+ [0,7,'Fry cook dreams in crinkle-cut. Doctors say it\'s fine.'],
+ [0,7,'Secret Sauce jar glows ominously. Everyone pretends not to notice.'],
+ [0,7,'Market report: Beef up, Lettuce down, Pickles "doing their own thing."'],
+ [0,7,'{E} accidentally invents a new color: "Grill Mark Brown."'],
+ [0,7,'Burger historian: "Before {E}, there was only salad. Dark times."'],
+ [0,7,'Interview: the Taste Tester says his favorite topping is "yes."'],
+ [0,7,'Grill-flavored toothpaste launched; nobody asked; sells out anyway.'],
+ [0,7,'Bun shortage averted thanks to heroic midnight baking crew.'],
+ [0,7,'Experts warn: staring directly at Edible Gold Leaf "too fancy for most."']
+];
+
+/* ================= HELPERS: UI ================= */
+let pType = 'mouse';
+document.addEventListener('pointerdown', e=>{ pType = e.pointerType||'mouse'; Snd.init(); }, true);
+const Tip = {
+  el:null, cur:null, key:null, timer:0,
+  show(target, x, y){ const k=target.dataset.tip; const h=tipHTML(k); if(!h){ this.hide(); return; } this.el.innerHTML=h; this.el.style.display='block'; this.cur=target; this.key=k; this.x=x; this.y=y; this.pos(x,y); },
+  pos(x,y){ this.x=x; this.y=y; const r=this.el.getBoundingClientRect(); let L=x+14, T=y+14;
+    if(L+r.width>innerWidth-6) L=x-r.width-14; if(L<6) L=6; if(T+r.height>innerHeight-6) T=Math.max(6,y-r.height-14);
+    this.el.style.left=L+'px'; this.el.style.top=T+'px'; },
+  refresh(){ if(this.cur){ if(!document.body.contains(this.cur)){ this.hide(); return; } const h=tipHTML(this.key); if(h){ this.el.innerHTML=h; this.pos(this.x,this.y);} } },
+  hide(){ this.el.style.display='none'; this.cur=null; this.key=null; }
+};
+function toast(html, ms){ const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; $('toasts').appendChild(t);
+  while($('toasts').children.length>5) $('toasts').firstChild.remove();
+  setTimeout(()=>{ t.style.transition='opacity .4s'; t.style.opacity='0'; setTimeout(()=>t.remove(),450); }, ms||3800); }
+function modal(html, buttons){
+  $('modalBody').innerHTML = html; const bb=$('modalBtns'); bb.innerHTML='';
+  (buttons||[{t:'OK'}]).forEach(b=>{ const e=document.createElement('button'); e.className='btn '+(b.c||''); e.textContent=b.t;
+    e.onclick=()=>{ Snd.pop(); if(b.f && b.f()===false) return; closeModal(); }; bb.appendChild(e); });
+  $('modal').classList.remove('hidden');
+}
+function closeModal(){ $('modal').classList.add('hidden'); }
+
+/* ================= TOOLTIP CONTENT ================= */
+function uIcon(u){
+  if(u.cat==='build') return `${BICON[u.bld]}<span class="tier" style="color:${TIER_COL[u.tier]}">${['I','II','III','IV','V','VI','VII','VIII'][u.tier]}</span>`;
+  if(u.cat==='top') return {cheddar:'🧀',bacon:'🥓',pickles:'🥒',truffle:'🍄',gold:'✨',plasma:'🌌'}[u.topping];
+  if(u.cat==='click') return u.id.startsWith('cm') ? '🎵' : '👆';
+  if(u.cat==='syn') return '🔗';
+  if(u.id.startsWith('gp')) return '🍀';
+  if(u.id.startsWith('ms')) return '🥫';
+  return '🌟';
+}
+function tipHTML(k){
+  if(!k) return '';
+  const [type, id] = k.split(':');
+  if(type==='u'){ const u=UPG[id]; if(!u) return '';
+    const own=hasU(id); let extra='';
+    if(u.eff.type==='bmult' && !own){ const i=u.bld; extra=`<div class="math">Now: ${fmt(D.bProd[i],1)}/s from ${BUILDINGS[i].short} → after: ${fmt(D.bProd[i]*2,1)}/s</div>`; }
+    if(u.eff.type==='global' && !own) extra=`<div class="math">Now: ${fmt(D.bps,1)}/s → after: ${fmt(D.bps*u.eff.v,1)}/s</div>`;
+    if(u.eff.type==='clickpct' && !own) extra=`<div class="math">Adds +${fmt(D.rawBps*0.01,1)} per click right now.</div>`;
+    return `<h4>${nm(esc(u.name))}</h4><div class="price">${own?'✓ Owned':'Cost: '+fmt(u.cost)+' burgers'}${!own&&S.burgers<u.cost?' <span style="color:#e5383b">('+fmtTime((u.cost-S.burgers)/Math.max(D.bps,1e-9))+' away)</span>':''}</div><div class="math">${nm(u.math)}</div>${extra}<div class="fl2">"${nm(u.flav)}"</div>`;
+  }
+  if(type==='b'){ const i=+id, b=BUILDINGS[i];
+    const n=S.b[i], each=D.bEach[i], tot=D.bProd[i], pct=D.rawBps>0?tot/D.rawBps*100:0;
+    let next=MILESTONES.find(m=>m>n);
+    const amt=buyAmount(i);
+    return `<h4>${esc(b.name)}</h4><div class="price">${amt.k>0?`Buy ${amt.k}: ${fmt(amt.cost)} burgers`:`Next: ${fmt(bCost(i,n))} burgers`}</div>
+      <div class="math">Each makes ${fmt(each,1)}/s · ${n} owned make ${fmt(tot,1)}/s (${pct.toFixed(1)}% of production)</div>
+      <div class="math">Multiplier ×${fmt(D.bMult[i],1)} · ${next?`Next milestone at ${next} owned: ×${D.sk.mile} production`:'All milestones reached!'}</div>
+      <div class="fl2">"${nm(b.desc)}"</div>`;
+  }
+  if(type==='jar') return `<h4>Culinary Secret Sauce</h4><div class="math">${S.ach.length} achievements × 2% = +${(D.milk*100).toFixed(0)}% to all production.</div><div class="fl2">"Every achievement adds a splash to the jar."</div>`;
+  if(type==='a'){ const a=ACHI[id]; if(!a) return ''; const got=S.ach.includes(id);
+    return `<h4>${got?nm(esc(a.name)):'??? Locked'}</h4><div class="math">${nm(typeof a.desc==='function'?a.desc():a.desc)}</div><div class="fl2">${got?'Unlocked! +2% Secret Sauce':'Not yet unlocked.'}</div>`; }
+  if(type==='g'){ const g=GOODS[+id], m=S.market.goods[+id];
+    return `<h4>${g.ic} ${g.name}</h4><div class="math">Price $${m.p.toFixed(2)} · resting value ~$${g.base}</div><div class="math">$1 = ${fmt(dollar())} burgers right now (1 second of base production).</div><div class="math">Held ${m.hold} · avg buy $${m.avg.toFixed(2)} · dividends pay ${(0.04*D.sk.div).toFixed(2)}% of value every 6 s.</div>`; }
+  return '';
+}
+
+/* ================= STORE ================= */
+let buyMode = '1';
+function buyAmount(i){
+  if(buyMode==='max'){ const k=maxAfford(i); return {k, cost:k?bulkCost(i,k):0}; }
+  const k=+buyMode; return {k, cost:bulkCost(i,k)};
+}
+function buildStore(){
+  const st=$('store'); st.innerHTML='';
+  BUILDINGS.forEach((b,i)=>{
+    const d=document.createElement('div'); d.className='bld'; d.dataset.tip='b:'+i; d.id='bld'+i;
+    d.innerHTML=`<div class="ic">${BICON[i]}</div><div class="nm"><b></b><span class="cost"></span><div class="ms"><i></i></div></div><div class="own">0</div>`;
+    d.addEventListener('click', e=>{ buyBuilding(i); if(pType==='touch') Tip.show(d, e.clientX, Math.max(60,e.clientY-160)); });
+    st.appendChild(d);
+  });
+}
+function setT(el, t){ if(el.textContent!==t) el.textContent=t; }
+function updateStore(){
+  let maxIdx=-1; S.b.forEach((n,i)=>{ if(n>0) maxIdx=i; });
+  let total=0;
+  BUILDINGS.forEach((b,i)=>{
+    const d=$('bld'+i); total+=S.b[i];
+    const visible = i<=maxIdx+2 || S.b[i]>0;
+    d.style.display = visible?'':'none'; if(!visible) return;
+    const mystery = S.b[i]===0 && i>maxIdx+1 && S.st.runBaked < bCost(i,0);
+    const amt=buyAmount(i), can = amt.k>0 && S.burgers>=amt.cost;
+    d.classList.toggle('locked', mystery); d.classList.toggle('can', can && !mystery); d.classList.toggle('cant', !can && !mystery);
+    setT(d.querySelector('b'), mystery?'???':b.name);
+    setT(d.querySelector('.cost'), buyMode==='max' ? (amt.k?`×${amt.k} · ${fmt(amt.cost)}`:`${fmt(bCost(i,S.b[i]))} 🍔`) : `${buyMode!=='1'?'×'+buyMode+' · ':''}${fmt(amt.cost)} 🍔`);
+    setT(d.querySelector('.own'), String(S.b[i]));
+    const n=S.b[i], nx=MILESTONES.find(m=>m>n), pv=[0,...MILESTONES].filter(m=>m<=n).pop();
+    d.querySelector('.ms i').style.width = nx ? ((n-pv)/(nx-pv)*100)+'%' : '100%';
+  });
+  setT($('bldTotal'), total+' owned');
+}
+function buyBuilding(i){
+  const amt=buyAmount(i); if(amt.k<=0 || S.burgers<amt.cost) { Snd.pop(); return; }
+  S.burgers-=amt.cost; S.b[i]+=amt.k; S.st.bought+=amt.k;
+  Snd.sizzle(); recalc(); updateStore(); if(i===0) buildSpatRing();
+  if(S.b[5]>=1 && !S.market.unlocked){ S.market.unlocked=true; toast('<b>📈 Wall Street Meat is open!</b><br>Trade burger commodities in the center tabs.'); updateTabs(); }
+}
+
+/* ================= UPGRADES ================= */
+function availUpgrades(){ return UPGRADES.filter(u=>!hasU(u.id) && u.req()).sort((a,b)=>a.cost-b.cost); }
+let drawerSig='';
+function updateDrawer(){
+  const av=availUpgrades(); const sig=av.map(u=>u.id).join(',');
+  const dr=$('upgDrawer');
+  if(sig!==drawerSig){ drawerSig=sig; dr.innerHTML='';
+    av.forEach(u=>{ const e=document.createElement('div'); e.className='ug'; e.dataset.tip='u:'+u.id; e.dataset.id=u.id; e.innerHTML=uIcon(u);
+      e.addEventListener('click', ev=>clickUpgrade(u.id, e, ev)); dr.appendChild(e); });
+    if(!av.length) dr.innerHTML='<div class="muted">No upgrades available yet. Keep grilling!</div>';
+  }
+  for(const e of dr.children){ const u=UPG[e.dataset.id]; if(!u) continue; const can=S.burgers>=u.cost; e.classList.toggle('can',can); e.classList.toggle('cant',!can); }
+  setT($('upgCount'), `${S.u.length} owned · ${av.length} available`);
+}
+function clickUpgrade(id, el, ev){
+  if(pType==='touch' && Tip.key!=='u:'+id && !hasU(id)){ Tip.show(el, ev.clientX, Math.max(60, ev.clientY-150)); return; }
+  buyUpgrade(id);
+}
+function buyUpgrade(id, silent){
+  const u=UPG[id]; if(!u || hasU(id) || !u.req() || S.burgers<u.cost){ if(!silent) Snd.pop(); return false; }
+  S.burgers-=u.cost; S.u.push(id); if(!silent){ Snd.chime(); Tip.hide(); }
+  recalc(); applyToppings(); updateDrawer(); researchSig=''; return true;
+}
+function applyToppings(){ const bg=$('burger'); TOPPINGS.forEach(t=>bg.classList.toggle('t-'+t.id, hasU('top_'+t.id))); }
+let rFilter='all', researchSig='';
+function updateResearch(){
+  const list=UPGRADES.filter(u=>hasU(u.id) || u.req()).filter(u=>{
+    if(rFilter==='all') return true; if(rFilter==='avail') return !hasU(u.id); if(rFilter==='owned') return hasU(u.id); return u.cat===rFilter; });
+  const sig=rFilter+'|'+list.map(u=>u.id+(hasU(u.id)?'1':'0')).join(',');
+  const g=$('researchGrid');
+  if(sig!==researchSig){ researchSig=sig; g.innerHTML='';
+    list.sort((a,b)=>(hasU(a.id)-hasU(b.id))||a.cost-b.cost).forEach(u=>{ const e=document.createElement('div'); e.className='ug'+(hasU(u.id)?' own':''); e.dataset.tip='u:'+u.id; e.dataset.id=u.id; e.innerHTML=uIcon(u);
+      e.addEventListener('click', ev=>clickUpgrade(u.id, e, ev)); g.appendChild(e); });
+    setT($('researchEmpty'), `${UPGRADES.filter(u=>hasU(u.id)).length} of ${UPGRADES.length} upgrades owned · ${UPGRADES.length-UPGRADES.filter(u=>hasU(u.id)||u.req()).length} still hidden`);
+  }
+  for(const e of g.children){ const u=UPG[e.dataset.id]; if(!u||hasU(u.id)) continue; const can=S.burgers>=u.cost; e.classList.toggle('can',can); e.classList.toggle('cant',!can); }
+}
+
+/* ================= BURGER CLICKING ================= */
+const spring = {x:0, v:0};
+let lastClickT = 0, lastBite = 0, biteStage = 0;
+function clickBurger(e){
+  e.preventDefault();
+  const now=performance.now();
+  const gain=clickValue();
+  earn(gain); S.st.handmade=cl(S.st.handmade+gain); S.st.clicks++;
+  S.combo=Math.min(S.combo+0.12, D.comboMax-1); lastClickT=now;
+  S.st.maxCombo=Math.max(S.st.maxCombo, comboMult());
+  spring.v += 2.6;
+  floatText('+'+fmt(gain,1), e.clientX, e.clientY);
+  const n=Math.min(6, 2+Math.floor(Math.random()*3)); for(let i=0;i<n;i++) sesame(e.clientX, e.clientY);
+  Snd.squish();
+  testerBite();
+}
+function fxCount(){ return document.querySelectorAll('.part,.fl').length; }
+function floatText(t, x, y, color){
+  if(fxCount()>120) return;
+  const f=document.createElement('div'); f.className='fl'; f.textContent=t; f.style.left=(x-20+Math.random()*24)+'px'; f.style.top=(y-30)+'px';
+  if(color) f.style.color=color; document.body.appendChild(f); setTimeout(()=>f.remove(),1150);
+}
+function particle(x, y, w, h, color, dx, dy, dur, rot){
+  if(fxCount()>140) return;
+  const p=document.createElement('div'); p.className='part'; p.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${color}`;
+  document.body.appendChild(p);
+  const a=p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx*0.6}px,${dy*0.5-30}px) rotate(${rot/2}deg)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy+60}px) rotate(${rot}deg)`,opacity:0}],{duration:dur,easing:'ease-out'});
+  a.onfinish=()=>p.remove();
+}
+function sesame(x,y){ particle(x,y,7,3.5,'#fff6dc',(Math.random()-.5)*160,(Math.random()-.8)*80,700+Math.random()*400,(Math.random()-.5)*720); }
+function testerBite(){
+  const now=performance.now(); if(now-lastBite<280) return; lastBite=now;
+  const t=$('tester'); t.classList.remove('chew'); t.classList.add('bite');
+  setTimeout(()=>{
+    const bites=document.querySelectorAll('#tBites .bt');
+    if(biteStage>=3){ bites.forEach(b=>b.style.display='none'); const tb=$('tBurger'); tb.classList.add('newb'); setTimeout(()=>tb.classList.remove('newb'),30); biteStage=0; }
+    else { bites[biteStage].style.display=''; biteStage++; }
+    Snd.crunch();
+    const r=$('tBurger').getBoundingClientRect();
+    for(let i=0;i<5;i++) particle(r.left+r.width*0.2, r.top+r.height*0.4, 4+Math.random()*3, 3+Math.random()*3, ['#f0a24a','#d98a35','#fff6dc','#58b847'][i%4], (Math.random()-.3)*-70, Math.random()*50, 600+Math.random()*300, Math.random()*360);
+  }, 120);
+  setTimeout(()=>{ t.classList.remove('bite'); t.classList.add('chew'); }, 260);
+}
+function buildSpatRing(){
+  const ring=$('spatRing'); const n=Math.min(S.b[0], 24);
+  if(ring.childElementCount===n) return; ring.innerHTML='';
+  const R=(ring.offsetWidth||246)/2;
+  for(let k=0;k<n;k++){ const a=k/n*Math.PI*2; const s=document.createElement('div'); s.className='sp';
+    s.style.transform=`rotate(${a}rad) translate(${R-8}px) rotate(90deg)`;
+    s.innerHTML=`<svg viewBox="0 0 20 20" width="18" height="18"><rect x="8.5" y="9" width="3" height="11" rx="1.5" fill="#8a5a2b"/><rect x="4" y="1" width="12" height="9" rx="2" fill="#c9d2da"/></svg>`;
+    ring.appendChild(s); }
+}
+
+/* ================= GOLDEN PICKLES & BUFFS ================= */
+const PICKLE_SVG = (c1,c2,c3)=>`<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M12 50 C2 38 8 16 26 9 C40 3 57 9 56 21 C55 31 44 34 36 42 C28 50 21 59 12 50Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><g fill="${c3}"><circle cx="22" cy="22" r="2.2"/><circle cx="32" cy="16" r="2"/><circle cx="44" cy="15" r="2"/><circle cx="18" cy="34" r="2"/><circle cx="28" cy="30" r="2.2"/><circle cx="20" cy="44" r="2"/><circle cx="38" cy="26" r="1.8"/></g><path d="M20 15 Q32 8 46 11" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/></svg>`;
+let gold = null; const minis = [];
+function spawnGolden(){
+  if(gold) return;
+  const e=document.createElement('div'); e.className='gpickle'; e.innerHTML=PICKLE_SVG('#ffd24a','#fff3b0','#fff8d0');
+  document.body.appendChild(e);
+  gold={el:e, t:0, life:14, y0:innerHeight*(0.18+Math.random()*0.55), dir:Math.random()<0.5?1:-1};
+  e.addEventListener('pointerdown', ev=>{ ev.preventDefault(); ev.stopPropagation(); collectGolden(); });
+  Snd.chime();
+}
+function collectGolden(){
+  if(!gold) return; const r=gold.el.getBoundingClientRect(); gold.el.remove(); gold=null;
+  S.st.pickles++; Snd.fanfare();
+  for(let i=0;i<14;i++) particle(r.left+32, r.top+32, 6, 6, '#ffd86b', (Math.random()-.5)*220, (Math.random()-.7)*160, 900, 0);
+  grantBuff(r.left+32, r.top);
+  if(Math.random()<D.sk.dbl){ setTimeout(()=>{ toast('<b>Double Dill!</b> A second buff!'); grantBuff(r.left+32, r.top+30); }, 400); }
+}
+function grantBuff(x,y){
+  const roll=Math.random()*100, sk=D.sk, dur=D.buffDur;
+  if(roll<40){ addBuff('frenzy','Grease Frenzy', 1+6*sk.power, 77*dur); toast(`<b>🔥 Grease Frenzy!</b> Production ×${fmt(1+6*sk.power,1)} for ${Math.round(77*dur)}s`); floatText('GREASE FRENZY!',x,y,'#ffd86b'); }
+  else if(roll<55){ addBuff('devour','Click Devour', 777*sk.power, 13*dur*sk.devourDur); toast(`<b>😋 Click Devour!</b> Clicks ×${fmt(777*sk.power)} for ${Math.round(13*dur*sk.devourDur)}s`); floatText('CLICK DEVOUR!',x,y,'#ffd86b'); }
+  else if(roll<90){ const g=Math.max(S.burgers*0.15*sk.lucky, clickValue()*13, 13); earn(g); toast(`<b>🍀 Lucky Feast!</b> +${fmt(g)} burgers`); floatText('+'+fmt(g),x,y,'#ffd86b'); }
+  else { startStorm(); toast(`<b>🥒 Pickle Storm!</b> Click the falling pickles!`); floatText('PICKLE STORM!',x,y,'#6fcf5a'); }
+  recalc();
+}
+function addBuff(type,name,mult,dur){ const ex=S.buffs.find(b=>b.type===type); if(ex){ ex.t=Math.max(ex.t,dur); ex.dur=Math.max(ex.dur,dur); ex.mult=Math.max(ex.mult,mult); } else S.buffs.push({type,name,mult,t:dur,dur}); }
+let stormLeft=0, stormAcc=0;
+function startStorm(){ stormLeft = 30*D.sk.storm; stormAcc=0; }
+function spawnMini(){
+  const e=document.createElement('div'); e.className='mini'; e.innerHTML=PICKLE_SVG('#6fcf5a','#2f7a24','#c8f5b8');
+  document.body.appendChild(e);
+  const m={el:e, x:Math.random()*(innerWidth-40), y:-40, vy:120+Math.random()*120, vx:(Math.random()-.5)*60, rot:Math.random()*360, vr:(Math.random()-.5)*300};
+  e.addEventListener('pointerdown', ev=>{ ev.preventDefault(); ev.stopPropagation();
+    const g=cl((D.rawBps*2 + D.clickRaw*5 + 5)*(D.sk.storm>1?3:1)); earn(g); floatText('+'+fmt(g), m.x+10, m.y, '#b6f0a8'); Snd.crunch();
+    e.remove(); m.dead=true; });
+  minis.push(m);
+}
+
+/* ================= TICKER ================= */
+let tickerAnim=null;
+function nextNews(){
+  const st=stage();
+  let pool=NEWS.filter(n=>st>=n[0] && st<=n[1]);
+  let txt = nm(pool[Math.floor(Math.random()*pool.length)][2]);
+  if(Math.random()<0.15) txt = `${esc(S.empire)} now makes ${fmt(D.bps,1)} burgers every second. Analysts: "${['Delicious','Unstoppable','Concerning','Mouth-watering','Inevitable'][Math.floor(Math.random()*5)]}."`;
+  const el=$('tickerText'); el.innerHTML=txt;
+  const cw=$('ticker').clientWidth, tw=el.scrollWidth;
+  if(tickerAnim) tickerAnim.cancel();
+  tickerAnim=el.animate([{transform:'translateX(0)'},{transform:`translateX(${-(cw+tw)}px)`}],{duration:(cw+tw)/85*1000,easing:'linear'});
+  tickerAnim.onfinish=nextNews;
+}
+
+/* ================= MARKET ================= */
+function dollar(){ return Math.max(1, D.rawBps); }
+function holdLimit(){ return Math.floor((100 + 5*S.b[4]) * D.sk.hold); }
+function botSlots(){ return 2 + D.sk.botSlots; }
+function botsOwned(){ return S.market.goods.filter(g=>g.bot).length; }
+function botCost(){ return D.sk.botsFree ? 0 : 1000*dollar(); }
+function marketTick(){
+  S.market.goods.forEach((m,i)=>{
+    const base=GOODS[i].base;
+    m.trend = Math.max(-1.5, Math.min(1.5, m.trend*0.95 + (Math.random()-0.5)*0.4));
+    const gauss=(Math.random()+Math.random()+Math.random()-1.5);
+    let p = m.p + m.trend*base*0.02 + (base-m.p)*0.03 + gauss*base*0.05;
+    if(Math.random()<0.02) p *= 0.75 + Math.random()*0.55;
+    m.p = Math.max(1, Math.min(base*8, p));
+    m.h.push(m.p); if(m.h.length>80) m.h.shift();
+    if(m.hold>0){ const d=m.hold*m.p*0.0004*D.sk.div*dollar(); earn(d); S.st.divs=cl(S.st.divs+d); }
+    if(m.bot && m.bot.on){
+      if(m.p<=m.bot.buy && m.hold<holdLimit()) trade(i, Math.min(25, holdLimit()-m.hold), true);
+      else if(m.p>=m.bot.sell && m.hold>0) trade(i, -m.hold, true);
+    }
+  });
+  if(curTab==='market') updateMarket(true);
+}
+function trade(i, k, quiet){
+  const m=S.market.goods[i], fee=D.sk.noFee?1:1.05;
+  if(k>0){
+    const per=m.p*fee*dollar(); k=Math.min(k, holdLimit()-m.hold, Math.floor(S.burgers/per)); if(k<=0){ if(!quiet) Snd.pop(); return; }
+    S.burgers-=per*k; m.avg=(m.avg*m.hold + m.p*fee*k)/(m.hold+k); m.hold+=k;
+  } else if(k<0){
+    k=Math.min(-k, m.hold); if(k<=0) return;
+    earn(m.p*k*dollar()); S.st.profit += (m.p-m.avg)*k; m.hold-=k; if(!m.hold) m.avg=0;
+  } else return;
+  S.st.trades++; if(!quiet) Snd.coin(); updateMarket(true);
+}
+function buildMarket(){
+  const p=$('p-market');
+  if(!S.market.unlocked){ p.innerHTML=`<h2>Wall Street Meat 🔒</h2><div class="card">Own at least one <b>Automated Patty Foundry</b> to open the burger commodities exchange.<br><span class="muted">(Or buy the "Insider Recipes" skill.)</span></div>`; return; }
+  let h=`<h2>Wall Street Meat</h2><div class="card muted" id="mkHead"></div>`;
+  GOODS.forEach((g,i)=>{ h+=`<div class="good" id="gd${i}"><div data-tip="g:${i}"><div class="gname">${g.ic} ${g.name}</div><div class="gprice" id="gp${i}"></div><div class="muted" id="gh${i}"></div></div>
+    <canvas id="gc${i}" width="300" height="42"></canvas>
+    <div class="side muted" id="gpl${i}"></div>
+    <div class="acts"><button class="btn" data-tr="${i}:1">Buy 1</button><button class="btn" data-tr="${i}:10">Buy 10</button><button class="btn" data-tr="${i}:max">Buy Max</button>
+    <button class="btn" data-tr="${i}:-1">Sell 1</button><button class="btn" data-tr="${i}:-10">Sell 10</button><button class="btn" data-tr="${i}:-all">Sell All</button>
+    <span class="bot" id="gb${i}"></span></div></div>`; });
+  p.innerHTML=h;
+  p.querySelectorAll('[data-tr]').forEach(b=>b.addEventListener('click',()=>{ const [i,a]=b.dataset.tr.split(':'); const m=S.market.goods[+i];
+    trade(+i, a==='max'?holdLimit():a==='-all'?-m.hold:+a); }));
+  GOODS.forEach((g,i)=>renderBot(i));
+  updateMarket(true);
+}
+function renderBot(i){
+  const m=S.market.goods[i], el=$('gb'+i); if(!el) return;
+  if(!m.bot){ el.innerHTML=`🤖 <button class="btn" id="bb${i}">Buy Bot (${botCost()?fmt(botCost()):'free'})</button>`;
+    $('bb'+i).onclick=()=>{ if(botsOwned()>=botSlots()){ toast(`All ${botSlots()} bot slots are used. Skill tree "Bot Garage" adds more.`); return; }
+      const c=botCost(); if(S.burgers<c){ Snd.pop(); return; } S.burgers-=c; m.bot={on:true, buy:+(GOODS[i].base*0.8).toFixed(1), sell:+(GOODS[i].base*1.25).toFixed(1)}; Snd.chime(); renderBot(i); };
+    return; }
+  el.innerHTML=`🤖 buy ≤ $<input type="number" step="0.5" min="1" value="${m.bot.buy}" id="bbu${i}"> sell ≥ $<input type="number" step="0.5" min="1" value="${m.bot.sell}" id="bse${i}"> <button class="btn ${m.bot.on?'green':''}" id="bon${i}">${m.bot.on?'ON':'OFF'}</button>`;
+  $('bbu'+i).onchange=e=>{ m.bot.buy=Math.max(0.5,+e.target.value||0); };
+  $('bse'+i).onchange=e=>{ m.bot.sell=Math.max(0.5,+e.target.value||0); };
+  $('bon'+i).onclick=()=>{ m.bot.on=!m.bot.on; Snd.pop(); renderBot(i); };
+}
+function updateMarket(full){
+  if(!S.market.unlocked || !$('mkHead')) return;
+  setT($('mkHead'), `$1 = ${fmt(dollar())} burgers (one second of base production). Hold up to ${holdLimit()} of each good (more with Suburban Franchises). Bots: ${botsOwned()}/${botSlots()}. Broker fee: ${D.sk.noFee?'none':'5%'}. Dividends every 6 s. Profit so far: $${S.st.profit.toFixed(2)}.`);
+  S.market.goods.forEach((m,i)=>{
+    const h=m.h, prev=h.length>1?h[h.length-2]:m.p, up=m.p>=prev;
+    const pe=$('gp'+i); pe.textContent='$'+m.p.toFixed(2)+(up?' ▲':' ▼'); pe.className='gprice '+(up?'up':'dn');
+    setT($('gh'+i), `Held ${m.hold}/${holdLimit()}`);
+    const pl=m.hold?(m.p-m.avg)*m.hold:0;
+    $('gpl'+i).innerHTML = m.hold ? `Value $${(m.p*m.hold).toFixed(1)}<br><span style="color:${pl>=0?'#6fcf5a':'#e5383b'}">${pl>=0?'+':''}$${pl.toFixed(2)}</span>` : 'No holdings';
+    if(full) drawSpark(i);
+  });
+}
+function drawSpark(i){
+  const c=$('gc'+i); if(!c) return; const m=S.market.goods[i], h=m.h, ctx=c.getContext('2d');
+  const W=c.width=c.clientWidth*(devicePixelRatio||1)||300, H=c.height=42*(devicePixelRatio||1);
+  ctx.clearRect(0,0,W,H); if(h.length<2) return;
+  let mn=Math.min(...h), mx=Math.max(...h); if(mx-mn<0.01){ mx+=1; mn-=1; }
+  const up=h[h.length-1]>=h[0], col=up?'#6fcf5a':'#e5383b';
+  ctx.beginPath(); h.forEach((v,k)=>{ const x=k/(h.length-1)*W, y=H-4-(v-mn)/(mx-mn)*(H-8); k?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.strokeStyle=col; ctx.lineWidth=2*(devicePixelRatio||1); ctx.stroke();
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); const gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,col+'55'); gr.addColorStop(1,col+'00'); ctx.fillStyle=gr; ctx.fill();
+  if(m.bot){ [['buy','#40e0ff'],['sell','#ffb547']].forEach(([k,cc])=>{ const v=m.bot[k]; if(v<mn||v>mx) return; const y=H-4-(v-mn)/(mx-mn)*(H-8); ctx.setLineDash([4,4]); ctx.strokeStyle=cc; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); ctx.setLineDash([]); }); }
+}
+
+/* ================= PRESTIGE ================= */
+function nodeOwned(id){ return !!S.nodes[id]; }
+function nodeReqOk(n){ return n.req.every(r=>nodeOwned(r) || (S.ever[r] && NODE[r].cur!==n.cur)); }
+function curAmt(c){ return c==='star'?S.stars:c==='share'?S.shares:S.shards; }
+function curSym(c){ return c==='star'?'⭐':c==='share'?'💼':'💎'; }
+function curName(c){ return c==='star'?'Michelin Stars':c==='share'?'Golden Shares':'Flavor Shards'; }
+function nodeCost(n){ return n.rep ? repCost(S.rep[n.id]||0) : n.cost; }
+function canBuyNode(n){ if(!n.rep && nodeOwned(n.id)) return false; if(n.rep && !S.st.ascensions && !S.shardsEarned) return false; return nodeReqOk(n) && curAmt(n.cur)>=nodeCost(n); }
+function buyNode(id){
+  const n=NODE[id]; if(!canBuyNode(n)){ Snd.pop(); return; }
+  const c=nodeCost(n); if(n.cur==='star') S.stars-=c; else if(n.cur==='share') S.shares-=c; else S.shards-=c;
+  if(n.rep) S.rep[id]=(S.rep[id]||0)+1; else { S.nodes[id]=1; S.ever[id]=1; }
+  if(n.eff && n.eff.marketEarly && !S.market.unlocked){ S.market.unlocked=true; updateTabs(); }
+  Snd.fanfare(); recalc(); buildPrestige(); treeDirty=true;
+}
+function resetRun(){
+  S.burgers=0; S.b=BUILDINGS.map(()=>0); S.u=[]; S.combo=0; S.buffs=[]; S.st.runBaked=0; S.st.runStart=Date.now();
+  if(gold){ gold.el.remove(); gold=null; }
+  drawerSig=''; researchSig=''; recalc(); applyToppings(); buildSpatRing(); updateStore(); updateDrawer();
+}
+function doLiquidate(){
+  const p=starsPending(); if(p<1) return;
+  modal(`<h2>⭐ Franchise Liquidation</h2><p>Sell everything and start fresh for <b>${fmt(p)} Michelin Star${p===1?'':'s'}</b>.</p><p class="muted">Resets: burgers, buildings and upgrades. Keeps: achievements, stars, skills, market holdings and bots.<br>Each earned star gives +1% production forever (until a Merger), and can be spent in the skill tree.</p>`,
+   [{t:'Cancel'},{t:'Liquidate!',c:'primary',f:()=>{ S.stars+=p; S.starsEarned+=p; S.st.liquidations++; resetRun(); Snd.fanfare(); toast(`<b>⭐ +${fmt(p)} Michelin Stars!</b>`); buildPrestige(); save(true); }}]);
+}
+function doMerge(){
+  const p=sharesPending(); if(p<1) return;
+  modal(`<h2>💼 Corporate Merger</h2><p>Merge with a mega-corporation for <b>${fmt(p)} Golden Share${p===1?'':'s'}</b>.</p><p class="muted">Resets everything a Liquidation does, plus your Michelin Stars and every star-bought skill node. Keeps: shares, share and shard skill nodes (including automation), achievements, market.<br>Each earned share gives +25% production.</p>`,
+   [{t:'Cancel'},{t:'Merge!',c:'green',f:()=>{ S.shares+=p; S.sharesEarned+=p; S.stars=0; S.starsEarned=0; S.l1=0; S.st.mergers++;
+     for(const id in S.nodes) if(NODE[id] && NODE[id].cur==='star') delete S.nodes[id];
+     resetRun(); Snd.fanfare(); toast(`<b>💼 +${fmt(p)} Golden Shares!</b>`); buildPrestige(); treeDirty=true; save(true); }}]);
+}
+function doAscend(){
+  const p=shardsPending(); if(p<1) return;
+  modal(`<h2>💎 Cosmic Ascendancy</h2><p>Leave the material plane for <b>${fmt(p)} Flavor Shard${p===1?'':'s'}</b>.</p><p class="muted">Resets everything a Merger does, plus Golden Shares and share-bought nodes. Keeps: shards, shard nodes, repeatable ∞ nodes, achievements, market.<br>Each earned shard multiplies production ×1.25 (compounding) and unlocks the infinite ∞ nodes.</p>`,
+   [{t:'Cancel'},{t:'Ascend!',c:'danger',f:()=>{ S.shards+=p; S.shardsEarned+=p; S.shares=0; S.sharesEarned=0; S.stars=0; S.starsEarned=0; S.l1=0; S.st.ascensions++;
+     for(const id in S.nodes) if(NODE[id] && (NODE[id].cur==='star'||NODE[id].cur==='share')) delete S.nodes[id];
+     resetRun(); Snd.fanfare(); toast(`<b>💎 +${fmt(p)} Flavor Shards!</b>`); buildPrestige(); treeDirty=true; save(true); }}]);
+}
+function buildPrestige(){
+  const p=$('p-prestige');
+  if(!$('treeWrap')){
+    p.innerHTML=`<h2>Multi-Layered Prestige</h2>
+    <div class="card row" id="curRow"></div>
+    <div class="pgrid">
+      <div class="pcard l1"><b>Layer 1 · Franchise Liquidation</b><div class="big" id="l1g"></div><div class="muted" id="l1i"></div><button class="btn primary" id="l1b" style="margin-top:6px;width:100%">Liquidate</button></div>
+      <div class="pcard l2"><b>Layer 2 · Corporate Merger</b><div class="big" id="l2g"></div><div class="muted" id="l2i"></div><button class="btn green" id="l2b" style="margin-top:6px;width:100%">Merge</button></div>
+      <div class="pcard l3"><b>Layer 3 · Cosmic Ascendancy</b><div class="big" id="l3g"></div><div class="muted" id="l3i"></div><button class="btn danger" id="l3b" style="margin-top:6px;width:100%">Ascend</button></div>
+    </div>
+    <h3>Constellation Skill Tree</h3>
+    <div class="muted" style="margin-bottom:6px">Drag to pan, scroll or pinch to zoom, tap a star to inspect it. Inner nodes cost ⭐, the next ring 💼, the outer ring 💎. Pink ∞ nodes repeat forever.</div>
+    <div id="treeWrap"><canvas id="treeCv"></canvas><div id="treeZoom"><button class="btn" id="tzi">+</button><button class="btn" id="tzo">−</button><button class="btn" id="tzr">⌂</button></div><div id="treeInfo">Tap a node.</div></div>`;
+    $('l1b').onclick=doLiquidate; $('l2b').onclick=doMerge; $('l3b').onclick=doAscend;
+    $('tzi').onclick=()=>{ tree.z=Math.min(2.5,tree.z*1.25); treeDirty=true; };
+    $('tzo').onclick=()=>{ tree.z=Math.max(0.25,tree.z/1.25); treeDirty=true; };
+    $('tzr').onclick=()=>{ tree.x=0; tree.y=0; tree.z=0.45; treeDirty=true; };
+    initTree();
+  }
+  updatePrestige();
+  showNodeInfo();
+}
+function updatePrestige(){
+  if(!$('curRow')) return;
+  $('curRow').innerHTML=`<span class="cur">⭐ ${fmt(S.stars)} <span class="muted">stars (${fmt(S.starsEarned)} earned: +${fmt(S.starsEarned)}%)</span></span>
+    <span class="cur">💼 ${fmt(S.shares)} <span class="muted">shares (${fmt(S.sharesEarned)} earned: ×${fmt(1+0.25*S.sharesEarned,1)})</span></span>
+    <span class="cur">💎 ${fmt(S.shards)} <span class="muted">shards (${fmt(S.shardsEarned)} earned: ×${fmt(Math.pow(1.25,Math.min(S.shardsEarned,3000)),1)})</span></span>`;
+  const sp=starsPending(), st=starsTotal();
+  const nextL = Math.pow((st+1)/D.sk.starG,3)*1e12;
+  setT($('l1g'), `+${fmt(sp)} ⭐`);
+  setT($('l1i'), `Stars come from burgers baked since your last Merger (cube root of lifetime ÷ 1 trillion). Next star at ${fmt(nextL)} baked (now ${fmt(S.l1)}).`);
+  $('l1b').disabled = sp<1;
+  const shp=sharesPending();
+  setT($('l2g'), `+${fmt(shp)} 💼`);
+  setT($('l2i'), `Needs 100 earned stars for the first share (square root of earned stars ÷ 100). You have ${fmt(S.starsEarned)} earned.`);
+  $('l2b').disabled = shp<1;
+  const sdp=shardsPending();
+  setT($('l3g'), `+${fmt(sdp)} 💎`);
+  setT($('l3i'), `Needs 50 earned shares for the first shard (square root of earned shares ÷ 50). You have ${fmt(S.sharesEarned)} earned.`);
+  $('l3b').disabled = sdp<1;
+}
+
+/* ---- skill tree canvas ---- */
+const tree = {x:0, y:0, z:0.45, sel:'root', ptrs:new Map(), moved:0, pinch:0};
+let treeDirty=true;
+const TSTARS=[]; for(let i=0;i<260;i++) TSTARS.push({x:(Math.random()-.5)*2400, y:(Math.random()-.5)*2400, r:Math.random()*1.6+0.3, p:Math.random()*6});
+function initTree(){
+  const cv=$('treeCv');
+  cv.addEventListener('wheel', e=>{ e.preventDefault(); const f=e.deltaY<0?1.12:1/1.12; tree.z=Math.max(0.25,Math.min(2.5,tree.z*f)); treeDirty=true; }, {passive:false});
+  cv.addEventListener('pointerdown', e=>{ cv.setPointerCapture(e.pointerId); tree.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); tree.moved=0; if(tree.ptrs.size===2){ const [a,b]=[...tree.ptrs.values()]; tree.pinch=Math.hypot(a.x-b.x,a.y-b.y); } cv.style.cursor='grabbing'; });
+  cv.addEventListener('pointermove', e=>{ const p=tree.ptrs.get(e.pointerId); if(!p) return;
+    if(tree.ptrs.size===2){ p.x=e.clientX; p.y=e.clientY; const [a,b]=[...tree.ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(tree.pinch){ tree.z=Math.max(0.25,Math.min(2.5,tree.z*d/tree.pinch)); } tree.pinch=d; tree.moved=99; treeDirty=true; return; }
+    const dx=e.clientX-p.x, dy=e.clientY-p.y; tree.moved+=Math.abs(dx)+Math.abs(dy); tree.x+=dx; tree.y+=dy; p.x=e.clientX; p.y=e.clientY; treeDirty=true; });
+  const up=e=>{ const had=tree.ptrs.has(e.pointerId); tree.ptrs.delete(e.pointerId); if(tree.ptrs.size<2) tree.pinch=0; cv.style.cursor='grab';
+    if(had && tree.moved<8 && e.type==='pointerup'){ const r=cv.getBoundingClientRect(); const wx=(e.clientX-r.left-r.width/2-tree.x)/tree.z, wy=(e.clientY-r.top-r.height/2-tree.y)/tree.z;
+      let best=null, bd=1e9; NODES.forEach(n=>{ const d=Math.hypot(n.x-wx,n.y-wy); if(d<bd){bd=d;best=n;} });
+      if(best && bd<34/Math.min(1,tree.z)){ tree.sel=best.id; Snd.pop(); showNodeInfo(); treeDirty=true; } } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+function showNodeInfo(){
+  const el=$('treeInfo'); if(!el) return; const n=NODE[tree.sel]; if(!n) return;
+  const owned=!n.rep && nodeOwned(n.id), lvl=S.rep[n.id]||0, cost=nodeCost(n), can=canBuyNode(n);
+  let status = owned ? '<span style="color:#6fcf5a">✓ Owned</span>' : !nodeReqOk(n) ? '<span style="color:#e5383b">Requires: '+n.req.map(r=>NODE[r].name).join(', ')+'</span>' :
+    (n.rep && !S.shardsEarned) ? '<span style="color:#e5383b">Requires your first Cosmic Ascendancy</span>' : `Cost: ${fmt(cost)} ${curSym(n.cur)} ${curName(n.cur)} (you have ${fmt(curAmt(n.cur))})`;
+  el.innerHTML=`<b style="color:${n.col}">${esc(n.name)}</b>${n.rep?` <span class="muted">level ${lvl}</span>`:''}<br>${esc(n.desc)}<br>${status}
+    ${owned?'':` <button class="btn ${can?'primary':''}" id="nodeBuy" ${can?'':'disabled'} style="margin-left:6px;padding:3px 10px">${n.rep?'Level up':'Unlock'}</button>`}`;
+  const b=$('nodeBuy'); if(b) b.onclick=()=>buyNode(n.id);
+}
+let treeLastAff='';
+function drawTree(t){
+  const cv=$('treeCv'); if(!cv || curTab!=='prestige') return;
+  const dpr=devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight; if(!W) return;
+  if(cv.width!==W*dpr || cv.height!==H*dpr){ cv.width=W*dpr; cv.height=H*dpr; }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  ctx.save(); ctx.translate(W/2+tree.x, H/2+tree.y); ctx.scale(tree.z, tree.z);
+  TSTARS.forEach(s=>{ ctx.globalAlpha=0.35+0.35*Math.sin(t/900+s.p); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r/tree.z*0.6+0.4,0,7); ctx.fill(); });
+  ctx.globalAlpha=1;
+  [[260,'⭐'],[570,'💼'],[750,'💎']].forEach(([r])=>{ ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=2/tree.z; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.stroke(); });
+  ctx.setLineDash([6,8]); ctx.strokeStyle='rgba(177,108,255,.25)'; ctx.lineWidth=1.5;
+  CROSS.forEach(([a,b])=>{ const A=NODE[a],B=NODE[b]; ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke(); }); ctx.setLineDash([]);
+  NODES.forEach(n=>n.req.forEach(r=>{ const R=NODE[r]; const lit=(nodeOwned(n.id)||(n.rep&&S.rep[n.id]))&&nodeOwned(r);
+    ctx.strokeStyle=lit?n.col:'rgba(255,255,255,.15)'; ctx.lineWidth=lit?4:2; ctx.shadowColor=n.col; ctx.shadowBlur=lit?12:0;
+    ctx.beginPath(); ctx.moveTo(R.x,R.y); ctx.lineTo(n.x,n.y); ctx.stroke(); ctx.shadowBlur=0; }));
+  NODES.forEach(n=>{
+    const owned=n.rep?(S.rep[n.id]||0)>0:nodeOwned(n.id), can=canBuyNode(n), rad=n.id==='root'?28:n.rep?24:19;
+    if(can){ ctx.shadowColor=n.col; ctx.shadowBlur=14+8*Math.sin(t/250); }
+    ctx.fillStyle = owned ? n.col : '#15111c'; ctx.beginPath(); ctx.arc(n.x,n.y,rad,0,7); ctx.fill(); ctx.shadowBlur=0;
+    ctx.lineWidth = tree.sel===n.id ? 5 : 2.5; ctx.strokeStyle = tree.sel===n.id ? '#fff' : (can? n.col : owned? '#fff' : 'rgba(255,255,255,.3)'); ctx.stroke();
+    ctx.fillStyle = owned ? '#140f18' : n.col; ctx.font=`bold ${n.rep?18:15}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(n.rep?'∞':n.cur==='star'?'★':n.cur==='share'?'◆':'✦', n.x, n.y+1);
+    if(tree.z>0.55 || n.id===tree.sel){ ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='12px sans-serif'; ctx.fillText(n.name+(n.rep&&S.rep[n.id]?' '+S.rep[n.id]:''), n.x, n.y+rad+12); }
+  });
+  ctx.restore();
+}
+
+/* ================= ACHIEVEMENTS & STATS PANE ================= */
+function checkAch(){
+  let got=false;
+  const fresh=[];
+  for(const a of ACH){ if(!S.ach.includes(a.id) && a.check()){ S.ach.push(a.id); fresh.push(a); } }
+  if(fresh.length){ got=true; Snd.coin();
+    if(fresh.length<=2) fresh.forEach(a=>toast(`🏆 <b>${nm(esc(a.name))}</b><br><span class="muted">${nm(typeof a.desc==='function'?a.desc():a.desc)}</span>`));
+    else toast(`🏆 <b>${fresh.length} achievements unlocked!</b><br><span class="muted">${fresh.slice(0,4).map(a=>nm(esc(a.name))).join(', ')}${fresh.length>4?'…':''}</span>`); }
+  if(got){ recalc(); achSig=''; }
+}
+let achSig='';
+function updateAchPane(){
+  const p=$('p-ach');
+  if(achSig!==String(S.ach.length) || !$('achGrid')){ achSig=String(S.ach.length);
+    p.innerHTML=`<h2>Achievements <span class="muted">${S.ach.length} / ${ACH.length} · +${(D.milk*100).toFixed(0)}% Secret Sauce</span></h2><div class="agrid" id="achGrid">${ACH.map(a=>`<div class="ach ${S.ach.includes(a.id)?'got':''}" data-tip="a:${a.id}">${a.ic}</div>`).join('')}</div><h2 style="margin-top:14px">Lifetime Stats</h2><table class="stats" id="statT"></table>`;
+    p.querySelectorAll('.ach').forEach(e=>e.addEventListener('click',ev=>{ if(pType==='touch') Tip.show(e, ev.clientX, Math.max(60,ev.clientY-120)); }));
+  }
+  const s=S.st, now=Date.now();
+  const rows=[['Burgers in bank',fmt(S.burgers)],['Burgers baked this run',fmt(s.runBaked)],['Burgers baked all time',fmt(s.allTime)],['Baked since last Merger',fmt(S.l1)],
+    ['Burgers per second',fmt(D.bps,1)],['Base per second (no buffs)',fmt(D.rawBps,1)],['Burgers per click (no combo)',fmt(D.clickRaw*D.clickBuff,1)],['Hand-made burgers',fmt(s.handmade)],['Burger clicks',fmt(s.clicks)],['Best combo','x'+s.maxCombo.toFixed(1)],
+    ['Buildings owned',fmt(S.b.reduce((a,c)=>a+c,0))],['Upgrades owned',S.u.length+' / '+UPGRADES.length],['Golden Pickles clicked',fmt(s.pickles)],
+    ['Global multiplier','×'+fmt(D.global,1)],['Liquidations / Mergers / Ascensions',`${s.liquidations} / ${s.mergers} / ${s.ascensions}`],
+    ['Market trades',fmt(s.trades)],['Trading profit','$'+s.profit.toFixed(2)],['Dividends earned',fmt(s.divs)],['Offline burgers earned',fmt(s.offline)],
+    ['This run started',fmtTime((now-s.runStart)/1000)+' ago'],['Empire founded',fmtTime((now-s.startTime)/1000)+' ago'],['Offline limit',`${D.sk.offH} h at ${Math.round(D.sk.offP*100)}%`]];
+  $('statT').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}
+function buildOpts(){
+  const p=$('p-opts'), sk=D.sk;
+  p.innerHTML=`<h2>Options</h2>
+  <div class="card"><h3>Your Empire</h3><div class="row"><button class="btn" id="oRenE">🏷️ Rename empire</button><button class="btn" id="oRenB">🍔 Rename burger</button></div></div>
+  <div class="card"><h3>Sound</h3><div class="row"><button class="btn" id="oMute">${S.set.mute?'🔇 Unmute':'🔊 Mute'}</button><input type="range" id="oVol" min="0" max="100" value="${S.set.vol}" style="accent-color:#ffb547"> <button class="btn" id="oTest">Test sizzle</button><button class="btn" id="oTest2">Test crunch</button></div></div>
+  <div class="card"><h3>Numbers</h3><div class="row"><button class="btn ${S.set.notation==='short'?'primary':''}" id="oShort">Short scale (1.234 Million)</button><button class="btn ${S.set.notation==='sci'?'primary':''}" id="oSci">Scientific (1.234e6)</button></div></div>
+  ${(sk.autoUpg||sk.autoBld)?`<div class="card"><h3>Automation</h3><div class="row">${sk.autoUpg?`<button class="btn ${S.set.autoU!==false?'green':''}" id="oAU">Robo-Researcher: ${S.set.autoU!==false?'ON':'OFF'}</button>`:''}${sk.autoBld?`<button class="btn ${S.set.autoB!==false?'green':''}" id="oAB">Robo-Contractor: ${S.set.autoB!==false?'ON':'OFF'}</button>`:''}</div></div>`:''}
+  <div class="card"><h3>Save</h3><div class="muted" style="margin-bottom:6px">The game saves itself every 15 seconds in this browser.</div><div class="row"><button class="btn primary" id="oSave">💾 Save now</button><button class="btn" id="oExp">📤 Export save</button><button class="btn" id="oImp">📥 Import save</button><button class="btn danger" id="oReset">⚠ Hard reset</button></div></div>
+  <div class="card muted">Made for ${esc(S.empire)}. Long-burn tip: buildings cost ×1.15 each, milestones at 10/25/50/100/150/200/300 double production, and Golden Pickles drift by every 1½–4 minutes.</div>`;
+  $('oRenE').onclick=()=>rename('empire'); $('oRenB').onclick=()=>rename('burger');
+  $('oMute').onclick=()=>{ S.set.mute=!S.set.mute; Snd.apply(); syncSound(); buildOpts(); };
+  $('oVol').oninput=e=>{ S.set.vol=+e.target.value; Snd.apply(); syncSound(); };
+  $('oTest').onclick=()=>{ Snd.init(); Snd.last={}; Snd.sizzle(); }; $('oTest2').onclick=()=>{ Snd.init(); Snd.last={}; Snd.crunch(); };
+  $('oShort').onclick=()=>{ setNotation('short'); }; $('oSci').onclick=()=>{ setNotation('sci'); };
+  if($('oAU')) $('oAU').onclick=()=>{ S.set.autoU = S.set.autoU===false; buildOpts(); };
+  if($('oAB')) $('oAB').onclick=()=>{ S.set.autoB = S.set.autoB===false; buildOpts(); };
+  $('oSave').onclick=()=>save(); $('oExp').onclick=exportSave; $('oImp').onclick=importSave; $('oReset').onclick=hardReset;
+}
+function setNotation(n){ S.set.notation=NOTATION=n; setT($('notBtn'), n==='sci'?'1.2e6':'1.2 M'); if(curTab==='opts') buildOpts(); drawerSig=''; updateAll(); }
+function syncSound(){ $('muteBtn').textContent=S.set.mute?'🔇':'🔊'; $('vol').value=S.set.vol; }
+function rename(which){
+  const cur = which==='empire'?S.empire:S.burger;
+  modal(`<h2>${which==='empire'?'🏷️ Rename your empire':'🍔 Rename your signature burger'}</h2><input type="text" id="renIn" maxlength="40" value="${esc(cur)}">`,
+   [{t:'Cancel'},{t:'Save name',c:'primary',f:()=>{ const v=$('renIn').value.trim().slice(0,40); if(!v) return false;
+     if(which==='empire'){ S.empire=v; S.st.renamedE=true; } else { S.burger=v; S.st.renamedB=true; } applyNames(); save(true); }}]);
+  setTimeout(()=>{ const i=$('renIn'); if(i){ i.focus(); i.select(); i.onkeydown=e=>{ if(e.key==='Enter') $('modalBtns').lastChild.click(); }; } }, 50);
+}
+function applyNames(){ setT($('empireName'), S.empire); setT($('burgerNameEl'), S.burger); document.title=S.empire; drawerSig=''; researchSig=''; }
+
+/* ================= SAVE / LOAD ================= */
+let memSave=null;
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return memSave; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){ memSave=v; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} memSave=null; }
+function save(quiet){ S.last=Date.now(); lsSet(SAVE_KEY, JSON.stringify(S)); if(!quiet){ toast('💾 <b>Game saved.</b>', 1600); Snd.pop(); } }
+function merge(def, obj){
+  if(obj===null || typeof obj!=='object' || Array.isArray(def)) return obj===undefined ? def : (Array.isArray(def) && !Array.isArray(obj) ? def : obj);
+  const out = {...def};
+  for(const k in obj){ out[k] = (k in def && def[k] && typeof def[k]==='object' && !Array.isArray(def[k])) ? merge(def[k], obj[k]) : obj[k]; }
+  return out;
+}
+function sanitize(o){
+  const f=freshState(); let s=merge(f, o);
+  s.b = BUILDINGS.map((_,i)=>Math.max(0, Math.floor(+((o.b||[])[i])||0)));
+  s.u = (Array.isArray(s.u)?s.u:[]).filter(id=>UPG[id]);
+  s.ach = (Array.isArray(s.ach)?s.ach:[]).filter(id=>ACHI[id]);
+  s.buffs = (Array.isArray(s.buffs)?s.buffs:[]).filter(b=>b&&b.t>0);
+  const mg = (o.market&&o.market.goods)||[];
+  s.market.goods = GOODS.map((g,i)=>{ const m=mg[i]||{}; return {p:+m.p||g.base, h:Array.isArray(m.h)&&m.h.length?m.h.slice(-80).map(Number):[g.base], hold:Math.max(0,+m.hold||0), avg:+m.avg||0, trend:+m.trend||0, bot:m.bot&&typeof m.bot==='object'?{on:!!m.bot.on,buy:+m.bot.buy||g.base*0.8,sell:+m.bot.sell||g.base*1.25}:null}; });
+  ['burgers','stars','starsEarned','l1','shares','sharesEarned','shards','shardsEarned','combo','pickleT'].forEach(k=>{ s[k]=+s[k]; if(!isFinite(s[k])||s[k]<0) s[k]= (k==='pickleT'?120:0); });
+  if(!s.ever) s.ever={}; for(const id in s.nodes) s.ever[id]=1;
+  return s;
+}
+function load(){
+  const raw=lsGet(SAVE_KEY); if(!raw) return false;
+  try{ S=sanitize(JSON.parse(raw)); return true; }catch(e){ console.warn('Bad save', e); return false; }
+}
+function exportSave(){
+  save(true); const str=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  modal(`<h2>📤 Export Save</h2><p class="muted">Copy this text and keep it somewhere safe.</p><textarea id="expT" readonly>${str}</textarea>`,
+   [{t:'Copy',c:'primary',f:()=>{ const t=$('expT'); t.select(); try{ navigator.clipboard.writeText(t.value).then(()=>toast('Copied!')); }catch(e){ document.execCommand('copy'); toast('Copied!'); } return false; }},{t:'Close'}]);
+}
+function importSave(){
+  modal(`<h2>📥 Import Save</h2><p class="muted">Paste a save string. This replaces your current game.</p><textarea id="impT" placeholder="Paste here..."></textarea>`,
+   [{t:'Cancel'},{t:'Import',c:'primary',f:()=>{ try{ const o=JSON.parse(decodeURIComponent(escape(atob($('impT').value.trim())))); if(typeof o!=='object'||o===null||!('burgers' in o)) throw 0;
+      S=sanitize(o); startFresh(); save(true); toast('<b>Save imported!</b>'); }catch(e){ toast('<b>That save string didn\'t work.</b> Check you copied all of it.'); return false; } }}]);
+}
+function hardReset(){
+  modal(`<h2>⚠ Hard Reset</h2><p>This wipes <b>everything</b>: burgers, prestige, skills, achievements. There is no undo.</p>`,
+   [{t:'Cancel'},{t:'Yes, wipe it',c:'danger',f:()=>{ setTimeout(()=>modal(`<h2>Really, really?</h2><p>Last chance. ${esc(S.empire)} will be gone forever.</p>`,
+     [{t:'Keep my empire',c:'green'},{t:'DELETE EVERYTHING',c:'danger',f:()=>{ lsDel(SAVE_KEY); S=freshState(); startFresh(); save(true); toast('Empire wiped. A fresh grill awaits.'); }}]), 60); }}]);
+}
+
+/* ================= TABS & LAYOUT ================= */
+let curTab='research';
+function updateTabs(){ $('tabMarket').innerHTML = S.market.unlocked ? '📈 Wall Street Meat' : '📈 Wall Street Meat <span class="lock">🔒</span>'; }
+function showTab(t){
+  curTab=t; document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on', p.id==='p-'+t));
+  if(t==='market') buildMarket(); if(t==='prestige'){ buildPrestige(); treeDirty=true; } if(t==='ach'){ achSig=''; updateAchPane(); } if(t==='opts') buildOpts(); if(t==='research'){ researchSig=''; updateResearch(); }
+}
+
+/* ================= MAIN UPDATE ================= */
+function updateTop(){
+  $('bank').innerHTML = `${fmt(S.burgers)} <small>burgers</small>`;
+  setT($('bps'), fmt(D.bps,1));
+  setT($('bpsBuff'), D.buffMult>1?`(×${fmt(D.buffMult,1)} frenzy!)`:'');
+  setT($('stageName'), STAGES[stage()][1]);
+  setT($('perClick'), fmt(clickValue(),1));
+}
+function updateLeft(){
+  const cm=comboMult(); setT($('comboTxt'), 'x'+cm.toFixed(1)+(cm>=D.comboMax-0.01?' MAX':''));
+  $('comboFill').style.width=((cm-1)/(D.comboMax-1)*100)+'%';
+  const bf=$('buffs'); const h=S.buffs.map(b=>`<div class="buff"><span>${b.type==='frenzy'?'🔥':'😋'} ${b.name} <b>×${fmt(b.mult,1)}</b></span><span>${Math.ceil(b.t)}s</span></div>`).join('') + (stormLeft>0?`<div class="buff"><span>🥒 Pickle Storm!</span><span>${Math.ceil(stormLeft)} left</span></div>`:'');
+  if(bf.innerHTML!==h) bf.innerHTML=h;
+  const pct=S.ach.length/ACH.length; const y=66-pct*50;
+  $('jarFill').setAttribute('y', y+2); $('jarWave').setAttribute('d', `M0 ${y+2} q7 -4 14 0 t14 0 t14 0 t14 0 v4 h-56z`);
+  setT($('milkPct'), `+${(D.milk*100).toFixed(0)}%`); setT($('achCount'), `${S.ach.length} / ${ACH.length}`);
+}
+function updateAll(){
+  updateTop(); updateStore(); updateDrawer(); updateLeft();
+  if(curTab==='research') updateResearch(); else if(curTab==='prestige') updatePrestige(); else if(curTab==='ach') updateAchPane();
+}
+
+/* ================= LOOPS ================= */
+let lastTick=Date.now(), acc1=0, acc5=0, accSave=0, accMk=0, uiAcc=0;
+function tick(){
+  const now=Date.now(); let dt=(now-lastTick)/1000; lastTick=now; if(dt<=0) return; dt=Math.min(dt, 86400);
+  recalc();
+  earn(D.bps*dt);
+  S.st.maxBps=Math.max(S.st.maxBps, D.bps);
+  for(const b of S.buffs) b.t-=dt; const nb=S.buffs.filter(b=>b.t>0); if(nb.length!==S.buffs.length){ S.buffs=nb; recalc(); }
+  if(performance.now()-lastClickT>600 && S.combo>0) S.combo=Math.max(0, S.combo - dt*1.5*D.sk.comboDecay*(1+S.combo*0.15));
+  if(!gold){ S.pickleT-=dt; if(S.pickleT<=0){ S.pickleT=(90+Math.random()*150)/D.pFreq; if(!document.hidden) spawnGolden(); } }
+  if(stormLeft>0 && !document.hidden){ stormAcc+=dt; while(stormAcc>0.22 && stormLeft>0){ stormAcc-=0.22; stormLeft--; spawnMini(); } }
+  if(S.market.unlocked){ accMk+=dt; if(accMk>=6){ accMk=0; marketTick(); } }
+  acc1+=dt; if(acc1>=1){ acc1=0; checkAch(); automation(); Tip.refresh(); if(curTab==='market') updateMarket(false); }
+  accSave+=dt; if(accSave>=15){ accSave=0; save(true); }
+  uiAcc+=dt; if(uiAcc>=0.15){ uiAcc=0; updateAll(); }
+}
+function automation(){
+  const sk=D.sk;
+  if(sk.autoUpg && S.set.autoU!==false){ const u=availUpgrades().find(u=>S.burgers>=u.cost); if(u) buyUpgrade(u.id, true); }
+  if(sk.autoBld && S.set.autoB!==false){ let best=-1, bc=Infinity; BUILDINGS.forEach((b,i)=>{ const c=bCost(i,S.b[i]); if(c<=S.burgers && c<bc){ bc=c; best=i; } });
+    if(best>=0){ S.burgers-=bc; S.b[best]++; S.st.bought++; recalc(); if(best===0) buildSpatRing(); if(best===5 && !S.market.unlocked){ S.market.unlocked=true; updateTabs(); } } }
+}
+let lastFrame=performance.now();
+function frame(t){
+  const dt=Math.min(0.05,(t-lastFrame)/1000); lastFrame=t;
+  // spring physics
+  const k=320, c=13; spring.v += (-k*spring.x - c*spring.v)*dt; spring.x += spring.v*dt; spring.x=Math.max(-0.25,Math.min(0.3,spring.x));
+  $('burgerWrap').style.transform=`scale(${1+spring.x*0.55},${1-spring.x})`;
+  // golden pickle
+  if(gold){ gold.t+=dt; const p=gold.t/gold.life; const x = gold.dir>0 ? -70+(innerWidth+140)*p : innerWidth+70-(innerWidth+140)*p;
+    const y=gold.y0+Math.sin(gold.t*1.6)*40; gold.el.style.transform=`translate(${x}px,${y}px) rotate(${Math.sin(gold.t*2)*18}deg)`; gold.el.style.left='0'; gold.el.style.top='0';
+    if(D.sk.autoPickle && gold.t>1.5) collectGolden(); else if(p>=1){ gold.el.remove(); gold=null; } }
+  for(let i=minis.length-1;i>=0;i--){ const m=minis[i]; if(m.dead){ minis.splice(i,1); continue; }
+    m.y+=m.vy*dt; m.x+=m.vx*dt; m.rot+=m.vr*dt; m.el.style.transform=`translate(${m.x}px,${m.y}px) rotate(${m.rot}deg)`; m.el.style.left='0'; m.el.style.top='0';
+    if(m.y>innerHeight+40){ m.el.remove(); minis.splice(i,1); } }
+  if(curTab==='prestige') drawTree(t);
+  requestAnimationFrame(frame);
+}
+
+/* ================= INIT ================= */
+function startFresh(){
+  NOTATION=S.set.notation||'short'; setT($('notBtn'), NOTATION==='sci'?'1.2e6':'1.2 M');
+  drawerSig=''; researchSig=''; achSig='';
+  recalc(); applyNames(); applyToppings(); buildSpatRing(); syncSound(); Snd.apply(); updateTabs();
+  if(curTab!=='research') showTab(curTab); else updateResearch();
+  if($('treeWrap')) { $('p-prestige').innerHTML=''; if(curTab==='prestige') buildPrestige(); }
+  updateAll();
+}
+function init(){
+  Tip.el=$('tip');
+  if(!S.ever) S.ever={};
+  const had=load();
+  buildStore();
+  startFresh();
+  // offline progress
+  if(had){
+    const away=(Date.now()-S.last)/1000;
+    if(away>30){
+      const cap=D.sk.offH*3600, secs=Math.min(away,cap);
+      for(const b of S.buffs) b.t-=away; S.buffs=S.buffs.filter(b=>b.t>0); recalc();
+      const gain=cl(D.rawBps*secs*D.sk.offP);
+      if(gain>0){ earn(gain); S.st.offline=cl(S.st.offline+gain);
+        modal(`<h2>👋 Welcome Back!</h2><p>While you were away for <b>${fmtTime(away)}</b>, your grills cooked <b style="color:#ffb547">${fmt(gain)} burgers</b>.</p><p class="muted">Offline earnings: ${Math.round(D.sk.offP*100)}% of your base production, up to ${D.sk.offH} hours${away>cap?' (limit reached; the skill tree raises it)':''}.</p>`,[{t:'Fire up the grill!',c:'primary'}]); }
+    }
+  } else {
+    modal(`<h2>🍔 Welcome to ${esc(S.empire)}!</h2><p>Click the burger to cook. Buy buildings on the right to cook automatically. Keep clicking fast to build a <b>combo</b> (up to x10).</p><p class="muted">Tap the name at the top to rename your empire and your signature burger. Watch for the shiny <b>Golden Pickle</b>!</p>`,[{t:'Let\'s grill!',c:'primary'}]);
+  }
+  lastTick=Date.now();
+  // events
+  $('burgerWrap').addEventListener('pointerdown', clickBurger);
+  $('burgerWrap').addEventListener('contextmenu', e=>e.preventDefault());
+  $('empireName').onclick=()=>rename('empire'); $('burgerNameEl').onclick=()=>rename('burger');
+  $('muteBtn').onclick=()=>{ S.set.mute=!S.set.mute; Snd.init(); Snd.apply(); syncSound(); };
+  $('vol').oninput=e=>{ S.set.vol=+e.target.value; Snd.apply(); syncSound(); };
+  $('notBtn').onclick=()=>{ Snd.pop(); setNotation(S.set.notation==='sci'?'short':'sci'); };
+  $('saveBtn').onclick=()=>save();
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ Snd.pop(); showTab(b.dataset.t); }));
+  document.querySelectorAll('#buyAmt .btn').forEach(b=>b.addEventListener('click',()=>{ Snd.pop(); buyMode=b.dataset.a; document.querySelectorAll('#buyAmt .btn').forEach(x=>x.classList.toggle('on',x===b)); updateStore(); }));
+  document.querySelectorAll('#rFilter .btn').forEach(b=>b.addEventListener('click',()=>{ Snd.pop(); rFilter=b.dataset.f; document.querySelectorAll('#rFilter .btn').forEach(x=>x.classList.toggle('on',x===b)); researchSig=''; updateResearch(); }));
+  document.querySelectorAll('#mobileNav .btn').forEach(b=>b.addEventListener('click',()=>{ Snd.pop(); document.querySelectorAll('#mobileNav .btn').forEach(x=>x.classList.toggle('on',x===b)); ['colCenter','colRight'].forEach(c=>$(c).classList.toggle('mshow', c===b.dataset.m)); if(curTab==='prestige') treeDirty=true; }));
+  document.addEventListener('pointerover', e=>{ if(e.pointerType==='touch') return; const t=e.target.closest&&e.target.closest('[data-tip]'); if(t){ if(Tip.cur!==t) Tip.show(t,e.clientX,e.clientY); } else if(Tip.cur) Tip.hide(); });
+  document.addEventListener('pointermove', e=>{ if(Tip.cur && e.pointerType!=='touch') Tip.pos(e.clientX,e.clientY); });
+  document.addEventListener('pointerdown', e=>{ if(e.pointerType==='touch' && Tip.cur && !e.target.closest('[data-tip]')) Tip.hide(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(true); });
+  window.addEventListener('beforeunload', ()=>save(true));
+  window.addEventListener('resize', ()=>{ $('spatRing').innerHTML=''; buildSpatRing(); });
+  setInterval(tick, 100);
+  requestAnimationFrame(frame);
+  nextNews();
+}
+init();
+</script>
+</body>
+</html>

@@ -34,7 +34,7 @@ k12-sd-fun/
 │   poirot-pigeon/ banana-slug-arena/ ships-and-villagers/
 │   tiny-realms/ bounce-pit/ blade-mosaic/ mochi-star-quest/ slice-flip-3d/
 │   blips-climb/ dropper-3d/ ionuts-climb/ spark-burst/ supernova-run/
-│   underglow/ pal-island/ hypernova-3d/ wanderleaf/ chameleon-hide-seek/
+│   underglow/ cosmic-patty-co/ pal-island/ hypernova-3d/ wanderleaf/ chameleon-hide-seek/
 │   brainy-owl/
 │                             # More browser-native games (one index.html each)
 ├── experiments/              # Side projects, not part of the curriculum
@@ -90,6 +90,7 @@ Links assume GitHub Pages is enabled for this repo (Settings → Pages → deplo
 | Spark Burst | `https://samueldee-oss.github.io/k12-sd-fun/spark-burst/index.html` |
 | Supernova Run | `https://samueldee-oss.github.io/k12-sd-fun/supernova-run/index.html` |
 | Underglow: A Fungal Network Game | `https://samueldee-oss.github.io/k12-sd-fun/underglow/index.html` |
+| The Cosmic Patty Co. | `https://samueldee-oss.github.io/k12-sd-fun/cosmic-patty-co/index.html` |
 | Pal Island 3D | `https://samueldee-oss.github.io/k12-sd-fun/pal-island/index.html` |
 | Hypernova 3D | `https://samueldee-oss.github.io/k12-sd-fun/hypernova-3d/index.html` |
 | Wanderleaf | `https://samueldee-oss.github.io/k12-sd-fun/wanderleaf/index.html` |

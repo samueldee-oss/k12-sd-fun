@@ -67,6 +67,7 @@ GAMES = [
     ("spark-burst", "Spark Burst", "Spark Burst", "SP", "#0e0a24", "#ffffff", "#ffd34d"),
     ("supernova-run", "Supernova Run", "Supernova Run", "SU", "#c43cc8", "#ffffff", "#ffd34d"),
     ("underglow", "Underglow: A Fungal Network Game", "Underglow: A Fungal Network Game", "UN", "#06060c", "#ffffff", "#ffd34d"),
+    ("cosmic-patty-co", "The Cosmic Patty Co.", "Cosmic Patty", "CP", "#121014", "#ffb547", "#e5383b"),
     ("pal-island", "Pal Island 3D", "Pal Island 3D", "PA", "#7fd0ff", "#ffffff", "#ffd34d"),
     ("hypernova-3d", "Hypernova 3D", "Hypernova 3D", "HY", "#140c2c", "#ffffff", "#ffd34d"),
     ("wanderleaf", "Wanderleaf", "Wanderleaf", "WA", "#ece7d4", "#ffffff", "#ffd34d"),

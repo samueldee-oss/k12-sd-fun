@@ -1,6 +1,6 @@
 # Status
 
-_Kept by Claude Code. Last updated 2026-11-18._
+_Kept by Claude Code. Last updated 2026-12-05._
 
 ## Games
 
@@ -28,6 +28,7 @@ _Kept by Claude Code. Last updated 2026-11-18._
 | Spark Burst | `spark-burst/` | Works. Satisfying chain-reaction orb popper. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Supernova Run | `supernova-run/` | Works. 3D track runner close to the Poki original. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Underglow: A Fungal Network Game | `underglow/` | Works. Mycelarium-style fungal network idle game. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
+| The Cosmic Patty Co. | `cosmic-patty-co/` | Works. Long-burn burger empire idle/clicker: 14 buildings, 167 upgrades, toppings that change the burger, Taste Tester, Golden Pickles, combo up to x10+, Wall Street Meat market with auto-trader bots and dividends, 3 prestige layers, 46-node skill tree with ∞ nodes, 126 achievements, offline earnings, export/import saves, synthesized sound. Built on claude.ai. | Touch layout tested in a simulated phone size; not yet tried on a real iPad. |
 | Pal Island 3D | `pal-island/` | Works. Tomodachi Life-style island life sim. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Hypernova 3D | `hypernova-3d/` | Works. Operius-style 3D tunnel flight, 7 trials. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Wanderleaf | `wanderleaf/` | Works. Hand-drawn silkie chicken platformer. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
@@ -54,6 +55,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-05: New game The Cosmic Patty Co. (`cosmic-patty-co/`), on the dashboard and as a Home Screen app. Commit `HASH`.
 - 2026-11-21: Tiny Realms: Gloopa Blobs have Skewer: every kill lets them attack again, chaining as long as they keep killing (the AI uses it too). Commit `c152f92`.
 - 2026-11-21: Tiny Realms: Cloaks get an Infiltrate button for nearby enemy cities that says why it can't be used (a unit is standing in the city, at peace, too far, no moves); Cloaks can no longer infiltrate friends at peace. Commit `e290ae2`.
 - 2026-11-21: Tiny Realms: ice-tribe Snowlings no longer freeze units of tribes they are at peace with (only enemies). Commit `4968c3b`.

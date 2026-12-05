@@ -1,5 +1,5 @@
 {
- "version": "fa4a5cd53b10",
+ "version": "d2ba952a5d3c",
  "files": [
   "./",
   "index.html",
@@ -17,6 +17,7 @@
   "app-icons/brainy-owl.gif",
   "app-icons/capybara-rumble.gif",
   "app-icons/chameleon-hide-seek.gif",
+  "app-icons/cosmic-patty-co.gif",
   "app-icons/dropper-3d.gif",
   "app-icons/endless-crucible.gif",
   "app-icons/hypernova-3d.gif",
@@ -213,6 +214,12 @@
   "../underglow/icons/icon-192.png",
   "../underglow/manifest.webmanifest",
   "../underglow/sw.js",
+  "../cosmic-patty-co/",
+  "../cosmic-patty-co/index.html",
+  "../cosmic-patty-co/icons/apple-touch-icon.png",
+  "../cosmic-patty-co/icons/icon-192.png",
+  "../cosmic-patty-co/manifest.webmanifest",
+  "../cosmic-patty-co/sw.js",
   "../pal-island/",
   "../pal-island/index.html",
   "../pal-island/icons/apple-touch-icon.png",
