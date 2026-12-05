@@ -55,6 +55,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-05: The Cosmic Patty Co.: the Frog now bites chunks out of the big burger (fresh burger after 7 bites). Fixed the upgrade drawer keeping old icons once it was empty, and right-clicks counting as clicks. Commit `344622e`.
 - 2026-12-05: The Cosmic Patty Co.: the Taste Tester is now the Frog from Banana Slug Arena (same drawing), standing left of the burger and opening his big mouth to bite. Commit `9b8b392`.
 - 2026-12-05: New game The Cosmic Patty Co. (`cosmic-patty-co/`), on the dashboard and as a Home Screen app. Commit `b826540`.
 - 2026-11-21: Tiny Realms: Gloopa Blobs have Skewer: every kill lets them attack again, chaining as long as they keep killing (the AI uses it too). Commit `c152f92`.
