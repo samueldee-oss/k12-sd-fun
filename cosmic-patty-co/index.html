@@ -59,8 +59,8 @@ input,select,textarea{font:inherit}
 /* stage */
 #stage{position:relative;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:0;flex:0 0 auto}
 #burgerArea{position:relative;width:200px;height:200px;flex:0 0 auto}
-#spatRing{position:absolute;inset:-8px;pointer-events:none;animation:spin 40s linear infinite}
-#spatRing .sp{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px}
+#spatRing{position:absolute;inset:-8px;pointer-events:none;z-index:2;animation:spin 40s linear infinite}
+#spatRing .sp{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #burgerWrap{position:absolute;inset:18px;cursor:pointer;touch-action:manipulation;will-change:transform}
 #burger{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
@@ -782,6 +782,10 @@ const Snd = {
     this.tone(t,'sine',620,260,0.07,0.14); this.tone(t,'triangle',1240,900,0.03,0.05);
     this.burst(this.white, t, 0.025, 'bandpass', 2200, 4, 0.08, 0.001);
   },
+  spat(){ if(!this.ok('spat',70)) return; const t=this.ctx.currentTime;
+    this.tone(t,'triangle',1500+Math.random()*300,1100,0.05,0.05);
+    this.burst(this.pink, t, 0.07, 'lowpass', 700, 0.8, 0.12, 0.003);
+    this.tone(t,'sine',170,90,0.07,0.08); },
   chime(){ if(!this.ok('chime',200)) return; const t=this.ctx.currentTime;
     [880,1108,1320,1760].forEach((f,i)=>this.tone(t+i*0.07,'triangle',f,0,0.5,0.12)); },
   fanfare(){ if(!this.ok('fan',300)) return; const t=this.ctx.currentTime;
@@ -1042,10 +1046,10 @@ function clickBurger(e){
   testerBite();
 }
 function fxCount(){ return document.querySelectorAll('.part,.fl').length; }
-function floatText(t, x, y, color){
+function floatText(t, x, y, color, size){
   if(fxCount()>120) return;
   const f=document.createElement('div'); f.className='fl'; f.textContent=t; f.style.left=(x-20+Math.random()*24)+'px'; f.style.top=(y-30)+'px';
-  if(color) f.style.color=color; document.body.appendChild(f); setTimeout(()=>f.remove(),1150);
+  if(color) f.style.color=color; if(size) f.style.fontSize=size+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1150);
 }
 function particle(x, y, w, h, color, dx, dy, dur, rot){
   if(fxCount()>140) return;
@@ -1078,9 +1082,33 @@ function buildSpatRing(){
   if(ring.childElementCount===n) return; ring.innerHTML='';
   const R=(ring.offsetWidth||246)/2;
   for(let k=0;k<n;k++){ const a=k/n*Math.PI*2; const s=document.createElement('div'); s.className='sp';
-    s.style.transform=`rotate(${a}rad) translate(${R-8}px) rotate(90deg)`;
-    s.innerHTML=`<svg viewBox="0 0 20 20" width="18" height="18"><rect x="8.5" y="9" width="3" height="11" rx="1.5" fill="#8a5a2b"/><rect x="4" y="1" width="12" height="9" rx="2" fill="#c9d2da"/></svg>`;
+    s.style.transform=`rotate(${a}rad) translate(${R-8}px) rotate(-90deg)`;
+    s.innerHTML=`<svg viewBox="0 0 20 20" width="22" height="22" style="overflow:visible"><rect x="8.5" y="9" width="3" height="11" rx="1.5" fill="#8a5a2b"/><rect x="4" y="1" width="12" height="9" rx="2" fill="#c9d2da"/></svg>`;
     ring.appendChild(s); }
+}
+
+/* spatulas whack the burger: each hit shows the Spatula Flippers' real output
+   (their production per second divided by hits per second), so nothing is counted twice */
+let spatAcc=0;
+function spatHitsPerSec(){ return Math.min(S.b[0],24)*0.14; }
+function spatulaTick(dt){
+  const ring=$('spatRing'); const n=ring.childElementCount; if(!n || document.hidden) return;
+  const hps=spatHitsPerSec(); spatAcc+=dt*hps; if(spatAcc<1) return; spatAcc=Math.min(spatAcc-1, 2);
+  const sp=ring.children[Math.floor(Math.random()*n)], svg=sp.firstElementChild; if(!svg || sp.dataset.busy) return;
+  sp.dataset.busy='1';
+  const reach=Math.max(16, (ring.offsetWidth||200)*0.15);
+  const an=svg.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(4px) rotate(14deg)`,offset:.3},{transform:`translateY(-${reach}px) rotate(-8deg)`,offset:.55},{transform:'translateY(0) rotate(0)'}],{duration:420,easing:'ease-in-out'});
+  an.onfinish=()=>{ delete sp.dataset.busy; };
+  setTimeout(()=>{
+    const r=svg.getBoundingClientRect(), br=$('burgerWrap').getBoundingClientRect();
+    const cx=br.left+br.width/2, cy=br.top+br.height/2, x=r.left+r.width/2, y=r.top+r.height/2;
+    const hx=x+(cx-x)*0.18, hy=y+(cy-y)*0.18;
+    spring.v+=0.9;
+    Snd.spat();
+    const val=D.bProd[0]*D.buffMult/Math.max(hps,0.01);
+    floatText('+'+fmt(val,1), hx, hy, '#ffd9a0', 14);
+    if(Math.random()<0.6) sesame(hx, hy);
+  }, 230);
 }
 
 /* ================= GOLDEN PICKLES & BUFFS ================= */
@@ -1520,6 +1548,7 @@ function frame(t){
   for(let i=minis.length-1;i>=0;i--){ const m=minis[i]; if(m.dead){ minis.splice(i,1); continue; }
     m.y+=m.vy*dt; m.x+=m.vx*dt; m.rot+=m.vr*dt; m.el.style.transform=`translate(${m.x}px,${m.y}px) rotate(${m.rot}deg)`; m.el.style.left='0'; m.el.style.top='0';
     if(m.y>innerHeight+40){ m.el.remove(); minis.splice(i,1); } }
+  spatulaTick(dt);
   if(curTab==='prestige') drawTree(t);
   requestAnimationFrame(frame);
 }
