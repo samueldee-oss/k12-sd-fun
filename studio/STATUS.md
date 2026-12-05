@@ -55,6 +55,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-05: The Cosmic Patty Co.: the Taste Tester is now the Frog from Banana Slug Arena (same drawing), standing left of the burger and opening his big mouth to bite. Commit `9b8b392`.
 - 2026-12-05: New game The Cosmic Patty Co. (`cosmic-patty-co/`), on the dashboard and as a Home Screen app. Commit `b826540`.
 - 2026-11-21: Tiny Realms: Gloopa Blobs have Skewer: every kill lets them attack again, chaining as long as they keep killing (the AI uses it too). Commit `c152f92`.
 - 2026-11-21: Tiny Realms: Cloaks get an Infiltrate button for nearby enemy cities that says why it can't be used (a unit is standing in the city, at peace, too far, no moves); Cloaks can no longer infiltrate friends at peace. Commit `e290ae2`.
