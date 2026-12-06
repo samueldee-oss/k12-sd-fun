@@ -1,5 +1,5 @@
 {
- "version": "d2ba952a5d3c",
+ "version": "796c29ad0e3a",
  "files": [
   "./",
   "index.html",
@@ -43,6 +43,18 @@
   "app-icons/underglow.gif",
   "app-icons/wanderleaf.gif",
   "app-icons/whisker-dash.gif",
+  "../bank-game/",
+  "../bank-game/index.html",
+  "../bank-game/icons/apple-touch-icon.png",
+  "../bank-game/icons/icon-192.png",
+  "../bank-game/manifest.webmanifest",
+  "../bank-game/sw.js",
+  "../bank-dynamics/",
+  "../bank-dynamics/index.html",
+  "../bank-dynamics/icons/apple-touch-icon.png",
+  "../bank-dynamics/icons/icon-192.png",
+  "../bank-dynamics/manifest.webmanifest",
+  "../bank-dynamics/sw.js",
   "../pong/",
   "../pong/index.html",
   "../pong/game.js",
@@ -251,11 +263,7 @@
   "../experiments/snake-blender-mode/icons/apple-touch-icon.png",
   "../experiments/snake-blender-mode/icons/icon-192.png",
   "../experiments/snake-blender-mode/manifest.webmanifest",
-  "../experiments/snake-blender-mode/sw.js",
-  "../bank-game/",
-  "../bank-game/index.html",
-  "../bank-dynamics/",
-  "../bank-dynamics/index.html"
+  "../experiments/snake-blender-mode/sw.js"
  ],
  "fonts": [
   "https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Nunito:wght@600;800&display=swap",

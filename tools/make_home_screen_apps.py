@@ -40,6 +40,8 @@ ICON_ID = {"experiments/snake-blender-mode": "snake"}
 # background colour, letter colour, accent colour (a stripe across the bottom).
 GAMES = [
     ("dashboard", "K12 SD Games", "K12 Games", "K12", "#16191f", "#ffffff", "#3ddc97"),
+    ("bank-game", "Bank Game", "Bank Game", "BG", "#1f6f4a", "#ffffff", "#ffd34d"),
+    ("bank-dynamics", "Bank Dynamics", "Bank Dynamics", "BD", "#1b2a3c", "#ffffff", "#3ddc97"),
     ("pong", "Pong", "Pong", "P", "#111827", "#ffffff", "#34d399"),
     ("whisker-dash", "Whisker Dash", "Whisker Dash", "WD", "#1b1033", "#7fd4ff", "#ff9f1c"),
     ("capybara-rumble", "Capybara Rumble", "Capybara Rumble", "CR", "#2c4a2a", "#ffcf4a", "#8b5a2b"),

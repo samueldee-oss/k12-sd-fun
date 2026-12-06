@@ -55,6 +55,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-06: Bank Game (browser) and Bank Dynamics are now Home Screen apps with offline support (icons, manifest, service worker added via `tools/make_home_screen_apps.py`). Audit of the other 34 browser games found them already consistent, so nothing else was changed.
 - 2026-12-05: The Cosmic Patty Co.: Spatula Flippers now swing in and whack the burger (squish, tap sound, floating +number showing their real output). Commit `e208dde`.
 - 2026-12-05: The Cosmic Patty Co.: the Frog now bites chunks out of the big burger (fresh burger after 7 bites). Fixed the upgrade drawer keeping old icons once it was empty, and right-clicks counting as clicks. Commit `344622e`.
 - 2026-12-05: The Cosmic Patty Co.: the Taste Tester is now the Frog from Banana Slug Arena (same drawing), standing left of the burger and opening his big mouth to bite. Commit `9b8b392`.
