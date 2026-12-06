@@ -1,5 +1,5 @@
 {
- "version": "796c29ad0e3a",
+ "version": "8a50c27559e6",
  "files": [
   "./",
   "index.html",
@@ -179,6 +179,12 @@
   "../brainy-owl/icons/icon-192.png",
   "../brainy-owl/manifest.webmanifest",
   "../brainy-owl/sw.js",
+  "../golden-pixel-quarry/",
+  "../golden-pixel-quarry/index.html",
+  "../golden-pixel-quarry/icons/apple-touch-icon.png",
+  "../golden-pixel-quarry/icons/icon-192.png",
+  "../golden-pixel-quarry/manifest.webmanifest",
+  "../golden-pixel-quarry/sw.js",
   "../slice-flip-3d/",
   "../slice-flip-3d/index.html",
   "../slice-flip-3d/icons/apple-touch-icon.png",

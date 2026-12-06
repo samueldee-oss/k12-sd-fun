@@ -34,6 +34,7 @@ _Kept by Claude Code. Last updated 2026-12-05._
 | Wanderleaf | `wanderleaf/` | Works. Hand-drawn silkie chicken platformer. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Chameleon Hide & Seek | `chameleon-hide-seek/` | Works. Hide by copying colors; map with levels. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Brainy Owl (CogAT Level 7 practice) | `brainy-owl/` | Works. Adaptive no-reading practice for all 9 CogAT Level 7 question types, 5 levels each, generated and validated questions, 3-part diagnostic, skills profile, spaced review, parent dashboard. Tests in `brainy-owl/dev/test/` pass (2026-11-18). On the dashboard with a drawn folding-owl icon; Home Screen app and offline copy work. | Touch-first layout tested in a simulated phone size; not yet tried on a real iPad. Spoken instructions need a browser with speech synthesis. |
+| Golden Pixel Quarry | `golden-pixel-quarry/` | Works. Idle-style digger: shoot balls into a 100-million-pixel quarry, 16 ball types and a tech tree, hidden mosaics, one Golden Pixel to find; saves in the browser. Built on claude.ai and added as-is (self-contained, no outside files). Headless test: loads, balls dig, service worker active, no console errors. | Click/tap to shoot, drag to look around (not yet tried on a real iPad). |
 | Snake (side project) | `experiments/snake-blender-mode/` | Works. Fixed 2026-10-20: body was invisible and the game "auto-ended" around 60-70 points. Swipe to steer. | Yes (simulated touch tested; not yet tried on a real iPad). |
 
 A comparison of the Bank Game versions (features, fun, systems lessons) is in `to-desktop/2026-10-21-1600-bank-game-version-comparison.md`.
@@ -55,6 +56,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-06: New game Golden Pixel Quarry added (`golden-pixel-quarry/`, dashboard card and animated icon, README link, Home Screen app, offline list). Same page as the claude.ai artifact.
 - 2026-12-06: Bank Game (browser) and Bank Dynamics are now Home Screen apps with offline support (icons, manifest, service worker added via `tools/make_home_screen_apps.py`). Audit of the other 34 browser games found them already consistent, so nothing else was changed.
 - 2026-12-05: The Cosmic Patty Co.: Spatula Flippers now swing in and whack the burger (squish, tap sound, floating +number showing their real output). Commit `e208dde`.
 - 2026-12-05: The Cosmic Patty Co.: the Frog now bites chunks out of the big burger (fresh burger after 7 bites). Fixed the upgrade drawer keeping old icons once it was empty, and right-clicks counting as clicks. Commit `344622e`.

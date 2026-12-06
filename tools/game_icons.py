@@ -796,6 +796,34 @@ def d_bankdyn(c: Canvas, t):
     c.text(50, 20, "$", 14, "#f2c14e")
 
 
+def d_quarry(c: Canvas, t):
+    """Golden Pixel Quarry: a ball bounces in a rock pit and chips pixels; one golden pixel glints."""
+    c.rect(0, 0, 100, 100, fill="#2a1d3a")
+    import random as _r
+    rnd = _r.Random(5)
+    for gy in range(0, 100, 8):
+        for gx in range(0, 100, 8):
+            tone = ["#8a5a32", "#b0683e", "#7c7c84", "#4c5260"][(gx // 8 + gy // 8 + rnd.randint(0, 2)) % 4]
+            c.rect(gx, gy, gx + 7.4, gy + 7.4, fill=tone)
+    # dug-out pit
+    for gy in range(32, 72, 8):
+        for gx in range(24, 76, 8):
+            if (gx - 50) ** 2 + (gy - 52) ** 2 < 26 ** 2:
+                c.rect(gx, gy, gx + 8, gy + 8, fill="#120d1e")
+    # ore flecks and the golden pixel
+    for x, y in ((14, 18), (84, 22), (10, 78), (88, 74)):
+        c.rect(x, y, x + 6, y + 6, fill="#f0b932")
+    g = .5 + .5 * sn(t * 2)
+    c.glow(50, 82, 12, (255, 215, 64), strength=.35 + .35 * g)
+    c.rect(46, 78, 54, 86, fill="#ffe46a", ol="#fff6c0", w=1.2)
+    # the ball
+    bx = 50 + 20 * math.cos(t * math.tau)
+    by = 52 + 12 * math.sin(t * math.tau * 2)
+    c.ell(bx, by, 5.5, 5.5, fill="#ff9a3c", ol=INK, w=1.4)
+    c.ell(bx - 1.5, by - 1.8, 1.6, 1.6, fill="#ffe2b0")
+    c.rect(2, 2, 98, 98, ol="#ffd54a", w=2.2)
+
+
 # id: (background, draw function, still-frame t for the Home Screen icon, pixel-art size or 0)
 ICONS = {
     "pong": ("#111827", d_pong, .12, 0),
@@ -817,6 +845,7 @@ ICONS = {
     "bank-dynamics": ("#1b2a3c", d_bankdyn, .25, 0),
     "snake": ("#0f172a", d_snake, .1, 0),
     "brainy-owl": ("#bfe7ff", d_brainy, .9, 0),
+    "golden-pixel-quarry": ("#2a1d3a", d_quarry, .15, 0),
 }
 
 
