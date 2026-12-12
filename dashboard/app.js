@@ -51,7 +51,12 @@ const GAMES = [
 ];
 
 const PAGES_BASE = "https://samueldee-oss.github.io/k12-sd-fun/";
+// Friends' feedback: a Google Form "pre-filled link" made with GAME typed in the game box.
+// Leave it empty to hide the ★ button beside ↗.
+const FEEDBACK_FORM = "https://docs.google.com/forms/d/e/1FAIpQLScyeoEozirFrOQ3NTd4dVilmR0nhTjAqo8Ie7a_zXmogeXPbw/viewform?usp=pp_url&entry.108899585=GAME";
+function feedbackUrl(name) { return FEEDBACK_FORM.replace("=GAME", "=" + encodeURIComponent(name)); }
 const $ = (s) => document.querySelector(s);
+if (FEEDBACK_FORM) $("#feedbackTop").href = feedbackUrl("");
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -118,6 +123,8 @@ function load() {
   const src = srcOf();
   frame.src = src;
   $("#openLink").href = src;
+  $("#feedbackLink").hidden = !FEEDBACK_FORM;
+  if (FEEDBACK_FORM) $("#feedbackLink").href = feedbackUrl(current.name + (currentVersion ? " (" + currentVersion.name + ")" : ""));
   $("#pickHint").hidden = true;
   $("#notes").value = store.get(noteKey()) || "";
   $("#copyLink").hidden = !!current.versions;

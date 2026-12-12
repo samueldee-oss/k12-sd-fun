@@ -56,6 +56,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-12: Feedback now goes to a Google Form (friends need no account). Each game in the dashboard player has a ★ button beside ↗ that opens the form with the game filled in; the top ★ Feedback button and README point to the form too. Form link is `FEEDBACK_FORM` in `dashboard/app.js`.
 - 2026-12-12: Friends' feedback page (claude.ai artifact, owner-only notes) linked from the README and from a new ★ Feedback button next to Save for airplane on the dashboard. Offline list refreshed (it also picks up the Golden Pixel Quarry icon that was missing).
 - 2026-12-06: New game Golden Pixel Quarry added (`golden-pixel-quarry/`, dashboard card and animated icon, README link, Home Screen app, offline list). Same page as the claude.ai artifact.
 - 2026-12-06: Bank Game (browser) and Bank Dynamics are now Home Screen apps with offline support (icons, manifest, service worker added via `tools/make_home_screen_apps.py`). Audit of the other 34 browser games found them already consistent, so nothing else was changed.
