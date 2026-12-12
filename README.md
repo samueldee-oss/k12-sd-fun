@@ -60,7 +60,7 @@ k12-sd-fun/
 
 Links assume GitHub Pages is enabled for this repo (Settings → Pages → deploy from `main`, root folder).
 
-**Played a game? Tell me about it:** [feedback page](https://claude.ai/artifact/TyKDaa5kfTwWUAuoCQXg7y). Pick the game, give it stars, and say what was fun and what to change. You need to be invited to the page (ask me) and signed in to Claude. Only I see the notes. The dashboard has a **★ Feedback** button next to **Save for airplane** that opens the same page.
+**Played a game? Tell me about it:** [feedback form](https://docs.google.com/forms/d/e/1FAIpQLScyeoEozirFrOQ3NTd4dVilmR0nhTjAqo8Ie7a_zXmogeXPbw/viewform). No account needed. On the dashboard, the **★** button next to **↗** on each game opens the form with that game already filled in; the **★ Feedback** button at the top opens it blank.
 
 | Game | Link |
 |------|------|
