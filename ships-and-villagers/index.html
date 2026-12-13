@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Ships &amp; Villagers — World 1: The Castle Village</title>
+<meta name="claude:search" content="A cozy storybook village game in a hand-drawn doodle style. Walk a medieval castle village as one of four villagers and help neighbors water gardens, deliver bread, fish, herd sheep and unload a merchant boat. Plays like a tiny Stardew Valley-style farming and village sim.">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#e9dcbf;overflow:hidden;font-family:'Patrick Hand',cursive;-webkit-user-select:none;user-select:none}
@@ -361,7 +362,8 @@ let mode='title',sel=0;
 // ---------- input ----------
 const keys={};let actPressed=false;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;
-if(mode==='title'){if(k==='arrowleft'||k==='a')sel=(sel+3)%4;if(k==='arrowright'||k==='d')sel=(sel+1)%4;if(['1','2','3','4'].includes(k))sel=+k-1;if(k==='enter'||k===' '||k==='e'){startGame()}e.preventDefault();return}
+if(winT>2&&mode==='play'&&(k==='enter'||k==='e'||k===' ')){location.href='level2.html?hero='+P.hero;return}
+if(mode==='title'){if(k==='m'){location.href='level2.html';return}if(k==='arrowleft'||k==='a')sel=(sel+3)%4;if(k==='arrowright'||k==='d')sel=(sel+1)%4;if(['1','2','3','4'].includes(k))sel=+k-1;if(k==='enter'||k===' '||k==='e'){startGame()}e.preventDefault();return}
 if(['1','2','3','4'].includes(k)){P.hero=+k-1;floatText(P.x,P.y-60,HEROES[P.hero].name)}
 if(k==='e'||k===' '||k==='enter'){actPressed=true;e.preventDefault()}
 if(k.startsWith('arrow'))e.preventDefault()});
@@ -370,7 +372,8 @@ document.getElementById('act').addEventListener('pointerdown',e=>{e.preventDefau
 function toView(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VW,y:(e.clientY-r.top)/r.height*VH}}
 let pointerDown=false;
 cv.addEventListener('pointerdown',e=>{cv.focus();const p=toView(e);
-if(mode==='title'){for(let i=0;i<4;i++){const bx=150+i*170;if(p.x>bx&&p.x<bx+150&&p.y>220&&p.y<430){if(sel===i)startGame();sel=i;return}}if(p.y>450)startGame();return}
+if(mode==='play'&&winT>2){location.href='level2.html?hero='+P.hero;return}
+if(mode==='title'){if(p.y>560&&p.x>VW-300){location.href='level2.html';return}for(let i=0;i<4;i++){const bx=150+i*170;if(p.x>bx&&p.x<bx+150&&p.y>220&&p.y<430){if(sel===i)startGame();sel=i;return}}if(p.y>450)startGame();return}
 for(let i=0;i<4;i++){const bx=12+i*104;if(p.x>bx&&p.x<bx+98&&p.y>VH-46&&p.y<VH-10){P.hero=i;return}}
 pointerDown=true;downT=performance.now();P.target={x:p.x+cam.x,y:p.y+cam.y};
 const near=findInteract(P.target.x,P.target.y,40);if(near&&Math.hypot(near.x-P.x,near.y-P.y)<60){actPressed=true;P.target=null}});
@@ -534,14 +537,14 @@ panel(c,VW-150,10,140,44);for(let i=0;i<5;i++)star(c,VW-130+i*25,32,9,i<stars?'#
 for(let i=0;i<4;i++){const bx=12+i*104,by=VH-46,on=P.hero===i;c.fillStyle=on?'#fff4d6':'rgba(255,250,240,0.85)';c.strokeStyle=INK;c.lineWidth=on?3:1.8;c.beginPath();c.roundRect(bx,by,98,36,10);c.fill();c.stroke();
 c.fillStyle=INK;c.font=(on?'16px':'15px')+' "Patrick Hand",cursive';c.textAlign='center';c.fillText((i+1)+'  '+HEROES[i].name,bx+49,by+23)}
 c.font='14px "Patrick Hand",cursive';c.textAlign='right';c.fillStyle='rgba(90,62,43,0.8)';c.fillText('Move: arrows / WASD or tap  •  Do: E or Space  •  Switch: 1-4',VW-12,VH-16);
-if(winT>0){const a=Math.min(1,winT);c.globalAlpha=a;panel(c,VW/2-250,VH/2-90,500,150);c.fillStyle=INK;c.textAlign='center';c.font='30px "Patrick Hand",cursive';c.fillText('World 1 complete!',VW/2,VH/2-44);
-c.font='18px "Patrick Hand",cursive';c.fillText('Every villager is happy, and the castle banners',VW/2,VH/2-12);c.fillText('wave over a cozy, busy village.',VW/2,VH/2+12);
+if(winT>0){const a=Math.min(1,winT);c.globalAlpha=a;panel(c,VW/2-250,VH/2-90,500,190);c.fillStyle=INK;c.textAlign='center';c.font='30px "Patrick Hand",cursive';c.fillText('World 1 complete!',VW/2,VH/2-44);
+c.font='18px "Patrick Hand",cursive';c.fillText('Every villager is happy, and the castle banners',VW/2,VH/2-12);c.fillText('wave over a cozy, busy village.',VW/2,VH/2+12);if(winT>2){c.font='16px "Patrick Hand",cursive';c.fillStyle='rgba(90,62,43,0.85)';c.fillText('Press Enter or tap for Level 2: Market Day in the Castle',VW/2,VH/2+84)}
 for(let i=0;i<5;i++)star(c,VW/2-60+i*30,VH/2+40,10,'#f6cf3a');c.globalAlpha=1}}
 function drawTitle(c){c.fillStyle='rgba(247,238,219,0.8)';c.fillRect(0,0,VW,VH);c.fillStyle=INK;c.textAlign='center';c.font='46px "Patrick Hand",cursive';c.fillText('Ships & Villagers',VW/2,96);
 c.font='24px "Patrick Hand",cursive';c.fillText('World 1: The Castle Village',VW/2,134);c.font='19px "Patrick Hand",cursive';c.fillText('Choose your villager',VW/2,196);
 for(let i=0;i<4;i++){const bx=150+i*170,on=sel===i;c.fillStyle=on?'#fff4d6':'rgba(255,250,240,0.9)';c.strokeStyle=INK;c.lineWidth=on?3.4:2;c.beginPath();c.roundRect(bx,220,150,210,14);c.fill();c.stroke();
 c.save();c.translate(bx+75,380);c.scale(2.3,2.3);R=mul(900+i*10);person(c,HEROES[i],0);c.restore();c.fillStyle=INK;c.font='20px "Patrick Hand",cursive';c.fillText(HEROES[i].name,bx+75,416)}
-c.font='19px "Patrick Hand",cursive';c.fillText('Press Enter or tap here to start',VW/2,490);c.font='15px "Patrick Hand",cursive';c.fillStyle='rgba(90,62,43,0.8)';c.fillText('Arrows or A/D to choose  •  Earth, around 1300 AD',VW/2,520)}
+c.font='19px "Patrick Hand",cursive';c.fillText('Press Enter or tap here to start',VW/2,490);c.font='15px "Patrick Hand",cursive';c.fillStyle='rgba(90,62,43,0.8)';c.fillText('Arrows or A/D to choose  •  Earth, around 1300 AD',VW/2,520);c.textAlign='right';c.fillText('Level 2: Market Day >  (M)',VW-24,VH-20)}
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>requestAnimationFrame(loop));
 window.__game={P,JOBS,sheep,beds,houses,startGame,interact:()=>{actPressed=true},cam};

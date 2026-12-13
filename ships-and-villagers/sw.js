@@ -1,8 +1,8 @@
 // Made by tools/make_home_screen_apps.py. Lets this game open offline once it has
 // been played online. Always tries the network first, so updates show up right away.
 const PREFIX = "k12-ships-and-villagers-";
-const CACHE = PREFIX + "v2";
-const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png"];
+const CACHE = PREFIX + "v3";
+const PRECACHE = ["./", "./index.html", "./level2.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png"];
 // Google Fonts are kept in a shared cache so the games keep their fonts offline.
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 const FONT_CACHE = "k12-fonts";
