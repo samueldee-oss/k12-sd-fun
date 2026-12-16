@@ -57,7 +57,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
-- 2026-12-16: New game Critter Crowd (`critter-crowd/`): dashboard card with an animated icon, README link, Home Screen app, offline list. Commit COMMIT.
+- 2026-12-16: New game Critter Crowd (`critter-crowd/`): dashboard card with an animated icon, README link, Home Screen app, offline list. Commit `ee016ef`.
 - 2026-12-16: Feedback moved from the Google Form to Tally (https://tally.so/r/6DkZQA). The ★ buttons add `?game=<name>` to the link; the form needs a hidden field named `game` to record it. Form link is `FEEDBACK_FORM` in `dashboard/app.js`.
 - 2026-12-12: Added an "all rights reserved" `LICENSE` and README notice (the repo is public). three.js and the `.stmx` models are excluded as other people's work.
 - 2026-12-12: Ships & Villagers Level 2, Market Day in the Castle (`ships-and-villagers/level2.html`): new villager Puss 'N Boots, one job for anyone plus one job for each hero (Joseph fixes stalls, John Taylor swats seven at one blow, Ella sweeps and finds a glass shoe, Snow leads the hens). Linked from Level 1's win and title screens. Commit `c35d696`.
