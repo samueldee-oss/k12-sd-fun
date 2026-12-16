@@ -56,6 +56,8 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-16: Feedback moved from the Google Form to Tally (https://tally.so/r/6DkZQA). The ★ buttons add `?game=<name>` to the link; the form needs a hidden field named `game` to record it. Form link is `FEEDBACK_FORM` in `dashboard/app.js`.
+- 2026-12-12: Added an "all rights reserved" `LICENSE` and README notice (the repo is public). three.js and the `.stmx` models are excluded as other people's work.
 - 2026-12-12: Ships & Villagers Level 2, Market Day in the Castle (`ships-and-villagers/level2.html`): new villager Puss 'N Boots, one job for anyone plus one job for each hero (Joseph fixes stalls, John Taylor swats seven at one blow, Ella sweeps and finds a glass shoe, Snow leads the hens). Linked from Level 1's win and title screens. Commit `c35d696`.
 - 2026-12-12: Feedback now goes to a Google Form (friends need no account). Each game in the dashboard player has a ★ button beside ↗ that opens the form with the game filled in; the top ★ Feedback button and README point to the form too. Form link is `FEEDBACK_FORM` in `dashboard/app.js`.
 - 2026-12-12: Friends' feedback page (claude.ai artifact, owner-only notes) linked from the README and from a new ★ Feedback button next to Save for airplane on the dashboard. Offline list refreshed (it also picks up the Golden Pixel Quarry icon that was missing).

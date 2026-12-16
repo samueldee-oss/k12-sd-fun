@@ -60,7 +60,7 @@ k12-sd-fun/
 
 Links assume GitHub Pages is enabled for this repo (Settings → Pages → deploy from `main`, root folder).
 
-**Played a game? Tell me about it:** [feedback form](https://docs.google.com/forms/d/e/1FAIpQLScyeoEozirFrOQ3NTd4dVilmR0nhTjAqo8Ie7a_zXmogeXPbw/viewform). No account needed. On the dashboard, the **★** button next to **↗** on each game opens the form with that game already filled in; the **★ Feedback** button at the top opens it blank.
+**Played a game? Tell me about it:** [feedback form](https://tally.so/r/6DkZQA). No account needed. On the dashboard, the **★** button next to **↗** on each game opens the form with that game already filled in; the **★ Feedback** button at the top opens it blank.
 
 | Game | Link |
 |------|------|
@@ -182,7 +182,7 @@ This is an educational research project. Issues and PRs welcome for:
 
 ## 📄 License
 
-Not yet chosen. Code and teaching text may need different licenses, and the redistribution rights for the `.stmx` models in `K12 sd/` are still to be confirmed (see `docs/provenance/README.md`).
+© 2026 samueldee-oss. **All rights reserved.** You are welcome to play the games through the links above. Please do not copy them, put them on another site, sell them or publish changed versions without permission; to ask, open an issue on this repository. Details, and the parts that belong to other people (three.js, the `.stmx` models in `K12 sd/`), are in [`LICENSE`](LICENSE).
 
 ---
 
