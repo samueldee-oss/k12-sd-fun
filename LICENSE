@@ -1,0 +1,24 @@
+Copyright (c) 2026 samueldee-oss (K12 SD Fun). All rights reserved.
+
+The games, code, artwork, sounds and teaching material in this repository
+belong to the owner of the samueldee-oss GitHub account.
+
+You may play the games through the links in README.md.
+
+You may NOT, without written permission from the owner:
+  - copy the games or code into your own project,
+  - put them on another website or app store,
+  - sell them, or charge money or show ads for them,
+  - publish changed versions of them.
+
+To ask for permission, open an issue on this repository:
+https://github.com/samueldee-oss/k12-sd-fun/issues
+
+Not covered by this notice (they belong to their own authors and keep their
+own licenses):
+  - three.js (three.min.js and three.module.js in some game folders),
+    Copyright (c) 2010-present three.js authors, MIT License,
+    https://github.com/mrdoob/three.js/blob/dev/LICENSE
+  - The system dynamics models (.stmx files) in "K12 sd/", which come from
+    their original source; see docs/provenance/README.md.
+  - Fonts loaded from Google Fonts, under their own licenses.
