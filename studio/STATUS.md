@@ -1,6 +1,6 @@
 # Status
 
-_Kept by Claude Code. Last updated 2026-12-12._
+_Kept by Claude Code. Last updated 2026-12-16._
 
 ## Games
 
@@ -35,6 +35,7 @@ _Kept by Claude Code. Last updated 2026-12-12._
 | Chameleon Hide & Seek | `chameleon-hide-seek/` | Works. Hide by copying colors; map with levels. Built on claude.ai and added as-is (3D games use a local copy of three.js so they play offline). | Not yet tried on a real iPad. |
 | Brainy Owl (CogAT Level 7 practice) | `brainy-owl/` | Works. Adaptive no-reading practice for all 9 CogAT Level 7 question types, 5 levels each, generated and validated questions, 3-part diagnostic, skills profile, spaced review, parent dashboard. Tests in `brainy-owl/dev/test/` pass (2026-11-18). On the dashboard with a drawn folding-owl icon; Home Screen app and offline copy work. | Touch-first layout tested in a simulated phone size; not yet tried on a real iPad. Spoken instructions need a browser with speech synthesis. |
 | Golden Pixel Quarry | `golden-pixel-quarry/` | Works. Idle-style digger: shoot balls into a 100-million-pixel quarry, 16 ball types and a tech tree, hidden mosaics, one Golden Pixel to find; saves in the browser. Built on claude.ai and added as-is (self-contained, no outside files). Headless test: loads, balls dig, service worker active, no console errors. | Click/tap to shoot, drag to look around (not yet tried on a real iPad). |
+| Critter Crowd: Find Your Twin | `critter-crowd/` | Works. Mingle-style crowd puzzle: find the one critter who looks exactly like you (kind, color, hat), bump to merge, become someone new. 12 critter kinds × 8 colors × 7 hats = 672 looks, collected in a Critterdex. 6 worlds × 6 levels with a twist each (fast crowd, darkness, hat swaps, shy twin + fog, zero gravity), look-alike decoys, 3 stars by time left, hint button (costs 5 s), Endless mode, 2-player Twin Race. Headless test: every world, Endless and 2-player load and merge with no console errors. | Drag anywhere for a joystick; 2 players split the screen left/right (simulated phone size tested; not yet tried on a real iPad). |
 | Snake (side project) | `experiments/snake-blender-mode/` | Works. Fixed 2026-10-20: body was invisible and the game "auto-ended" around 60-70 points. Swipe to steer. | Yes (simulated touch tested; not yet tried on a real iPad). |
 
 A comparison of the Bank Game versions (features, fun, systems lessons) is in `to-desktop/2026-10-21-1600-bank-game-version-comparison.md`.
@@ -56,6 +57,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
+- 2026-12-16: New game Critter Crowd (`critter-crowd/`): dashboard card with an animated icon, README link, Home Screen app, offline list. Commit COMMIT.
 - 2026-12-16: Feedback moved from the Google Form to Tally (https://tally.so/r/6DkZQA). The ★ buttons add `?game=<name>` to the link; the form needs a hidden field named `game` to record it. Form link is `FEEDBACK_FORM` in `dashboard/app.js`.
 - 2026-12-12: Added an "all rights reserved" `LICENSE` and README notice (the repo is public). three.js and the `.stmx` models are excluded as other people's work.
 - 2026-12-12: Ships & Villagers Level 2, Market Day in the Castle (`ships-and-villagers/level2.html`): new villager Puss 'N Boots, one job for anyone plus one job for each hero (Joseph fixes stalls, John Taylor swats seven at one blow, Ella sweeps and finds a glass shoe, Snow leads the hens). Linked from Level 1's win and title screens. Commit `c35d696`.

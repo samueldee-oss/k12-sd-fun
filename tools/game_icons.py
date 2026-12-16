@@ -824,6 +824,37 @@ def d_quarry(c: Canvas, t):
     c.rect(2, 2, 98, 98, ol="#ffd54a", w=2.2)
 
 
+def d_crowd(c: Canvas, t):
+    """Critter Crowd: a crowd of critters; two matching twins bump together with a heart."""
+    c.rect(0, 0, 100, 100, fill="#8fd16a")
+    c.rect(0, 58, 100, 74, fill="#ead7a0")
+    def critter(x, y, col, ears="cat", s=1.0):
+        if ears == "cat":
+            c.poly([(x - 9 * s, y - 4 * s), (x - 7 * s, y - 14 * s), (x - 2 * s, y - 9 * s)], fill=col, ol=INK, w=1.2)
+            c.poly([(x + 9 * s, y - 4 * s), (x + 7 * s, y - 14 * s), (x + 2 * s, y - 9 * s)], fill=col, ol=INK, w=1.2)
+        elif ears == "bunny":
+            c.ell(x - 4 * s, y - 13 * s, 2.6 * s, 7 * s, fill=col, ol=INK, w=1.2)
+            c.ell(x + 4 * s, y - 13 * s, 2.6 * s, 7 * s, fill=col, ol=INK, w=1.2)
+        c.ell(x, y, 10 * s, 9 * s, fill=col, ol=INK, w=1.4)
+        c.eye(x - 3.6 * s, y - 1 * s, 1.5 * s); c.eye(x + 3.6 * s, y - 1 * s, 1.5 * s)
+        c.blush(x - 6 * s, y + 2 * s, 1.6 * s); c.blush(x + 6 * s, y + 2 * s, 1.6 * s)
+    # background crowd
+    for x, y, col, e in ((16, 22, "#8cc8ff", "bunny"), (50, 16, "#ffe36e", "cat"), (84, 24, "#ff8fb1", "bunny"),
+                         (14, 86, "#ffb38a", "cat"), (86, 86, "#8fe3b0", "cat"), (50, 90, "#b07a52", "bunny")):
+        critter(x, y + 1.5 * sn(t + x / 40), col, e, .85)
+    # the twins (lilac cats with crowns) slide together
+    k = tri(t)
+    gap = 17 - 8 * k
+    for sx in (-1, 1):
+        x = 50 + sx * gap
+        critter(x, 56, "#c7a3ff", "cat", 1.15)
+        c.poly([(x - 5, 43), (x - 5, 37), (x - 2.5, 40), (x, 35), (x + 2.5, 40), (x + 5, 37), (x + 5, 43)], fill="#ffd23f", ol=INK, w=1)
+    hy = 42 - 6 * k
+    r = 3 + 2.5 * k
+    c.ell(50 - r * .5, hy, r * .6, fill="#ff4f8b"); c.ell(50 + r * .5, hy, r * .6, fill="#ff4f8b")
+    c.poly([(50 - r * 1.05, hy + r * .15), (50 + r * 1.05, hy + r * .15), (50, hy + r * 1.3)], fill="#ff4f8b")
+
+
 # id: (background, draw function, still-frame t for the Home Screen icon, pixel-art size or 0)
 ICONS = {
     "pong": ("#111827", d_pong, .12, 0),
@@ -846,6 +877,7 @@ ICONS = {
     "snake": ("#0f172a", d_snake, .1, 0),
     "brainy-owl": ("#bfe7ff", d_brainy, .9, 0),
     "golden-pixel-quarry": ("#2a1d3a", d_quarry, .15, 0),
+    "critter-crowd": ("#8fd16a", d_crowd, .5, 0),
 }
 
 

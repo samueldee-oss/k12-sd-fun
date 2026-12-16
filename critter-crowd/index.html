@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Critter Crowd: Find Your Twin</title>
+<style>
+  :root { --ink:#2b1d33; --cream:#fff8ec; --pink:#ff6fa5; --gold:#ffcf3a; --mint:#5fd6a3; --sky:#7cc4ff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#1d1730; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color:var(--ink); user-select:none; -webkit-user-select:none; touch-action:none; }
+  canvas#game { position:fixed; inset:0; width:100vw; height:100vh; display:block; }
+  .screen { position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; padding:20px; z-index:5; }
+  .screen.on { display:flex; }
+  .dim { background:rgba(20,14,36,.55); backdrop-filter: blur(2px); }
+  .card { background:var(--cream); border:4px solid var(--ink); border-radius:24px; box-shadow:0 8px 0 var(--ink); padding:20px 24px; max-width:560px; width:100%; text-align:center; max-height:92vh; overflow:auto; }
+  h1.logo { font-size: clamp(40px, 9vw, 84px); margin:0; color:#fff; letter-spacing:1px; text-shadow: 0 5px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink), 4px 5px 0 var(--ink), -4px 5px 0 var(--ink); line-height:1; }
+  h1.logo span { color: var(--gold); }
+  .sub { color:#fff; font-size: clamp(15px, 3vw, 21px); margin:12px 0 22px; text-shadow: 0 2px 0 var(--ink); font-weight:bold; }
+  h2 { margin:4px 0 10px; font-size:28px; }
+  .btn { font: inherit; font-weight:bold; font-size:20px; border:3px solid var(--ink); border-radius:16px; padding:12px 22px; margin:6px; background:var(--gold); color:var(--ink); box-shadow:0 5px 0 var(--ink); cursor:pointer; min-width:200px; }
+  .btn:active { transform: translateY(4px); box-shadow:0 1px 0 var(--ink); }
+  .btn.pink { background:var(--pink); color:#fff; }
+  .btn.mint { background:var(--mint); }
+  .btn.sky { background:var(--sky); }
+  .btn.small { min-width:0; font-size:16px; padding:8px 14px; }
+  .btnrow { display:flex; flex-wrap:wrap; justify-content:center; }
+  .menu { display:flex; flex-direction:column; align-items:center; }
+  .world { margin:10px 0 14px; text-align:left; }
+  .world h3 { margin:0 0 6px; font-size:19px; }
+  .world .twist { font-size:13px; opacity:.75; margin-left:6px; font-weight:normal; }
+  .lvls { display:grid; grid-template-columns: repeat(6, 1fr); gap:8px; }
+  .lvl { font: inherit; font-weight:bold; border:3px solid var(--ink); border-radius:12px; background:#fff; padding:8px 0 4px; cursor:pointer; font-size:18px; box-shadow:0 3px 0 var(--ink); }
+  .lvl .st { display:block; font-size:12px; letter-spacing:-1px; color:#e0a800; min-height:14px; }
+  .lvl.lock { background:#d9d2c5; color:#8a8090; cursor:default; }
+  .lvl.done { background:#e6ffef; }
+  #hud { position:fixed; left:0; right:0; top:0; display:none; align-items:center; gap:10px; padding: max(8px, env(safe-area-inset-top)) 10px 8px; z-index:3; pointer-events:none; }
+  #hud.on { display:flex; }
+  .pill { background:var(--cream); border:3px solid var(--ink); border-radius:16px; padding:4px 10px; box-shadow:0 3px 0 var(--ink); display:flex; align-items:center; gap:8px; font-weight:bold; }
+  .you { flex-direction:column; gap:0; padding:2px 6px; font-size:11px; }
+  .you canvas { width:54px; height:54px; }
+  #timeWrap { flex:1; flex-direction:column; align-items:stretch; gap:4px; max-width:420px; margin:0 auto; }
+  #timeBar { height:12px; border-radius:8px; background:#ddd; border:2px solid var(--ink); overflow:hidden; }
+  #timeFill { height:100%; width:100%; background:var(--mint); transition: background .3s; }
+  #timeTxt { display:flex; justify-content:space-between; font-size:15px; }
+  .hbtn { pointer-events:auto; font: inherit; font-weight:bold; font-size:22px; width:52px; height:52px; border-radius:16px; border:3px solid var(--ink); background:var(--cream); box-shadow:0 3px 0 var(--ink); cursor:pointer; }
+  .hbtn:disabled { opacity:.45; }
+  .hbtn.glow { animation: glow 1s infinite alternate; }
+  @keyframes glow { from { background:var(--cream); } to { background:var(--gold); } }
+  #toast { position:fixed; left:50%; top:30%; transform:translate(-50%,-50%); z-index:4; font-size: clamp(30px, 7vw, 60px); font-weight:bold; color:#fff; text-shadow:0 4px 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink); pointer-events:none; opacity:0; transition: opacity .25s, transform .25s; white-space:nowrap; }
+  #toast.on { opacity:1; transform:translate(-50%,-60%) scale(1.08); }
+  .stars { font-size:52px; letter-spacing:4px; margin:6px 0; }
+  .stars .off { color:#cfc6b8; }
+  .stars .on { color:#ffb800; text-shadow:0 3px 0 var(--ink); }
+  .portrait { width:120px; height:120px; background:#fff; border:3px solid var(--ink); border-radius:20px; margin:6px auto; display:block; }
+  .tip { font-size:16px; margin:8px 0; line-height:1.35; }
+  .tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-bottom:10px; }
+  .tab { font:inherit; font-weight:bold; border:3px solid var(--ink); border-radius:12px; padding:4px 10px; background:#fff; cursor:pointer; font-size:14px; }
+  .tab.on { background:var(--gold); }
+  #dexGrid { display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; }
+  #dexGrid canvas { width:100%; aspect-ratio:1; background:#fff; border:2px solid #e3dccf; border-radius:10px; }
+  .small { font-size:14px; opacity:.8; }
+  .vsscore { font-size:28px; min-width:36px; text-align:center; }
+  .p1 { border-color:#ff7a1a !important; }
+  .p2 { border-color:#2f8cff !important; }
+</style>
+<!-- home-screen-app -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=18399df9">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=18399df9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Critter Crowd">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#8fd16a">
+<script id="home-screen-sw">if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<!-- /home-screen-app -->
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div class="pill you" id="you1"><canvas id="youCv1" width="108" height="108"></canvas><span id="youLbl1">YOU</span></div>
+  <div class="pill" id="timeWrap">
+    <div id="timeTxt"><span id="goalTxt">Merges 0/3</span><span id="clockTxt">1:00</span></div>
+    <div id="timeBar"><div id="timeFill"></div></div>
+  </div>
+  <div class="pill vsscore" id="vs1" style="display:none">0</div>
+  <div class="pill vsscore" id="vs2" style="display:none">0</div>
+  <div class="pill you" id="you2" style="display:none"><canvas id="youCv2" width="108" height="108"></canvas><span>P2</span></div>
+  <button class="hbtn" id="hintBtn" title="Hint (costs 5 seconds)">💡</button>
+  <button class="hbtn" id="pauseBtn" title="Pause">⏸</button>
+</div>
+<div id="toast"></div>
+
+<!-- Title -->
+<div class="screen on" id="sTitle">
+  <h1 class="logo">Critter <span>Crowd</span></h1>
+  <div class="sub">Find your twin. Merge. Become someone new!</div>
+  <div class="menu">
+    <button class="btn" id="bPlay">▶ Play</button>
+    <button class="btn pink" id="bEndless">∞ Endless</button>
+    <button class="btn sky" id="bVersus">👥 2 Players</button>
+    <button class="btn mint" id="bDex">📖 Critterdex <span id="dexCount"></span></button>
+    <button class="btn small" id="bSound">🔊 Sound on</button>
+  </div>
+</div>
+
+<!-- Level select -->
+<div class="screen dim" id="sLevels">
+  <div class="card">
+    <h2>Pick a level</h2>
+    <div id="worldList"></div>
+    <button class="btn small" data-go="title">◀ Back</button>
+  </div>
+</div>
+
+<!-- Level intro -->
+<div class="screen dim" id="sIntro">
+  <div class="card">
+    <h2 id="introTitle">Sunny Park 1</h2>
+    <canvas class="portrait" id="introCv" width="240" height="240"></canvas>
+    <div class="small">This is you! Somewhere in the crowd is your exact twin.</div>
+    <div class="tip" id="introGoal"></div>
+    <div class="tip" id="introTwist"></div>
+    <div class="small" id="introKeys"></div>
+    <div class="btnrow"><button class="btn" id="bStart">Go!</button></div>
+  </div>
+</div>
+
+<!-- End of level -->
+<div class="screen dim" id="sEnd">
+  <div class="card">
+    <h2 id="endTitle">Level clear!</h2>
+    <div class="stars" id="endStars"></div>
+    <div class="tip" id="endTxt"></div>
+    <div class="btnrow" id="endBtns"></div>
+  </div>
+</div>
+
+<!-- Pause -->
+<div class="screen dim" id="sPause">
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="btnrow">
+      <button class="btn" id="bResume">▶ Keep playing</button>
+      <button class="btn small" id="bRestart">↻ Restart</button>
+      <button class="btn small" id="bQuit">🏠 Quit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Versus intro -->
+<div class="screen dim" id="sVsIntro">
+  <div class="card">
+    <h2>2 Players: Twin Race</h2>
+    <div class="btnrow">
+      <div><canvas class="portrait p1" id="vsCv1" width="240" height="240"></canvas><b style="color:#ff7a1a">Player 1</b></div>
+      <div><canvas class="portrait p2" id="vsCv2" width="240" height="240"></canvas><b style="color:#2f8cff">Player 2</b></div>
+    </div>
+    <div class="tip">Each player has their own twin hiding in the crowd. First to <b>5 merges</b> wins!</div>
+    <div class="small">Player 1: W A S D &nbsp;·&nbsp; Player 2: arrow keys<br>On a tablet: Player 1 drags on the left half, Player 2 on the right half.</div>
+    <div class="btnrow"><button class="btn" id="bVsStart">Go!</button><button class="btn small" data-go="title">◀ Back</button></div>
+  </div>
+</div>
+
+<!-- Critterdex -->
+<div class="screen dim" id="sDex">
+  <div class="card">
+    <h2>Critterdex</h2>
+    <div class="small" id="dexInfo"></div>
+    <div class="tabs" id="dexTabs"></div>
+    <div id="dexGrid"></div>
+    <div class="small" id="dexName" style="min-height:20px;margin-top:6px"></div>
+    <button class="btn small" data-go="title">◀ Back</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ============================================================ data
+const INK = "#2b1d33";
+const SPECIES = [
+  { id:"cat", name:"Cat", headTop:-1.0, eyeY:-0.15, eyeDX:0.38 },
+  { id:"frog", name:"Frog", headTop:-0.82, eyeY:-0.78, eyeDX:0.5 },
+  { id:"chicken", name:"Chicken", headTop:-1.05, eyeY:-0.25, eyeDX:0.35 },
+  { id:"slug", name:"Banana Slug", headTop:-0.82, eyeY:-1.42, eyeDX:0.45 },
+  { id:"capy", name:"Capybara", headTop:-0.9, eyeY:-0.2, eyeDX:0.45 },
+  { id:"lotl", name:"Axolotl", headTop:-0.8, eyeY:-0.1, eyeDX:0.45 },
+  { id:"alien", name:"Alien", headTop:-1.12, eyeY:-0.2, eyeDX:0.42 },
+  { id:"owl", name:"Owl", headTop:-1.0, eyeY:-0.3, eyeDX:0.36 },
+  { id:"pigeon", name:"Pigeon", headTop:-1.0, eyeY:-0.35, eyeDX:0.4 },
+  { id:"bunny", name:"Bunny", headTop:-0.85, eyeY:-0.1, eyeDX:0.36 },
+  { id:"bear", name:"Bear", headTop:-0.9, eyeY:-0.15, eyeDX:0.4 },
+  { id:"penguin", name:"Penguin", headTop:-1.0, eyeY:-0.22, eyeDX:0.27 },
+];
+const COLORS = [
+  { name:"Peach", c:"#ffb38a" }, { name:"Mint", c:"#8fe3b0" }, { name:"Sky", c:"#8cc8ff" }, { name:"Lilac", c:"#c7a3ff" },
+  { name:"Lemon", c:"#ffe36e" }, { name:"Rose", c:"#ff8fb1" }, { name:"Cocoa", c:"#b07a52" }, { name:"Snow", c:"#f6f4f0" },
+];
+const HATS = [
+  { id:"none", name:"" }, { id:"tophat", name:"Top Hat" }, { id:"bow", name:"Bow" }, { id:"crown", name:"Crown" },
+  { id:"glasses", name:"Glasses" }, { id:"flower", name:"Flower" }, { id:"beanie", name:"Beanie" },
+];
+const TOTAL_LOOKS = SPECIES.length * COLORS.length * HATS.length;
+
+const WORLDS = [
+  { name:"Sunny Park", icon:"🌳", bg:"park", twist:"none", tag:"Warm-up",
+    intro:"Bump into your twin to merge. Then you become someone new, and you hunt again!" },
+  { name:"Busy Beach", icon:"🏖️", bg:"beach", twist:"fast", tag:"Everyone's in a hurry",
+    intro:"Beach day! Everyone here walks super fast, so keep your eyes moving." },
+  { name:"Night Market", icon:"🏮", bg:"night", twist:"dark", tag:"Lantern light only",
+    intro:"It's night. You can only see the critters near your lantern (and near the market lamps)." },
+  { name:"Costume Party", icon:"🎩", bg:"party", twist:"costume", tag:"Hats keep swapping",
+    intro:"Every few seconds everyone swaps hats... except your twin! Your twin always keeps your look." },
+  { name:"Shy Swamp", icon:"🐸", bg:"swamp", twist:"shy", tag:"Your twin runs away",
+    intro:"Your twin is shy and scoots away when you get close. They get tired, so keep chasing! It's foggy, too." },
+  { name:"Space Station", icon:"🚀", bg:"space", twist:"space", tag:"No gravity",
+    intro:"No gravity! You float and slide, so start slowing down early." },
+];
+
+const CHAT = [
+  "Has anyone seen my sock?", "I had cereal for dinner.", "I can whistle with my nose.", "Nice hat!", "Is it Tuesday?",
+  "I counted to a thousand once.", "My cousin is a teapot.", "Do clouds taste like marshmallows?", "I'm on a snack quest.",
+  "Ooh, a shiny pebble!", "I forgot why I came here.", "Wanna hear a joke? ...I forgot it.", "My favorite color is loud.",
+  "I sneezed and saw stars.", "I'm practicing my wave. 👋", "Shh, I'm a secret agent.", "I'm not lost, I'm exploring.",
+  "Bloop.", "My tummy says hello.", "I like your vibe.", "Today I learned to blink.", "Excuse me, coming through!",
+  "I'm the fastest walker... slowly.", "I named my rock Kevin.", "Do you smell pancakes?", "I'm humming in my head.",
+  "Dance break!", "I can almost touch my toes.", "Look, a butterfly!", "Hi! Bye! Hi again!", "I'm saving this spot.",
+  "My hat is a family heirloom.", "I just woke up from a nap.", "Who invented the wiggle?", "Is the floor lava? No? OK.",
+  "I can count to potato.", "Psst... you look familiar.", "I lost a game of hide and seek. Still hiding.",
+  "Beep boop.", "I ate a whole cloud.", "Honk!", "I'm looking for my twin too!", "Snacks are a feeling.",
+  "Shoelaces are tricky.", "Have you met me? I'm great.", "I'm a little bit sleepy.", "Today is a good day.",
+];
+const NOPE = ["Not me!", "Wrong critter!", "Nope!", "I'm me, not you!", "Hi? Do I know you?", "Try again!", "Oops, wrong twin!"];
+const CLOSE = ["So close!", "Almost! Look again.", "Look-alike! Not twin!", "Close, but no!"];
+const TWIN_LINES = ["Where's my twin?", "Anyone look like me?", "I feel like I'm being looked for.", "Is that... me?"];
+
+// ============================================================ save
+const SAVE_KEY = "critterCrowd.v1";
+let save = { stars:{}, dex:{}, best:0, sound:true };
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (s) save = Object.assign(save, s); } catch (e) {}
+function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+// ============================================================ audio
+let AC = null;
+function audio() {
+  if (!save.sound) return null;
+  try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { return null; }
+  return AC;
+}
+function tone(freq, dur, type = "sine", vol = .12, delay = 0, slide = 0) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const SFX = {
+  chatter() { const b = 380 + Math.random() * 300; for (let i = 0; i < 3; i++) tone(b + Math.random() * 120, .06, "triangle", .025, i * .07); },
+  nope() { tone(220, .16, "square", .05, 0, -80); },
+  close() { tone(330, .1, "triangle", .07); tone(300, .16, "triangle", .07, .1); },
+  merge() { [523, 659, 784, 1046].forEach((f, i) => tone(f, .18, "triangle", .1, i * .07)); tone(1568, .3, "sine", .06, .3); },
+  win() { [523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, .22, "triangle", .1, i * .11)); },
+  lose() { [440, 392, 349, 294].forEach((f, i) => tone(f, .26, "triangle", .09, i * .16)); },
+  click() { tone(660, .07, "triangle", .06); },
+  swap() { tone(900, .08, "sine", .04); tone(1200, .1, "sine", .04, .06); },
+  hint() { tone(880, .12, "sine", .07); tone(1320, .2, "sine", .07, .1); },
+  eek() { tone(1100, .12, "square", .03, 0, 500); },
+};
+
+// ============================================================ critter drawing (unit coords: body radius 1)
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (k < 0) { r *= 1 + k; g *= 1 + k; b *= 1 + k; } else { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+function E(ctx, x, y, rx, ry, fill, stroke = true, rot = 0) {
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) ctx.stroke();
+}
+function P(ctx, pts, fill, stroke = true) {
+  ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+  ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) ctx.stroke();
+}
+function eye(ctx, x, y, r = .13) {
+  E(ctx, x, y, r, r * 1.1, INK, false);
+  E(ctx, x - r * .35, y - r * .4, r * .4, r * .4, "#fff", false);
+}
+function blush(ctx, x, y) { E(ctx, x, y, .16, .09, "rgba(255,110,150,.45)", false); }
+function smile(ctx, x, y, w = .14) { ctx.beginPath(); ctx.arc(x, y - w * .4, w, .2 * Math.PI, .8 * Math.PI); ctx.stroke(); }
+
+function drawCritter(ctx, app) {
+  const sp = SPECIES[app.s], col = COLORS[app.c].c, dark = shade(col, -.22), light = shade(col, .45);
+  ctx.lineWidth = .085; ctx.strokeStyle = INK; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const id = sp.id;
+  if (id === "cat") {
+    P(ctx, [-.88, -.45, -.66, -1.28, -.18, -.82], col); P(ctx, [.88, -.45, .66, -1.28, .18, -.82], col);
+    P(ctx, [-.72, -.62, -.62, -1.06, -.36, -.8], "#ffb3c7", false); P(ctx, [.72, -.62, .62, -1.06, .36, -.8], "#ffb3c7", false);
+    E(ctx, 0, -.08, 1, .9, col);
+    eye(ctx, -.38, -.15); eye(ctx, .38, -.15);
+    P(ctx, [-.09, .1, .09, .1, 0, .2], "#ff8fa8");
+    ctx.beginPath(); ctx.arc(-.09, .24, .09, 0, Math.PI); ctx.arc(.09, .24, .09, 0, Math.PI); ctx.stroke();
+    ctx.lineWidth = .05; ctx.beginPath();
+    ctx.moveTo(-.5, .1); ctx.lineTo(-1.05, .02); ctx.moveTo(-.5, .2); ctx.lineTo(-1.05, .26);
+    ctx.moveTo(.5, .1); ctx.lineTo(1.05, .02); ctx.moveTo(.5, .2); ctx.lineTo(1.05, .26); ctx.stroke();
+    blush(ctx, -.6, .12); blush(ctx, .6, .12);
+  } else if (id === "frog") {
+    E(ctx, -.5, -.72, .36, .34, col); E(ctx, .5, -.72, .36, .34, col);
+    E(ctx, 0, 0, 1.1, .8, col);
+    E(ctx, -.5, -.72, .22, .22, "#fff", false); E(ctx, .5, -.72, .22, .22, "#fff", false);
+    eye(ctx, -.5, -.74, .13); eye(ctx, .5, -.74, .13);
+    E(ctx, 0, .4, .6, .28, light, false);
+    ctx.beginPath(); ctx.arc(0, -.05, .55, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+    blush(ctx, -.72, .08); blush(ctx, .72, .08);
+  } else if (id === "chicken") {
+    E(ctx, -.2, -.98, .18, .18, "#ff4d4d"); E(ctx, .02, -1.1, .2, .2, "#ff4d4d"); E(ctx, .22, -.98, .17, .17, "#ff4d4d");
+    E(ctx, -.9, .25, .25, .42, dark, true, .4); E(ctx, .9, .25, .25, .42, dark, true, -.4);
+    E(ctx, 0, 0, .95, 1.0, col);
+    eye(ctx, -.35, -.25); eye(ctx, .35, -.25);
+    P(ctx, [-.17, -.02, .17, -.02, 0, .26], "#ffa62b");
+    E(ctx, .07, .36, .08, .13, "#ff4d4d");
+    blush(ctx, -.58, -.02); blush(ctx, .58, -.02);
+    E(ctx, -.28, 1.0, .16, .07, "#ffa62b"); E(ctx, .28, 1.0, .16, .07, "#ffa62b");
+  } else if (id === "slug") {
+    ctx.beginPath(); ctx.moveTo(-.25, -.65); ctx.lineTo(-.45, -1.38); ctx.moveTo(.25, -.65); ctx.lineTo(.45, -1.38);
+    ctx.lineWidth = .12; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = .07; ctx.strokeStyle = col; ctx.stroke();
+    ctx.lineWidth = .085; ctx.strokeStyle = INK;
+    E(ctx, 0, .82, 1.08, .34, col);
+    E(ctx, 0, .1, .78, 1.0, col);
+    E(ctx, -.3, .35, .12, .1, dark, false); E(ctx, .35, .6, .1, .08, dark, false); E(ctx, .15, -.45, .08, .07, dark, false);
+    E(ctx, -.45, -1.42, .19, .19, "#fff"); E(ctx, .45, -1.42, .19, .19, "#fff");
+    eye(ctx, -.45, -1.42, .11); eye(ctx, .45, -1.42, .11);
+    smile(ctx, 0, .02, .18); blush(ctx, -.42, .0); blush(ctx, .42, .0);
+  } else if (id === "capy") {
+    E(ctx, -.7, -.82, .2, .17, dark); E(ctx, .7, -.82, .2, .17, dark);
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-.95, -.88, 1.9, 1.72, .5) : ctx.rect(-.95, -.88, 1.9, 1.72);
+    ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    E(ctx, 0, .32, .58, .4, dark);
+    E(ctx, -.18, .22, .06, .08, INK, false); E(ctx, .18, .22, .06, .08, INK, false);
+    ctx.lineWidth = .1; ctx.beginPath(); ctx.arc(-.45, -.25, .13, .1 * Math.PI, .9 * Math.PI); ctx.arc(.45, -.25, .13, .1 * Math.PI, .9 * Math.PI); ctx.stroke(); ctx.lineWidth = .085;
+    ctx.beginPath(); ctx.moveTo(-.45 + .13, -.2); ctx.lineTo(-.45 + .13, -.2); ctx.stroke();
+    blush(ctx, -.68, .05); blush(ctx, .68, .05);
+  } else if (id === "lotl") {
+    const gill = app.c === 5 ? "#ff4f86" : "#ff8fb1";
+    for (const s of [-1, 1]) {
+      E(ctx, s * .95, -.55, .28, .12, gill, true, s * .7);
+      E(ctx, s * 1.12, -.15, .3, .12, gill, true, 0);
+      E(ctx, s * .98, .25, .28, .12, gill, true, -s * .6);
+    }
+    E(ctx, 0, 0, 1, .8, col);
+    E(ctx, -.45, -.1, .11, .11, INK, false); E(ctx, .45, -.1, .11, .11, INK, false);
+    E(ctx, -.49, -.14, .04, .04, "#fff", false); E(ctx, .41, -.14, .04, .04, "#fff", false);
+    smile(ctx, 0, .2, .2); blush(ctx, -.62, .15); blush(ctx, .62, .15);
+  } else if (id === "alien") {
+    ctx.beginPath(); ctx.moveTo(0, -1.05); ctx.lineTo(0, -1.42); ctx.stroke();
+    E(ctx, 0, -1.48, .12, .12, "#ffe14d");
+    ctx.beginPath(); ctx.moveTo(0, 1.0);
+    ctx.bezierCurveTo(-.7, .95, -1.05, .2, -1.0, -.3); ctx.bezierCurveTo(-.95, -1.0, -.4, -1.15, 0, -1.15);
+    ctx.bezierCurveTo(.4, -1.15, .95, -1.0, 1.0, -.3); ctx.bezierCurveTo(1.05, .2, .7, .95, 0, 1.0);
+    ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    E(ctx, -.42, -.18, .27, .4, INK, false, .45); E(ctx, .42, -.18, .27, .4, INK, false, -.45);
+    E(ctx, -.5, -.32, .09, .12, "#fff", false); E(ctx, .34, -.32, .09, .12, "#fff", false);
+    smile(ctx, 0, .55, .12);
+  } else if (id === "owl") {
+    P(ctx, [-.85, -.5, -.72, -1.22, -.3, -.85], col); P(ctx, [.85, -.5, .72, -1.22, .3, -.85], col);
+    E(ctx, 0, 0, .95, 1.05, col);
+    E(ctx, 0, .42, .6, .52, light, false);
+    ctx.lineWidth = .05; for (const [x, y] of [[-.2, .3], [.2, .3], [0, .55], [-.25, .65], [.25, .65]]) { ctx.beginPath(); ctx.arc(x, y, .09, .1 * Math.PI, .9 * Math.PI); ctx.stroke(); } ctx.lineWidth = .085;
+    E(ctx, -.36, -.3, .32, .32, "#fff"); E(ctx, .36, -.3, .32, .32, "#fff");
+    eye(ctx, -.36, -.3, .16); eye(ctx, .36, -.3, .16);
+    P(ctx, [0, -.12, -.1, .02, 0, .2, .1, .02], "#ffa62b");
+  } else if (id === "pigeon") {
+    E(ctx, -.88, .3, .24, .45, dark, true, .3); E(ctx, .88, .3, .24, .45, dark, true, -.3);
+    E(ctx, 0, .05, .95, 1.0, col);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0, .05, .95, 1.0, 0, 0, Math.PI * 2); ctx.clip();
+    const g = ctx.createLinearGradient(-.9, 0, .9, 0); g.addColorStop(0, "#5fc9a8"); g.addColorStop(.5, "#9a6be0"); g.addColorStop(1, "#5fc9a8");
+    ctx.fillStyle = g; ctx.fillRect(-1, .12, 2, .22); ctx.restore();
+    E(ctx, 0, .05, .95, 1.0, null);
+    E(ctx, -.4, -.35, .15, .15, "#ff9a3c"); E(ctx, .4, -.35, .15, .15, "#ff9a3c");
+    E(ctx, -.4, -.35, .07, .07, INK, false); E(ctx, .4, -.35, .07, .07, INK, false);
+    P(ctx, [-.13, -.2, .13, -.2, 0, .06], "#55505e");
+    E(ctx, 0, -.22, .1, .05, "#f2eee8", false);
+    E(ctx, -.28, 1.05, .15, .07, "#ff7a8a"); E(ctx, .28, 1.05, .15, .07, "#ff7a8a");
+  } else if (id === "bunny") {
+    E(ctx, -.38, -1.18, .22, .58, col); E(ctx, .38, -1.18, .22, .58, col);
+    E(ctx, -.38, -1.12, .1, .4, "#ffb3c7", false); E(ctx, .38, -1.12, .1, .4, "#ffb3c7", false);
+    E(ctx, 0, 0, .95, .85, col);
+    eye(ctx, -.36, -.1); eye(ctx, .36, -.1);
+    E(ctx, 0, .15, .09, .06, "#ff8fa8", false);
+    ctx.beginPath(); ctx.moveTo(0, .2); ctx.lineTo(0, .3); ctx.arc(-.08, .3, .08, 0, Math.PI * .9); ctx.moveTo(0, .3); ctx.arc(.08, .3, .08, Math.PI, Math.PI * .1, true); ctx.stroke();
+    blush(ctx, -.6, .15); blush(ctx, .6, .15);
+  } else if (id === "bear") {
+    E(ctx, -.7, -.68, .3, .3, col); E(ctx, .7, -.68, .3, .3, col);
+    E(ctx, -.7, -.68, .15, .15, dark, false); E(ctx, .7, -.68, .15, .15, dark, false);
+    E(ctx, 0, 0, 1, .9, col);
+    E(ctx, 0, .3, .42, .32, light);
+    E(ctx, 0, .18, .14, .1, INK, false);
+    ctx.beginPath(); ctx.moveTo(0, .26); ctx.lineTo(0, .36); ctx.stroke();
+    eye(ctx, -.4, -.15); eye(ctx, .4, -.15);
+    blush(ctx, -.65, .12); blush(ctx, .65, .12);
+  } else if (id === "penguin") {
+    E(ctx, -.88, .25, .2, .45, dark, true, .35); E(ctx, .88, .25, .2, .45, dark, true, -.35);
+    E(ctx, -.28, 1.02, .2, .08, "#ffa62b"); E(ctx, .28, 1.02, .2, .08, "#ffa62b");
+    E(ctx, 0, .05, .9, 1.05, col);
+    E(ctx, 0, .18, .62, .78, "#fffaf2", app.c === 7);
+    eye(ctx, -.27, -.22); eye(ctx, .27, -.22);
+    P(ctx, [-.15, -.04, .15, -.04, 0, .18], "#ffa62b");
+    blush(ctx, -.45, .05); blush(ctx, .45, .05);
+  }
+  drawHat(ctx, app, sp);
+}
+
+function drawHat(ctx, app, sp) {
+  const h = HATS[app.h].id, y = sp.headTop;
+  ctx.lineWidth = .075; ctx.strokeStyle = INK;
+  if (h === "tophat") {
+    E(ctx, 0, y + .02, .58, .13, "#2b2635");
+    ctx.beginPath(); ctx.rect(-.36, y - .62, .72, .62); ctx.fillStyle = "#2b2635"; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e5383b"; ctx.fillRect(-.36, y - .2, .72, .13);
+  } else if (h === "bow") {
+    const x = .5, yy = y + .18;
+    P(ctx, [x, yy, x - .38, yy - .24, x - .38, yy + .24], "#ff4f8b");
+    P(ctx, [x, yy, x + .38, yy - .24, x + .38, yy + .24], "#ff4f8b");
+    E(ctx, x, yy, .11, .11, "#ff8fb8");
+  } else if (h === "crown") {
+    P(ctx, [-.48, y + .06, -.48, y - .32, -.24, y - .12, 0, y - .46, .24, y - .12, .48, y - .32, .48, y + .06], "#ffd23f");
+    E(ctx, 0, y - .1, .07, .07, "#e5383b", false); E(ctx, -.3, y - .05, .05, .05, "#3d8bff", false); E(ctx, .3, y - .05, .05, .05, "#3d8bff", false);
+  } else if (h === "glasses") {
+    const ey = sp.eyeY, dx = sp.eyeDX, r = sp.id === "frog" || sp.id === "slug" ? .27 : .24;
+    ctx.lineWidth = .08;
+    E(ctx, -dx, ey, r, r, "rgba(190,225,255,.35)"); E(ctx, dx, ey, r, r, "rgba(190,225,255,.35)");
+    ctx.beginPath(); ctx.moveTo(-dx + r, ey); ctx.lineTo(dx - r, ey); ctx.stroke();
+  } else if (h === "flower") {
+    const x = -.55, yy = y + .22;
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; E(ctx, x + Math.cos(a) * .17, yy + Math.sin(a) * .17, .13, .13, "#ffffff"); }
+    E(ctx, x, yy, .11, .11, "#ffcf3a");
+  } else if (h === "beanie") {
+    ctx.beginPath(); ctx.moveTo(-.55, y + .2); ctx.arc(0, y + .2, .55, Math.PI, 0); ctx.closePath(); ctx.fillStyle = "#4f7cff"; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(-.58, y + .08, 1.16, .17); ctx.fillStyle = "#ffd23f"; ctx.fill(); ctx.stroke();
+    E(ctx, 0, y - .38, .13, .13, "#fff");
+  }
+}
+
+// Sprite cache: 128px canvas, 1 unit = 36px, origin at (64, 80)
+const SPR = 128, SU = 36, OX = 64, OY = 80;
+const spriteCache = new Map();
+function keyOf(a) { return a.s + "-" + a.c + "-" + a.h; }
+function sprite(app) {
+  const k = keyOf(app); let c = spriteCache.get(k);
+  if (!c) {
+    c = document.createElement("canvas"); c.width = c.height = SPR;
+    const x = c.getContext("2d"); x.translate(OX, OY); x.scale(SU, SU); drawCritter(x, app);
+    spriteCache.set(k, c);
+  }
+  return c;
+}
+function paintPortrait(cv, app, bg = "#fff") {
+  const x = cv.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height);
+  if (!app) return;
+  const s = cv.width / 3.6; x.translate(cv.width / 2, cv.height * .6); x.scale(s, s); drawCritter(x, app);
+}
+function lookName(a) { const h = HATS[a.h].name; return `${COLORS[a.c].name} ${SPECIES[a.s].name}${h ? " with " + h : ""}`; }
+
+// ============================================================ helpers
+const rand = (a, b) => a + Math.random() * (b - a);
+const ri = n => (Math.random() * n) | 0;
+const pick = arr => arr[ri(arr.length)];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const randApp = () => ({ s:ri(SPECIES.length), c:ri(COLORS.length), h:ri(HATS.length) });
+const sameApp = (a, b) => a.s === b.s && a.c === b.c && a.h === b.h;
+function oneOff(a) {
+  const b = { ...a }, k = ri(3);
+  if (k === 0) do b.s = ri(SPECIES.length); while (b.s === a.s);
+  else if (k === 1) do b.c = ri(COLORS.length); while (b.c === a.c);
+  else do b.h = ri(HATS.length); while (b.h === a.h);
+  return b;
+}
+
+// ============================================================ canvas & camera
+const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+let VW = 0, VH = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  VW = innerWidth; VH = innerHeight;
+  cv.width = VW * DPR; cv.height = VH * DPR;
+  darkCv.width = Math.ceil(VW / 2); darkCv.height = Math.ceil(VH / 2);
+}
+const darkCv = document.createElement("canvas"), dctx = darkCv.getContext("2d");
+addEventListener("resize", resize);
+
+const R = 18; // critter radius in world units
+let G = null; // current game state
+const cam = { x:0, y:0, z:1 };
+
+function zoomFor(g) {
+  if (g.fitAll) return Math.min(VW / (g.W + 40), (VH - 70) / (g.H + 40));
+  return clamp(Math.min(Math.max(VW, VH) / 980, Math.min(VW, VH) / 470), .5, 1.6);
+}
+
+// ============================================================ backgrounds
+function makeBg(kind, W, H) {
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), lamps = [];
+  const rr = n => Math.random() * n;
+  const dots = (n, colors, r0, r1) => { for (let i = 0; i < n; i++) { x.fillStyle = pick(colors); x.beginPath(); x.arc(rr(W), rr(H), rand(r0, r1), 0, 7); x.fill(); } };
+  if (kind === "park") {
+    x.fillStyle = "#8fd16a"; x.fillRect(0, 0, W, H);
+    dots(W * H / 9000, ["#9edb78", "#82c45f", "#a6e080"], 20, 60);
+    x.strokeStyle = "#ead7a0"; x.lineCap = "round"; x.lineWidth = 70;
+    for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(-50, rr(H)); x.bezierCurveTo(W * .3, rr(H), W * .7, rr(H), W + 50, rr(H)); x.stroke(); }
+    x.beginPath(); x.moveTo(rr(W), -50); x.bezierCurveTo(rr(W), H * .4, rr(W), H * .6, rr(W), H + 50); x.stroke();
+    for (let i = 0; i < W * H / 6000; i++) { const px = rr(W), py = rr(H); x.fillStyle = pick(["#fff", "#ffe14d", "#ff8fb1", "#c7a3ff"]); for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(px + Math.cos(k * 1.57) * 3, py + Math.sin(k * 1.57) * 3, 2.6, 0, 7); x.fill(); } }
+    for (let i = 0; i < W * H / 90000; i++) { const px = rr(W), py = rr(H); x.fillStyle = "#5fae47"; for (let k = 0; k < 3; k++) { x.beginPath(); x.arc(px + k * 16 - 16, py + (k % 2) * -8, 18, 0, 7); x.fill(); } }
+  } else if (kind === "beach") {
+    x.fillStyle = "#f6e2a8"; x.fillRect(0, 0, W, H);
+    dots(W * H / 4000, ["#efd795", "#fbe9b8"], 2, 6);
+    const g = x.createLinearGradient(0, H - 120, 0, H); g.addColorStop(0, "rgba(94,200,240,0)"); g.addColorStop(.35, "rgba(94,200,240,.7)"); g.addColorStop(1, "#3aa9de");
+    x.fillStyle = g; x.fillRect(0, H - 120, W, 120);
+    x.strokeStyle = "rgba(255,255,255,.8)"; x.lineWidth = 5; x.beginPath();
+    for (let i = 0; i <= W; i += 20) x.lineTo(i, H - 80 + Math.sin(i / 40) * 7); x.stroke();
+    for (let i = 0; i < W * H / 70000; i++) {
+      const px = rr(W - 80), py = rr(H - 200), cl = pick(["#ff6f6f", "#5fb6ff", "#ffcf3a", "#6fd6a0", "#c7a3ff"]);
+      x.save(); x.translate(px, py); x.rotate(rand(-.3, .3));
+      for (let k = 0; k < 5; k++) { x.fillStyle = k % 2 ? "#fff" : cl; x.fillRect(k * 12, 0, 12, 90); }
+      x.restore();
+    }
+    for (let i = 0; i < W * H / 120000; i++) { const px = rr(W), py = rr(H - 160); x.fillStyle = "rgba(0,0,0,.12)"; x.beginPath(); x.ellipse(px + 10, py + 10, 60, 30, 0, 0, 7); x.fill(); x.fillStyle = pick(["#ff6f6f", "#ffcf3a", "#5fb6ff"]); x.beginPath(); x.arc(px, py, 48, 0, 7); x.fill(); x.fillStyle = "rgba(255,255,255,.5)"; for (let k = 0; k < 6; k += 2) { x.beginPath(); x.moveTo(px, py); x.arc(px, py, 48, k * Math.PI / 3, (k + 1) * Math.PI / 3); x.fill(); } }
+    dots(W * H / 25000, ["#ff9fb5", "#fff", "#ffd28a"], 4, 7);
+  } else if (kind === "night") {
+    x.fillStyle = "#2c2a45"; x.fillRect(0, 0, W, H);
+    for (let yy = 0; yy < H; yy += 26) for (let xx = (yy / 26 % 2) * 20; xx < W; xx += 40) { x.fillStyle = pick(["#34324f", "#302e4a", "#383655"]); x.beginPath(); x.roundRect ? x.roundRect(xx + 2, yy + 2, 36, 22, 6) : x.rect(xx + 2, yy + 2, 36, 22); x.fill(); }
+    const n = Math.max(6, Math.round(W * H / 160000));
+    for (let i = 0; i < n; i++) {
+      const px = rand(80, W - 160), py = rand(80, H - 120), cl = pick(["#e5383b", "#ff9a3c", "#3d8bff", "#9a6be0", "#2fbf71"]);
+      x.fillStyle = "#5a3d2b"; x.fillRect(px, py + 30, 120, 50);
+      for (let k = 0; k < 6; k++) { x.fillStyle = k % 2 ? "#f7eedb" : cl; x.fillRect(px - 6 + k * 22, py, 22, 34); }
+      x.fillStyle = "#ffcf3a"; x.beginPath(); x.arc(px + 60, py - 18, 10, 0, 7); x.fill();
+      lamps.push({ x:px + 60, y:py - 18 });
+    }
+  } else if (kind === "party") {
+    const t = 60;
+    for (let yy = 0; yy < H; yy += t) for (let xx = 0; xx < W; xx += t) { x.fillStyle = pick(["#ff6fa5", "#7cc4ff", "#ffcf3a", "#9a6be0", "#5fd6a3", "#ff9a3c"]); x.globalAlpha = .55; x.fillRect(xx, yy, t, t); }
+    x.globalAlpha = 1; x.strokeStyle = "rgba(43,29,51,.35)"; x.lineWidth = 3;
+    for (let yy = 0; yy <= H; yy += t) { x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); }
+    for (let xx = 0; xx <= W; xx += t) { x.beginPath(); x.moveTo(xx, 0); x.lineTo(xx, H); x.stroke(); }
+    x.globalCompositeOperation = "multiply"; x.fillStyle = "#4a3a6a"; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "source-over";
+    for (let i = 0; i < W * H / 2500; i++) { x.fillStyle = pick(["#ff6fa5", "#7cc4ff", "#ffcf3a", "#fff", "#5fd6a3"]); x.save(); x.translate(rr(W), rr(H)); x.rotate(rr(3)); x.fillRect(-4, -2, 8, 4); x.restore(); }
+  } else if (kind === "swamp") {
+    x.fillStyle = "#5d7a3f"; x.fillRect(0, 0, W, H);
+    dots(W * H / 15000, ["#56723a", "#668548", "#4f6b35"], 30, 90);
+    for (let i = 0; i < W * H / 60000; i++) { x.fillStyle = "rgba(42,70,60,.6)"; x.beginPath(); x.ellipse(rr(W), rr(H), rand(60, 140), rand(30, 70), rr(3), 0, 7); x.fill(); }
+    for (let i = 0; i < W * H / 14000; i++) { const px = rr(W), py = rr(H), r = rand(10, 22); x.fillStyle = "#7fb34f"; x.beginPath(); x.moveTo(px, py); x.arc(px, py, r, .4, Math.PI * 2); x.closePath(); x.fill(); if (Math.random() < .2) { x.fillStyle = "#ffb3d1"; x.beginPath(); x.arc(px - 3, py - 3, 5, 0, 7); x.fill(); } }
+    x.strokeStyle = "#3e5a28"; x.lineWidth = 3;
+    for (let i = 0; i < W * H / 9000; i++) { const px = rr(W), py = rr(H); for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(px + k * 5, py); x.lineTo(px + k * 5 + rand(-6, 6), py - rand(14, 30)); x.stroke(); } }
+  } else if (kind === "space") {
+    x.fillStyle = "#3b4270"; x.fillRect(0, 0, W, H);
+    const t = 80;
+    for (let yy = 0; yy < H; yy += t) for (let xx = 0; xx < W; xx += t) {
+      x.fillStyle = (xx / t + yy / t) % 2 ? "#434b7c" : "#3e4675"; x.fillRect(xx + 2, yy + 2, t - 4, t - 4);
+      x.fillStyle = "#5a6399"; for (const [a, b] of [[8, 8], [t - 8, 8], [8, t - 8], [t - 8, t - 8]]) { x.beginPath(); x.arc(xx + a, yy + b, 2.5, 0, 7); x.fill(); }
+    }
+    for (let i = 0; i < W * H / 110000; i++) {
+      const px = rand(60, W - 260), py = rand(60, H - 120);
+      x.fillStyle = "#0b0d22"; x.beginPath(); x.roundRect ? x.roundRect(px, py, 200, 70, 30) : x.rect(px, py, 200, 70); x.fill();
+      x.strokeStyle = "#9aa6e6"; x.lineWidth = 6; x.stroke();
+      for (let k = 0; k < 18; k++) { x.fillStyle = "#fff"; x.fillRect(px + 20 + rr(160), py + 12 + rr(46), 2, 2); }
+      if (Math.random() < .5) { x.fillStyle = pick(["#ff9a3c", "#7cc4ff", "#c7a3ff"]); x.beginPath(); x.arc(px + 150, py + 35, 14, 0, 7); x.fill(); }
+    }
+    x.fillStyle = "#ffcf3a"; for (let xx = 0; xx < W; xx += 50) { x.fillRect(xx, 0, 25, 10); x.fillRect(xx, H - 10, 25, 10); }
+  }
+  x.strokeStyle = "rgba(43,29,51,.6)"; x.lineWidth = 14; x.strokeRect(0, 0, W, H);
+  return { canvas:c, lamps };
+}
+
+// ============================================================ game setup
+function levelDef(w, l) {
+  const W0 = WORLDS[w];
+  const crowd = 22 + w * 11 + l * 6;
+  const Wd = Math.round(1000 + crowd * 13), Hd = Math.round(Wd * .68);
+  const merges = 3 + Math.floor(l / 2);
+  let per = 15 + crowd * .14;
+  if (W0.twist === "dark") per *= 1.35; else if (W0.twist === "shy") per *= 1.35; else if (W0.twist === "space") per *= 1.25; else if (W0.twist === "fast") per *= 1.1;
+  const decoys = w === 0 ? (l >= 3 ? l - 1 : 0) : 1 + Math.floor(l / 2) + Math.floor(w / 2);
+  return { mode:"story", w, l, crowd, W:Wd, H:Hd, merges, time:Math.round(merges * per + 8), decoys, twist:W0.twist, bg:W0.bg, name:`${W0.name} ${l + 1}` };
+}
+function endlessDef() { return { mode:"endless", crowd:60, W:1900, H:1300, merges:Infinity, time:45, decoys:2, twist:"none", bg:"park", name:"Endless" }; }
+function versusDef() { return { mode:"versus", crowd:40, W:1250, H:820, merges:5, time:Infinity, decoys:2, twist:"none", bg:"park", name:"Twin Race", fitAll:true }; }
+
+function newEnt(app, x, y) {
+  return { app, x, y, vx:0, vy:0, tx:x, ty:y, wait:rand(0, 2), spd:rand(42, 72), bob:rand(0, 6), owner:-1, decoy:false, bubble:null, bumpCd:0, stamina:2.2, rest:0, sparkle:0 };
+}
+
+function startGame(def, presetApps) {
+  const g = { ...def, ents:[], players:[], parts:[], t:0, timeLeft:def.time, over:false, paused:false, chatT:1, swapT:4.5, hintT:0, idle:0, hintUses:0, mergesTotal:0 };
+  const bgr = makeBg(def.bg, def.W, def.H); g.bgCanvas = bgr.canvas; g.lamps = bgr.lamps;
+  const nP = def.mode === "versus" ? 2 : 1;
+  for (let i = 0; i < nP; i++) {
+    let app = presetApps && presetApps[i];
+    if (!app) do app = randApp(); while (g.players.some(p => sameApp(p.e.app, app)));
+    const e = newEnt(app, def.W / 2 + (nP > 1 ? (i ? 120 : -120) : 0), def.H / 2);
+    e.isPlayer = true; e.pi = i;
+    g.players.push({ e, merges:0, twin:null, ring:i ? "#2f8cff" : "#ff7a1a", hintArrow:0 });
+    g.ents.push(e);
+  }
+  for (let i = 0; i < def.crowd; i++) {
+    let x, y; do { x = rand(R, def.W - R); y = rand(R, def.H - R); } while (Math.hypot(x - def.W / 2, y - def.H / 2) < 200);
+    const e = newEnt(crowdApp(g), x, y); e.tx = x; e.ty = y; g.ents.push(e);
+  }
+  g.hot = []; for (let i = 0; i < Math.max(3, def.crowd / 10); i++) g.hot.push({ x:rand(120, def.W - 120), y:rand(120, def.H - 120) });
+  G = g;
+  cam.z = zoomFor(g);
+  cam.x = g.players[0].e.x; cam.y = g.players[0].e.y;
+  if (g.fitAll) { cam.x = g.W / 2; cam.y = g.H / 2 + 30 / cam.z; }
+  g.players.forEach((p, i) => { assignTwin(g, i); if (def.mode !== "demo") addDex(p.e.app); });
+  setDecoys(g);
+  return g;
+}
+// random look for a crowd member: never the same as any player's look
+function crowdApp(g) { let a; do a = randApp(); while (g.players.some(p => sameApp(p.e.app, a))); return a; }
+
+function viewHalf() { return { hw:VW / 2 / cam.z, hh:VH / 2 / cam.z }; }
+function onScreen(e, pad = 40) { const { hw, hh } = viewHalf(); return Math.abs(e.x - cam.x) < hw + pad && Math.abs(e.y - cam.y) < hh + pad; }
+
+function assignTwin(g, pi) {
+  const p = g.players[pi];
+  const cand = g.ents.filter(e => !e.isPlayer && e.owner < 0);
+  let pool = g.fitAll ? cand : cand.filter(e => !onScreen(e, 60));
+  const far = pool.filter(e => Math.hypot(e.x - p.e.x, e.y - p.e.y) > Math.min(g.W, g.H) * (g.fitAll ? .4 : .35));
+  if (far.length) pool = far; if (!pool.length) pool = cand;
+  const t = pick(pool);
+  t.app = { ...p.e.app }; t.owner = pi; t.decoy = false; t.stamina = 2.2; t.rest = 0;
+  p.twin = t;
+}
+function setDecoys(g) {
+  g.ents.forEach(e => { if (e.decoy) e.decoy = false; });
+  g.players.forEach(p => {
+    const pool = g.ents.filter(e => !e.isPlayer && e.owner < 0 && !e.decoy && (g.fitAll || !onScreen(e, 40)));
+    for (let i = 0; i < g.decoys && pool.length; i++) {
+      const e = pool.splice(ri(pool.length), 1)[0];
+      let a; do a = oneOff(p.e.app); while (g.players.some(q => sameApp(q.e.app, a)));
+      e.app = a; e.decoy = true;
+    }
+  });
+}
+
+function addDex(app) {
+  const k = keyOf(app);
+  if (!save.dex[k]) { save.dex[k] = 1; writeSave(); }
+}
+
+// ============================================================ input
+const keys = {};
+addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+  if (G && !G.over && (e.code === "Escape" || e.code === "KeyP")) togglePause();
+  if (G && !G.over && e.code === "KeyH") useHint();
+});
+addEventListener("keyup", e => { keys[e.code] = false; });
+const sticks = new Map(); // pointerId -> {x0,y0,x,y,side}
+cv.addEventListener("pointerdown", e => {
+  audio();
+  if (!G || G.over || G.paused || G.mode === "demo") return;
+  const side = G.mode === "versus" ? (e.clientX < VW / 2 ? 0 : 1) : 0;
+  for (const s of sticks.values()) if (s.side === side) return;
+  sticks.set(e.pointerId, { x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, side });
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener("pointermove", e => { const s = sticks.get(e.pointerId); if (s) { s.x = e.clientX; s.y = e.clientY; } });
+const endStick = e => sticks.delete(e.pointerId);
+cv.addEventListener("pointerup", endStick); cv.addEventListener("pointercancel", endStick);
+
+function inputDir(pi, versus) {
+  let x = 0, y = 0;
+  const k1 = versus ? pi === 0 : true, k2 = versus ? pi === 1 : true;
+  if (k1) { if (keys.KeyA) x--; if (keys.KeyD) x++; if (keys.KeyW) y--; if (keys.KeyS) y++; }
+  if (k2) { if (keys.ArrowLeft) x--; if (keys.ArrowRight) x++; if (keys.ArrowUp) y--; if (keys.ArrowDown) y++; }
+  for (const s of sticks.values()) if (s.side === pi) {
+    const dx = s.x - s.x0, dy = s.y - s.y0, d = Math.hypot(dx, dy);
+    if (d > 8) { const m = Math.min(1, d / 60); x += dx / d * m; y += dy / d * m; }
+  }
+  const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
+  return { x, y };
+}
+
+// ============================================================ update
+const PSPEED = 185;
+function update(dt) {
+  const g = G; if (!g || g.paused) return;
+  g.t += dt;
+  const versus = g.mode === "versus";
+  const spd = g.twist === "fast" ? 2.3 : 1;
+
+  // players
+  for (const p of g.players) {
+    const e = p.e, d = inputDir(e.pi, versus);
+    if (g.over || g.mode === "demo") { d.x = d.y = 0; }
+    if (g.twist === "space") {
+      e.vx += d.x * 520 * dt; e.vy += d.y * 520 * dt;
+      const f = Math.pow(.35, dt); e.vx *= f; e.vy *= f;
+      const s = Math.hypot(e.vx, e.vy); if (s > 260) { e.vx *= 260 / s; e.vy *= 260 / s; }
+    } else {
+      const k = 1 - Math.pow(.0005, dt);
+      e.vx += (d.x * PSPEED - e.vx) * k; e.vy += (d.y * PSPEED - e.vy) * k;
+    }
+    e.moving = Math.hypot(d.x, d.y) > .1 || Math.hypot(e.vx, e.vy) > 30;
+    p.hintArrow = Math.max(0, p.hintArrow - dt);
+  }
+
+  // crowd
+  for (const e of g.ents) {
+    if (e.isPlayer) continue;
+    e.bumpCd = Math.max(0, e.bumpCd - dt); e.sparkle = Math.max(0, e.sparkle - dt);
+    if (e.bubble) { e.bubble.t -= dt; if (e.bubble.t <= 0) e.bubble = null; }
+    // shy twin
+    if (g.twist === "shy" && e.owner >= 0) {
+      const pl = g.players[e.owner].e, dx = e.x - pl.x, dy = e.y - pl.y, dist = Math.hypot(dx, dy);
+      if (e.rest > 0) { e.rest -= dt; e.vx *= .8; e.vy *= .8; if (e.rest <= 0) e.stamina = 1.6; continue; }
+      if (dist < 175 && e.stamina > 0) {
+        if (!e.fleeing) { e.fleeing = true; say(e, "Eek!", 1); if (onScreen(e)) SFX.eek(); }
+        let fx = dx / (dist || 1), fy = dy / (dist || 1);
+        if (e.x < 80) fx += 1; if (e.x > g.W - 80) fx -= 1; if (e.y < 80) fy += 1; if (e.y > g.H - 80) fy -= 1;
+        const fd = Math.hypot(fx, fy) || 1;
+        e.vx = fx / fd * PSPEED * .82; e.vy = fy / fd * PSPEED * .82;
+        e.stamina -= dt; e.moving = true;
+        if (e.stamina <= 0) { e.rest = 1.4; e.fleeing = false; say(e, "*huff puff*", 1.4); }
+        continue;
+      }
+      e.fleeing = false; e.stamina = Math.min(2.2, e.stamina + dt * .6);
+    }
+    if (e.wait > 0) {
+      e.wait -= dt; e.vx *= .85; e.vy *= .85; e.moving = false;
+      if (e.wait <= 0) {
+        if (Math.random() < .6 && g.hot.length) { const h = pick(g.hot); e.tx = h.x + rand(-110, 110); e.ty = h.y + rand(-110, 110); }
+        else { e.tx = rand(R, g.W - R); e.ty = rand(R, g.H - R); }
+        e.tx = clamp(e.tx, R, g.W - R); e.ty = clamp(e.ty, R, g.H - R);
+      }
+    } else {
+      const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
+      if (d < 10) { e.wait = rand(.6, 3.2) / (spd > 1 ? 1.8 : 1); }
+      else { const s = e.spd * spd; e.vx = dx / d * s; e.vy = dy / d * s; e.moving = true; }
+    }
+    if (g.twist === "space") { e.vx += Math.sin(g.t * .7 + e.bob) * 6; e.vy += Math.cos(g.t * .6 + e.bob) * 6; }
+  }
+  for (const p of g.players) { const b = p.e.bubble; if (b) { b.t -= dt; if (b.t <= 0) p.e.bubble = null; } }
+
+  // move + separation
+  for (const e of g.ents) { e.x += e.vx * dt; e.y += e.vy * dt; }
+  separate(g);
+  for (const e of g.ents) {
+    if (e.x < R) { e.x = R; if (g.twist === "space" && e.isPlayer) e.vx = Math.abs(e.vx) * .5; }
+    if (e.x > g.W - R) { e.x = g.W - R; if (g.twist === "space" && e.isPlayer) e.vx = -Math.abs(e.vx) * .5; }
+    if (e.y < R) { e.y = R; if (g.twist === "space" && e.isPlayer) e.vy = Math.abs(e.vy) * .5; }
+    if (e.y > g.H - R) { e.y = g.H - R; if (g.twist === "space" && e.isPlayer) e.vy = -Math.abs(e.vy) * .5; }
+  }
+
+  if (g.mode === "demo") { demoChat(g, dt); updateParts(g, dt); return; }
+  if (g.over) { updateParts(g, dt); return; }
+
+  // merges and bumps
+  for (const p of g.players) {
+    const pe = p.e;
+    for (const e of g.ents) {
+      if (e === pe) continue;
+      const d = Math.hypot(e.x - pe.x, e.y - pe.y);
+      if (d > R * 2.05) continue;
+      if (e === p.twin) { doMerge(g, p); break; }
+      if (e.isPlayer || e.bumpCd > 0) continue;
+      e.bumpCd = 1.6;
+      if (e.owner >= 0) { say(e, "Not your twin!", 1.4); SFX.nope(); }
+      else if (e.decoy && sameish(e.app, pe.app)) { say(e, pick(CLOSE), 1.4); SFX.close(); }
+      else { say(e, pick(NOPE), 1.2); SFX.nope(); }
+    }
+  }
+
+  // costume party: everyone except twins swaps hats
+  if (g.twist === "costume") {
+    g.swapT -= dt;
+    if (g.swapT <= 0) {
+      g.swapT = 4.5;
+      let any = false;
+      for (const e of g.ents) {
+        if (e.isPlayer || e.owner >= 0) continue;
+        let a; let tries = 0;
+        do { a = { ...e.app, h:ri(HATS.length) }; tries++; } while (g.players.some(p => sameApp(p.e.app, a)) && tries < 20);
+        if (g.players.some(p => sameApp(p.e.app, a))) continue;
+        if (e.decoy) { const p = g.players[0]; if (!sameish(a, p.e.app)) e.decoy = false; }
+        e.app = a; e.sparkle = .4; if (onScreen(e)) any = true;
+      }
+      if (any) SFX.swap();
+      toast("Hat swap!", .8);
+    }
+  }
+
+  // chatter
+  g.chatT -= dt;
+  if (g.chatT <= 0) {
+    g.chatT = rand(.45, .9);
+    const vis = g.ents.filter(e => !e.isPlayer && !e.bubble && onScreen(e, -20));
+    if (vis.length && g.ents.filter(e => e.bubble).length < 5) {
+      const e = pick(vis);
+      say(e, e.owner >= 0 && Math.random() < .3 ? pick(TWIN_LINES) : pick(CHAT), 2.6);
+      if (Math.random() < .6) SFX.chatter();
+    }
+  }
+
+  // timer
+  if (g.time !== Infinity) {
+    g.timeLeft -= dt;
+    if (g.timeLeft <= 0) { g.timeLeft = 0; finish(false); }
+  }
+  g.idle += dt;
+  updateParts(g, dt);
+  updateHud();
+}
+function sameish(a, b) { return (a.s !== b.s) + (a.c !== b.c) + (a.h !== b.h) === 1; }
+function demoChat(g, dt) {
+  g.chatT -= dt;
+  if (g.chatT <= 0) { g.chatT = rand(.6, 1.2); const vis = g.ents.filter(e => !e.bubble && onScreen(e, -40)); if (vis.length) say(pick(vis), pick(CHAT), 2.4); }
+  for (const e of g.ents) if (e.bubble) { e.bubble.t -= dt; if (e.bubble.t <= 0) e.bubble = null; }
+}
+
+function separate(g) {
+  const cell = R * 2.2, grid = new Map(), ents = g.ents;
+  for (let i = 0; i < ents.length; i++) {
+    const e = ents[i], k = ((e.x / cell) | 0) * 4096 + ((e.y / cell) | 0);
+    let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i);
+  }
+  const min = R * 1.8;
+  for (let i = 0; i < ents.length; i++) {
+    const a = ents[i], cx = (a.x / cell) | 0, cy = (a.y / cell) | 0;
+    for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+      const list = grid.get((cx + ox) * 4096 + cy + oy); if (!list) continue;
+      for (const j of list) {
+        if (j <= i) continue;
+        const b = ents[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+        if (d2 >= min * min || d2 === 0) continue;
+        // a player and their own twin are allowed to touch (that's the merge)
+        if ((a.isPlayer && G.players[a.pi].twin === b) || (b.isPlayer && G.players[b.pi].twin === a)) continue;
+        const d = Math.sqrt(d2), push = (min - d) / d;
+        let wa = .5, wb = .5;
+        if (a.isPlayer && !b.isPlayer) { wa = .15; wb = .85; } else if (b.isPlayer && !a.isPlayer) { wa = .85; wb = .15; }
+        a.x -= dx * push * wa; a.y -= dy * push * wa; b.x += dx * push * wb; b.y += dy * push * wb;
+      }
+    }
+  }
+}
+
+function say(e, text, t) { e.bubble = { text, t, max:t }; }
+
+// ============================================================ merge
+function doMerge(g, p) {
+  const tw = p.twin, pe = p.e;
+  const mx = (tw.x + pe.x) / 2, my = (tw.y + pe.y) / 2;
+  burst(g, mx, my);
+  SFX.merge();
+  p.merges++; g.mergesTotal++; g.idle = 0; p.hintArrow = 0;
+  // the twin walks off as a brand new critter somewhere else
+  tw.owner = -1; tw.decoy = false; tw.fleeing = false; tw.bubble = null;
+  const edge = ri(4);
+  tw.x = edge === 0 ? R : edge === 1 ? g.W - R : rand(R, g.W - R);
+  tw.y = edge === 2 ? R : edge === 3 ? g.H - R : rand(R, g.H - R);
+  tw.wait = 0; tw.tx = rand(R, g.W - R); tw.ty = rand(R, g.H - R);
+  if (g.mode === "endless") g.timeLeft = Math.min(g.timeLeft + 10, 99);
+  const goal = g.mode === "versus" ? 5 : g.merges;
+  if (p.merges >= goal) { tw.app = crowdApp(g); finish(true, p); return; }
+  // become someone new
+  let a; do a = randApp(); while (g.ents.some(e => e !== tw && sameApp(e.app, a)));
+  pe.app = a; addDex(a);
+  tw.app = crowdApp(g);
+  pe.sparkle = .8;
+  say(pe, pick(["I'm new!", "Ta-da!", "New me!", "Whoa, I changed!", "Look at me now!"]), 1.6);
+  assignTwin(g, p.e.pi);
+  if (g.mode === "endless") {
+    g.decoys = 2 + Math.floor(p.merges / 2);
+    const order = ["none", "fast", "costume", "dark", "shy", "space"];
+    const tw2 = order[Math.floor(p.merges / 4) % order.length];
+    if (tw2 !== g.twist) { g.twist = tw2; const bg = { none:"park", fast:"beach", costume:"party", dark:"night", shy:"swamp", space:"space" }[tw2]; const r = makeBg(bg, g.W, g.H); g.bgCanvas = r.canvas; g.lamps = r.lamps; toast({ none:"Park!", fast:"Beach rush!", costume:"Costume party!", dark:"Lights out!", shy:"Shy twins!", space:"Zero gravity!" }[tw2], 1.6); }
+  }
+  setDecoys(g);
+  updatePortraits();
+  if (g.mode !== "versus") toast(g.mode === "endless" ? "+10s!" : `Merge ${p.merges}/${g.merges}!`, 1);
+}
+
+function burst(g, x, y) {
+  for (let i = 0; i < 34; i++) {
+    const a = rand(0, 7), s = rand(60, 260);
+    g.parts.push({ x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s, t:rand(.5, 1), max:1, kind:Math.random() < .35 ? "heart" : "dot", c:pick(["#ff6fa5", "#ffcf3a", "#7cc4ff", "#5fd6a3", "#fff"]) });
+  }
+  g.parts.push({ x, y, vx:0, vy:0, t:.5, max:.5, kind:"ring" });
+}
+function updateParts(g, dt) {
+  for (const p of g.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .92; p.vy *= .92; p.vy += 60 * dt; p.t -= dt; }
+  g.parts = g.parts.filter(p => p.t > 0);
+}
+
+// ============================================================ hint
+function useHint() {
+  const g = G; if (!g || g.over || g.paused || g.mode === "versus" || g.mode === "demo") return;
+  const p = g.players[0]; if (p.hintArrow > 0) return;
+  p.hintArrow = 2.8; g.hintUses++; g.idle = 0;
+  if (g.time !== Infinity) g.timeLeft = Math.max(1, g.timeLeft - 5);
+  SFX.hint(); toast("−5 seconds", .7);
+}
+
+// ============================================================ render
+function render() {
+  const g = G;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#1d1730"; ctx.fillRect(0, 0, VW, VH);
+  if (!g) return;
+  // camera
+  if (!g.fitAll && g.players.length) {
+    const p = g.players[0].e; const k = 1 - Math.pow(.002, 1 / 60);
+    cam.x += (p.x - cam.x) * k * 3; cam.y += (p.y - cam.y) * k * 3;
+  }
+  if (g.mode === "demo") { cam.x = g.W / 2 + Math.sin(g.t * .07) * g.W * .2; cam.y = g.H / 2 + Math.cos(g.t * .05) * g.H * .15; }
+  const { hw, hh } = viewHalf();
+  if (!g.fitAll) {
+    cam.x = g.W < hw * 2 ? g.W / 2 : clamp(cam.x, hw, g.W - hw);
+    cam.y = g.H < hh * 2 - 60 / cam.z ? g.H / 2 - 30 / cam.z : clamp(cam.y, hh - 70 / cam.z, g.H - hh);
+  }
+  ctx.save();
+  ctx.translate(VW / 2, VH / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+  ctx.drawImage(g.bgCanvas, 0, 0);
+  if (g.twist === "costume" || g.bg === "party") {
+    for (let i = 0; i < 4; i++) {
+      const lx = g.W * (.2 + .2 * i) + Math.sin(g.t * .8 + i * 2) * g.W * .15, ly = g.H * .5 + Math.cos(g.t * .6 + i) * g.H * .35;
+      ctx.fillStyle = ["rgba(255,111,165,.13)", "rgba(124,196,255,.13)", "rgba(255,207,58,.13)", "rgba(95,214,163,.13)"][i];
+      ctx.beginPath(); ctx.arc(lx, ly, 180, 0, 7); ctx.fill();
+    }
+  }
+  // player rings
+  for (const p of g.players) {
+    ctx.strokeStyle = p.ring; ctx.lineWidth = 5; ctx.globalAlpha = .9;
+    ctx.beginPath(); ctx.ellipse(p.e.x, p.e.y + R * .95, R * 1.35 + Math.sin(g.t * 6) * 2, R * .55, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  // critters (sorted by y)
+  const list = g.ents.filter(e => Math.abs(e.x - cam.x) < hw + 80 && Math.abs(e.y - cam.y) < hh + 100).sort((a, b) => a.y - b.y);
+  ctx.fillStyle = "rgba(0,0,0,.18)";
+  for (const e of list) { ctx.beginPath(); ctx.ellipse(e.x, e.y + R * .95, R * .95, R * .35, 0, 0, 7); ctx.fill(); }
+  const k = R / SU;
+  for (const e of list) {
+    const walk = e.moving ? Math.abs(Math.sin(g.t * 11 + e.bob)) : 0;
+    const idle = Math.sin(g.t * 2.2 + e.bob) * .5 + .5;
+    const sy = 1 - walk * .06 + idle * .03, sx = 1 + walk * .04 - idle * .02;
+    const lift = walk * 5 + (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0);
+    const spr = sprite(e.app);
+    ctx.save(); ctx.translate(e.x, e.y + R * .9 - lift); ctx.scale(sx, sy);
+    if (e.rest > 0) ctx.rotate(Math.sin(g.t * 8) * .05);
+    ctx.drawImage(spr, -OX * k, -OY * k - R * .9, SPR * k, SPR * k);
+    ctx.restore();
+    if (e.sparkle > 0) { ctx.fillStyle = `rgba(255,255,255,${e.sparkle})`; for (let i = 0; i < 4; i++) { const a = g.t * 6 + i * 1.57; ctx.beginPath(); ctx.arc(e.x + Math.cos(a) * R * 1.3, e.y - R * .3 + Math.sin(a) * R * 1.3, 3.5, 0, 7); ctx.fill(); } }
+  }
+  // particles
+  for (const p of g.parts) {
+    const a = clamp(p.t / p.max, 0, 1); ctx.globalAlpha = a;
+    if (p.kind === "ring") { ctx.strokeStyle = "#fff"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, (1 - a) * 90 + 10, 0, 7); ctx.stroke(); }
+    else if (p.kind === "heart") { ctx.fillStyle = p.c; heart(ctx, p.x, p.y, 7); }
+    else { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // darkness / fog (screen space)
+  const lightTwist = g.twist === "dark" ? "dark" : g.twist === "shy" ? "fog" : null;
+  if (lightTwist && g.mode !== "demo") drawDark(g, lightTwist);
+
+  // "YOU" markers + bubbles (screen space, always readable)
+  const toS = (x, y) => ({ x:(x - cam.x) * cam.z + VW / 2, y:(y - cam.y) * cam.z + VH / 2 });
+  for (const p of g.players) {
+    if (g.mode === "demo") break;
+    const s = toS(p.e.x, p.e.y - R * 2.6); const bob = Math.sin(g.t * 5) * 3;
+    ctx.fillStyle = p.ring; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    P(ctx, [s.x - 9, s.y - 12 + bob, s.x + 9, s.y - 12 + bob, s.x, s.y + bob], p.ring);
+    ctx.font = "bold 13px Trebuchet MS, sans-serif"; ctx.textAlign = "center";
+    const lbl = g.mode === "versus" ? "P" + (p.e.pi + 1) : "YOU";
+    ctx.lineWidth = 4; ctx.strokeText(lbl, s.x, s.y - 16 + bob); ctx.fillStyle = "#fff"; ctx.fillText(lbl, s.x, s.y - 16 + bob);
+  }
+  ctx.font = "600 13px Trebuchet MS, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const e of g.ents) {
+    if (!e.bubble || !onScreen(e, 0)) continue;
+    if (lightTwist && !e.isPlayer && !litAt(g, e, lightTwist)) continue;
+    const s = toS(e.x, e.y - R * (e.isPlayer ? 3.5 : 2.4));
+    const w = ctx.measureText(e.bubble.text).width + 16, h = 24, a = Math.min(1, e.bubble.t * 4, (e.bubble.max - e.bubble.t) * 8 + .2);
+    ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    const bx = clamp(s.x - w / 2, 4, VW - w - 4);
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, s.y - h, w, h, 10); else ctx.rect(bx, s.y - h, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s.x - 5, s.y - 1); ctx.lineTo(s.x, s.y + 7); ctx.lineTo(s.x + 5, s.y - 1); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(s.x - 5, s.y); ctx.lineTo(s.x, s.y + 7); ctx.lineTo(s.x + 5, s.y); ctx.stroke();
+    ctx.fillStyle = INK; ctx.fillText(e.bubble.text, bx + w / 2, s.y - h / 2 + 1);
+  }
+  ctx.globalAlpha = 1; ctx.textBaseline = "alphabetic";
+
+  // hint arrow
+  for (const p of g.players) {
+    if (p.hintArrow <= 0 || !p.twin) continue;
+    const s = toS(p.e.x, p.e.y), t = toS(p.twin.x, p.twin.y), a = Math.atan2(t.y - s.y, t.x - s.x);
+    const near = Math.hypot(t.x - s.x, t.y - s.y) < 120;
+    ctx.save(); ctx.globalAlpha = Math.min(1, p.hintArrow * 2);
+    if (near || onScreen(p.twin, -30)) { ctx.strokeStyle = "#ffcf3a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(t.x, t.y - R * cam.z * .3, R * cam.z * 2 + Math.sin(g.t * 10) * 4, 0, 7); ctx.stroke(); }
+    if (!near) {
+      ctx.translate(s.x + Math.cos(a) * 70, s.y + Math.sin(a) * 70); ctx.rotate(a);
+      ctx.fillStyle = "#ffcf3a"; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      P(ctx, [22, 0, -10, -16, -4, 0, -10, 16], "#ffcf3a");
+    }
+    ctx.restore();
+  }
+  // joysticks
+  for (const s of sticks.values()) {
+    ctx.globalAlpha = .35; ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(s.x0, s.y0, 60, 0, 7); ctx.stroke();
+    const dx = s.x - s.x0, dy = s.y - s.y0, d = Math.hypot(dx, dy), m = Math.min(d, 60);
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x0 + (d ? dx / d * m : 0), s.y0 + (d ? dy / d * m : 0), 24, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+function heart(c, x, y, s) {
+  c.beginPath(); c.moveTo(x, y + s * .9);
+  c.bezierCurveTo(x - s * 1.6, y - s * .2, x - s * .6, y - s * 1.3, x, y - s * .4);
+  c.bezierCurveTo(x + s * .6, y - s * 1.3, x + s * 1.6, y - s * .2, x, y + s * .9); c.fill();
+}
+function lights(g, kind) {
+  const L = g.players.map(p => ({ x:p.e.x, y:p.e.y, r:kind === "dark" ? 215 : 270 }));
+  if (kind === "dark") for (const l of g.lamps) L.push({ x:l.x, y:l.y + 40, r:150 });
+  return L;
+}
+function litAt(g, e, kind) { return lights(g, kind).some(l => Math.hypot(e.x - l.x, e.y - l.y) < l.r * .8); }
+function drawDark(g, kind) {
+  const W = darkCv.width, H = darkCv.height, s = .5;
+  dctx.globalCompositeOperation = "source-over"; dctx.clearRect(0, 0, W, H);
+  dctx.fillStyle = kind === "dark" ? "rgba(8,6,24,.94)" : "rgba(170,195,165,.9)"; dctx.fillRect(0, 0, W, H);
+  dctx.globalCompositeOperation = "destination-out";
+  for (const l of lights(g, kind)) {
+    const x = ((l.x - cam.x) * cam.z + VW / 2) * s, y = ((l.y - cam.y) * cam.z + VH / 2) * s, r = l.r * cam.z * s;
+    if (x < -r || y < -r || x > W + r || y > H + r) continue;
+    const gr = dctx.createRadialGradient(x, y, r * .35, x, y, r);
+    gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    dctx.fillStyle = gr; dctx.beginPath(); dctx.arc(x, y, r, 0, 7); dctx.fill();
+  }
+  dctx.globalCompositeOperation = "source-over";
+  ctx.drawImage(darkCv, 0, 0, VW, VH);
+}
+
+// ============================================================ HUD + screens
+const $ = id => document.getElementById(id);
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+}
+function hideScreens() { document.querySelectorAll(".screen").forEach(s => s.classList.remove("on")); }
+let toastTimer = 0;
+function toast(t, dur = 1) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), dur * 1000); }
+function fmt(s) { s = Math.ceil(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+function updatePortraits() {
+  if (!G) return;
+  paintPortrait($("youCv1"), G.players[0] && G.players[0].e.app, "#fff");
+  if (G.players[1]) paintPortrait($("youCv2"), G.players[1].e.app, "#fff");
+}
+function setupHud() {
+  const g = G, vs = g.mode === "versus";
+  $("hud").classList.add("on");
+  $("timeWrap").style.display = vs ? "none" : "";
+  $("vs1").style.display = $("vs2").style.display = $("you2").style.display = vs ? "" : "none";
+  $("you1").classList.toggle("p1", vs); $("you2").classList.toggle("p2", vs);
+  $("youLbl1").textContent = vs ? "P1" : "YOU";
+  $("hintBtn").style.display = vs ? "none" : "";
+  updatePortraits(); updateHud();
+}
+function updateHud() {
+  const g = G; if (!g) return;
+  if (g.mode === "versus") { $("vs1").textContent = g.players[0].merges; $("vs2").textContent = g.players[1].merges; return; }
+  const p = g.players[0];
+  $("goalTxt").textContent = g.mode === "endless" ? `Merges: ${p.merges}` : `Merges ${p.merges}/${g.merges}`;
+  $("clockTxt").textContent = "⏱ " + fmt(g.timeLeft);
+  const f = clamp(g.timeLeft / (g.mode === "endless" ? 99 : g.time), 0, 1);
+  $("timeFill").style.width = (f * 100) + "%";
+  $("timeFill").style.background = g.timeLeft < 10 ? "#ff5a5a" : f < .4 ? "#ffcf3a" : "#5fd6a3";
+  const hb = $("hintBtn"); hb.disabled = p.hintArrow > 0; hb.classList.toggle("glow", g.idle > 18 && p.hintArrow <= 0);
+}
+
+function starsFor(g) { const f = g.timeLeft / g.time; return f >= .45 ? 3 : f >= .2 ? 2 : 1; }
+function starHtml(n) { return [0, 1, 2].map(i => `<span class="${i < n ? "on" : "off"}">★</span>`).join(""); }
+
+function finish(win, p) {
+  const g = G; if (g.over) return;
+  g.over = true; sticks.clear();
+  setTimeout(() => {
+    $("hud").classList.remove("on");
+    const btns = $("endBtns"); btns.innerHTML = "";
+    const add = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = () => { SFX.click(); fn(); }; btns.appendChild(b); };
+    if (g.mode === "versus") {
+      SFX.win();
+      $("endTitle").textContent = `Player ${p.e.pi + 1} wins!`;
+      $("endTitle").style.color = p.ring;
+      $("endStars").innerHTML = `${g.players[0].merges} – ${g.players[1].merges}`;
+      $("endTxt").textContent = "What a twin race!";
+      add("Rematch", "", () => openVersus()); add("Menu", "small", () => goTitle());
+    } else if (g.mode === "endless") {
+      SFX.lose();
+      const m = g.players[0].merges, best = m > save.best;
+      if (best) { save.best = m; writeSave(); }
+      $("endTitle").textContent = "Time's up!"; $("endTitle").style.color = "";
+      $("endStars").innerHTML = `${m} merge${m === 1 ? "" : "s"}`;
+      $("endTxt").textContent = best ? "New best score! 🎉" : `Best: ${save.best}`;
+      add("Play again", "", () => startEndless()); add("Menu", "small", () => goTitle());
+    } else if (win) {
+      SFX.win();
+      const st = starsFor(g), id = g.w + "-" + g.l;
+      save.stars[id] = Math.max(save.stars[id] || 0, st); writeSave();
+      $("endTitle").textContent = "Level clear!"; $("endTitle").style.color = "";
+      $("endStars").innerHTML = starHtml(st);
+      $("endTxt").textContent = st < 3 ? `${fmt(g.timeLeft)} left. Finish faster for more stars!` : `${fmt(g.timeLeft)} left. Perfect!`;
+      const next = nextLevel(g.w, g.l);
+      if (next) add("Next level ▶", "", () => openIntro(next[0], next[1]));
+      else $("endTxt").textContent += " You beat every world! 🏆";
+      add("↻ Again", "small", () => openIntro(g.w, g.l)); add("Levels", "small", () => openLevels());
+    } else {
+      SFX.lose();
+      $("endTitle").textContent = "Out of time!"; $("endTitle").style.color = "";
+      $("endStars").innerHTML = starHtml(0);
+      $("endTxt").textContent = `You merged ${g.players[0].merges} of ${g.merges} times. Tip: the 💡 button points to your twin.`;
+      add("↻ Try again", "", () => openIntro(g.w, g.l)); add("Levels", "small", () => openLevels());
+    }
+    show("sEnd");
+  }, win || g.mode === "versus" ? 900 : 300);
+}
+function nextLevel(w, l) { if (l < 5) return [w, l + 1]; if (w < WORLDS.length - 1) return [w + 1, 0]; return null; }
+function unlocked(w, l) {
+  if (w === 0 && l === 0) return true;
+  const prev = l > 0 ? [w, l - 1] : [w - 1, 5];
+  return !!save.stars[prev[0] + "-" + prev[1]];
+}
+
+function togglePause() {
+  const g = G; if (!g || g.over || g.mode === "demo") return;
+  g.paused = !g.paused; sticks.clear();
+  if (g.paused) show("sPause"); else hideScreens();
+}
+
+// ============================================================ flows
+function startDemo() {
+  const g = startGame({ mode:"demo", crowd:55, W:1500, H:1050, merges:Infinity, time:Infinity, decoys:0, twist:"none", bg:"park" });
+  g.ents = g.ents.filter(e => !e.isPlayer); g.players = [];
+  g.hot = []; for (let i = 0; i < 6; i++) g.hot.push({ x:rand(200, 1300), y:rand(200, 850) });
+  cam.z = clamp(Math.max(VW, VH) / 900, .7, 1.5);
+}
+function goTitle() {
+  $("hud").classList.remove("on");
+  startDemo();
+  $("dexCount").textContent = `(${Object.keys(save.dex).length}/${TOTAL_LOOKS})`;
+  $("bSound").textContent = save.sound ? "🔊 Sound on" : "🔇 Sound off";
+  show("sTitle");
+}
+function openLevels() {
+  if (!G || G.mode !== "demo") startDemo();
+  $("hud").classList.remove("on");
+  const list = $("worldList"); list.innerHTML = "";
+  WORLDS.forEach((W, w) => {
+    const d = document.createElement("div"); d.className = "world";
+    d.innerHTML = `<h3>${W.icon} ${W.name}<span class="twist">${W.tag}</span></h3>`;
+    const row = document.createElement("div"); row.className = "lvls";
+    for (let l = 0; l < 6; l++) {
+      const b = document.createElement("button"), st = save.stars[w + "-" + l] || 0, ok = unlocked(w, l);
+      b.className = "lvl" + (ok ? "" : " lock") + (st ? " done" : "");
+      b.innerHTML = ok ? `${l + 1}<span class="st">${"★".repeat(st)}</span>` : `🔒<span class="st"></span>`;
+      if (ok) b.onclick = () => { SFX.click(); openIntro(w, l); };
+      row.appendChild(b);
+    }
+    d.appendChild(row); list.appendChild(d);
+  });
+  show("sLevels");
+}
+let pendingDef = null, pendingApps = null;
+function openIntro(w, l) {
+  const def = levelDef(w, l); pendingDef = def; pendingApps = [randApp()];
+  $("introTitle").textContent = `${WORLDS[w].icon} ${def.name}`;
+  paintPortrait($("introCv"), pendingApps[0]);
+  $("introGoal").innerHTML = `Merge with your twin <b>${def.merges} times</b> before time runs out (<b>${fmt(def.time)}</b>).`;
+  let tw = l === 0 || w === 0 && l === 3 ? WORLDS[w].intro : "";
+  if (def.decoys && (l === 0 || w === 0 && l === 3)) tw += ` Watch out for <b>look-alikes</b>: they differ by just one thing (kind, color, or hat)!`;
+  $("introTwist").innerHTML = tw;
+  $("introKeys").textContent = "Move: arrow keys or WASD, or drag anywhere on the screen. Hint: 💡 or H (costs 5 seconds).";
+  show("sIntro");
+}
+function play(def, apps) {
+  hideScreens(); sticks.clear();
+  startGame(def, apps);
+  setupHud();
+}
+function startEndless() { play(endlessDef(), null); toast("Find your twin!", 1.2); }
+let vsApps = null;
+function openVersus() {
+  const a = randApp(); let b; do b = randApp(); while (sameApp(a, b));
+  vsApps = [a, b];
+  if (!G || G.mode !== "demo") startDemo();
+  $("hud").classList.remove("on");
+  paintPortrait($("vsCv1"), a); paintPortrait($("vsCv2"), b);
+  show("sVsIntro");
+}
+
+$("bPlay").onclick = () => { SFX.click(); openLevels(); };
+$("bEndless").onclick = () => { SFX.click(); startEndless(); };
+$("bVersus").onclick = () => { SFX.click(); openVersus(); };
+$("bVsStart").onclick = () => { SFX.click(); play(versusDef(), vsApps); toast("GO!", 1); };
+$("bDex").onclick = () => { SFX.click(); openDex(0); };
+$("bSound").onclick = () => { save.sound = !save.sound; writeSave(); $("bSound").textContent = save.sound ? "🔊 Sound on" : "🔇 Sound off"; SFX.click(); };
+$("bStart").onclick = () => { SFX.click(); play(pendingDef, pendingApps); toast("Find your twin!", 1.2); };
+$("hintBtn").onclick = () => useHint();
+$("pauseBtn").onclick = () => togglePause();
+$("bResume").onclick = () => togglePause();
+$("bRestart").onclick = () => { const g = G; if (g.mode === "story") openIntro(g.w, g.l); else if (g.mode === "endless") startEndless(); else openVersus(); };
+$("bQuit").onclick = () => goTitle();
+document.querySelectorAll("[data-go=title]").forEach(b => b.onclick = () => { SFX.click(); goTitle(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over && !G.paused && G.mode !== "demo") togglePause(); });
+
+// Critterdex
+function openDex(si) {
+  const tabs = $("dexTabs"); tabs.innerHTML = "";
+  SPECIES.forEach((s, i) => {
+    const n = COLORS.length * HATS.length;
+    let got = 0; for (let c = 0; c < COLORS.length; c++) for (let h = 0; h < HATS.length; h++) if (save.dex[i + "-" + c + "-" + h]) got++;
+    const b = document.createElement("button"); b.className = "tab" + (i === si ? " on" : ""); b.textContent = `${s.name} ${got}/${n}`;
+    b.onclick = () => openDex(i); tabs.appendChild(b);
+  });
+  $("dexInfo").textContent = `You've been ${Object.keys(save.dex).length} of ${TOTAL_LOOKS} different critters. Every merge turns you into someone new!`;
+  const grid = $("dexGrid"); grid.innerHTML = "";
+  for (let c = 0; c < COLORS.length; c++) for (let h = 0; h < HATS.length; h++) {
+    const app = { s:si, c, h }, got = save.dex[keyOf(app)];
+    const cnv = document.createElement("canvas"); cnv.width = cnv.height = 96;
+    if (got) { paintPortrait(cnv, app, "#fff"); cnv.title = lookName(app); }
+    else {
+      const x = cnv.getContext("2d"); x.fillStyle = "#f1ece3"; x.fillRect(0, 0, 96, 96);
+      x.save(); x.translate(48, 58); x.scale(26, 26); x.globalAlpha = .18; drawCritter(x, { s:si, c:7, h }); x.restore();
+      x.fillStyle = "#b4aa9b"; x.font = "bold 30px sans-serif"; x.textAlign = "center"; x.fillText("?", 48, 60);
+    }
+    cnv.onclick = () => { $("dexName").textContent = got ? lookName(app) : "Not found yet. Keep merging!"; };
+    grid.appendChild(cnv);
+  }
+  $("dexName").textContent = "";
+  show("sDex");
+}
+
+// ============================================================ loop
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  try { update(dt); render(); } catch (err) { console.error(err); }
+  requestAnimationFrame(loop);
+}
+resize();
+goTitle();
+requestAnimationFrame(loop);
+// for automated tests
+window.__cc = { get G() { return G; }, startGame, levelDef, versusDef, endlessDef, play, doMerge, update, render, SPECIES, COLORS, HATS };
+</script>
+</body>
+</html>
