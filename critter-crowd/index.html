@@ -192,7 +192,22 @@ const SPECIES = [
   { id:"bunny", name:"Bunny", headTop:-0.85, eyeY:-0.1, eyeDX:0.36 },
   { id:"bear", name:"Bear", headTop:-0.9, eyeY:-0.15, eyeDX:0.4 },
   { id:"penguin", name:"Penguin", headTop:-1.0, eyeY:-0.22, eyeDX:0.27 },
+  { id:"star", name:"Star", headTop:-0.8, eyeY:0.08, eyeDX:0.26, glassR:0.2 },
+  { id:"tri", name:"Triangle", headTop:-0.85, eyeY:0.3, eyeDX:0.3 },
+  { id:"blob", name:"Blob", headTop:-0.92, eyeY:-0.1, eyeDX:0.32 },
+  { id:"ghost", name:"Ghost", headTop:-1.0, eyeY:-0.15, eyeDX:0.3 },
+  { id:"shroom", name:"Mushroom", headTop:-0.85, eyeY:0.35, eyeDX:0.2, glassR:0.17 },
+  { id:"crab", name:"Crab", headTop:-0.45, eyeY:-0.85, eyeDX:0.35, glassR:0.22 },
+  { id:"fish", name:"Fish", headTop:-0.75, eyeY:-0.08, eyeDX:0.3 },
+  { id:"jelly", name:"Jellyfish", headTop:-0.82, eyeY:-0.15, eyeDX:0.3 },
+  { id:"robot", name:"Robot", headTop:-0.85, eyeY:-0.2, eyeDX:0.28, glassR:0.2 },
+  { id:"moth", name:"Moth", headTop:-0.82, eyeY:-0.25, eyeDX:0.22, glassR:0.18 },
+  { id:"ufo", name:"UFO", headTop:-0.55, eyeY:-0.2, eyeDX:0.2, glassR:0.16 },
+  { id:"cactus", name:"Cactus", headTop:-1.0, eyeY:-0.35, eyeDX:0.2, glassR:0.18 },
 ];
+const SP = id => SPECIES.findIndex(s => s.id === id);
+const pool = (...ids) => ids.map(SP);
+const ALL_SPECIES = SPECIES.map((_, i) => i);
 const COLORS = [
   { name:"Peach", c:"#ffb38a" }, { name:"Mint", c:"#8fe3b0" }, { name:"Sky", c:"#8cc8ff" }, { name:"Lilac", c:"#c7a3ff" },
   { name:"Lemon", c:"#ffe36e" }, { name:"Rose", c:"#ff8fb1" }, { name:"Cocoa", c:"#b07a52" }, { name:"Snow", c:"#f6f4f0" },
@@ -205,17 +220,26 @@ const TOTAL_LOOKS = SPECIES.length * COLORS.length * HATS.length;
 
 const WORLDS = [
   { name:"Sunny Park", icon:"🌳", bg:"park", twist:"none", tag:"Warm-up",
+    pool:pool("cat", "bunny", "bear", "chicken", "owl", "pigeon", "shroom", "blob"),
     intro:"Bump into your twin to merge. Then you become someone new, and you hunt again!" },
   { name:"Busy Beach", icon:"🏖️", bg:"beach", twist:"fast", tag:"Everyone's in a hurry",
+    pool:pool("crab", "fish", "jelly", "star", "penguin", "pigeon", "capy", "blob"),
     intro:"Beach day! Everyone here walks super fast, so keep your eyes moving." },
   { name:"Night Market", icon:"🏮", bg:"night", twist:"dark", tag:"Lantern light only",
+    pool:pool("moth", "ghost", "owl", "cat", "bunny", "shroom", "blob", "bear"),
     intro:"It's night. You can only see the critters near your lantern (and near the market lamps)." },
   { name:"Costume Party", icon:"🎩", bg:"party", twist:"costume", tag:"Hats keep swapping",
+    pool:pool("star", "tri", "blob", "ghost", "robot", "ufo", "cactus", "cat"),
     intro:"Every few seconds everyone swaps hats... except your twin! Your twin always keeps your look." },
   { name:"Shy Swamp", icon:"🐸", bg:"swamp", twist:"shy", tag:"Your twin runs away",
+    pool:pool("frog", "slug", "lotl", "capy", "shroom", "moth", "fish", "blob"),
     intro:"Your twin is shy and scoots away when you get close. They get tired, so keep chasing! It's foggy, too." },
   { name:"Space Station", icon:"🚀", bg:"space", twist:"space", tag:"No gravity",
+    pool:pool("alien", "robot", "ufo", "star", "tri", "blob", "jelly", "ghost"),
     intro:"No gravity! You float and slide, so start slowing down early." },
+  { name:"Shadow Hollow", icon:"🌑", bg:"dusk", twist:"shadow", tag:"Black shapes, glowing eyes",
+    pool:pool("blob", "tri", "star", "ghost", "shroom", "cactus", "moth", "cat", "bunny", "ufo", "crab", "jelly"),
+    intro:"Everyone here is a black shadow shape! Tell them apart by their <b>shape</b>, their <b>hat</b> and the <b>color of their glowing eyes</b>." },
 ];
 
 const CHAT = [
@@ -410,6 +434,119 @@ function drawCritter(ctx, app) {
     eye(ctx, -.27, -.22); eye(ctx, .27, -.22);
     P(ctx, [-.15, -.04, .15, -.04, 0, .18], "#ffa62b");
     blush(ctx, -.45, .05); blush(ctx, .45, .05);
+  } else if (id === "star") {
+    const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .55 : 1.18; pts.push(Math.cos(a) * r, Math.sin(a) * r + .12); }
+    P(ctx, pts, col);
+    eye(ctx, -.26, .08, .12); eye(ctx, .26, .08, .12); smile(ctx, 0, .38, .12);
+    blush(ctx, -.44, .3); blush(ctx, .44, .3);
+  } else if (id === "tri") {
+    const A = [0, -1.15], B = [1.12, .95], C = [-1.12, .95];
+    ctx.beginPath(); ctx.moveTo((A[0] + C[0]) / 2, (A[1] + C[1]) / 2);
+    ctx.arcTo(A[0], A[1], B[0], B[1], .28); ctx.arcTo(B[0], B[1], C[0], C[1], .28); ctx.arcTo(C[0], C[1], A[0], A[1], .28); ctx.closePath();
+    ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    eye(ctx, -.3, .3); eye(ctx, .3, .3); smile(ctx, 0, .6, .13);
+    blush(ctx, -.55, .55); blush(ctx, .55, .55);
+  } else if (id === "blob") {
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const a = i / 48 * Math.PI * 2, r = 1 + .07 * Math.sin(3 * a + .5) + .05 * Math.sin(5 * a + 1.3);
+      let x = Math.cos(a) * r * 1.02, y = Math.sin(a) * r * .9 + .05;
+      if (y > .6) y = .6 + (y - .6) * .5 + .12 * Math.max(0, Math.sin(a * 6)) ;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    E(ctx, -.45, -.45, .18, .11, "rgba(255,255,255,.55)", false, -.5);
+    eye(ctx, -.32, -.1, .14); eye(ctx, .32, -.1, .14); smile(ctx, 0, .28, .16);
+    blush(ctx, -.6, .12); blush(ctx, .6, .12);
+  } else if (id === "ghost") {
+    ctx.beginPath(); ctx.moveTo(-.9, .1); ctx.arc(0, -.15, .9, Math.PI, 0); ctx.lineTo(.9, .88);
+    for (let k = 0; k < 4; k++) { const x0 = .9 - k * .45; ctx.quadraticCurveTo(x0 - .225, k % 2 ? .7 : 1.1, x0 - .45, .88); }
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    E(ctx, -.3, -.15, .12, .18, INK, false); E(ctx, .3, -.15, .12, .18, INK, false);
+    E(ctx, -.34, -.22, .045, .06, "#fff", false); E(ctx, .26, -.22, .045, .06, "#fff", false);
+    E(ctx, 0, .22, .08, .11, INK, false);
+    blush(ctx, -.55, .08); blush(ctx, .55, .08);
+  } else if (id === "shroom") {
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-.5, -.2, 1, 1.2, .32) : ctx.rect(-.5, -.2, 1, 1.2); ctx.fillStyle = "#fff3dc"; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-1.18, -.05); ctx.bezierCurveTo(-1.18, -1.2, 1.18, -1.2, 1.18, -.05); ctx.quadraticCurveTo(0, .2, -1.18, -.05); ctx.closePath();
+    ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    E(ctx, -.58, -.42, .17, .15, "#fff", false); E(ctx, .08, -.68, .15, .13, "#fff", false); E(ctx, .62, -.36, .13, .12, "#fff", false);
+    eye(ctx, -.2, .35, .1); eye(ctx, .2, .35, .1); smile(ctx, 0, .6, .1);
+    blush(ctx, -.35, .52); blush(ctx, .35, .52);
+  } else if (id === "crab") {
+    ctx.lineWidth = .08;
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(s * .6, .3 + k * .17); ctx.lineTo(s * 1.18, .5 + k * .22); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(s * .6, .05); ctx.lineTo(s * .98, -.28); ctx.stroke();
+      E(ctx, s * 1.05, -.45, .3, .25, col, true, s * .4);
+      ctx.beginPath(); ctx.moveTo(s * 1.0, -.48); ctx.lineTo(s * 1.32, -.62); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s * .28, -.3); ctx.lineTo(s * .35, -.78); ctx.stroke();
+    }
+    ctx.lineWidth = .085;
+    E(ctx, 0, .2, 1.0, .68, col);
+    E(ctx, -.35, -.85, .18, .18, "#fff"); E(ctx, .35, -.85, .18, .18, "#fff");
+    eye(ctx, -.35, -.85, .1); eye(ctx, .35, -.85, .1);
+    smile(ctx, 0, .38, .2); blush(ctx, -.55, .3); blush(ctx, .55, .3);
+  } else if (id === "fish") {
+    P(ctx, [.78, .05, 1.38, -.55, 1.32, .62], dark);
+    P(ctx, [-.25, -.66, .3, -1.02, .5, -.6], dark);
+    E(ctx, 0, 0, 1.0, .78, col);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 1.0, .78, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = light; ctx.fillRect(.35, -1, .18, 2); ctx.fillRect(-.75, -1, .14, 2); ctx.restore();
+    E(ctx, 0, 0, 1.0, .78, null);
+    eye(ctx, -.3, -.08, .13); eye(ctx, .3, -.08, .13);
+    E(ctx, 0, .32, .09, .11, "#ff7a8a");
+    blush(ctx, -.55, .2); blush(ctx, .55, .2);
+  } else if (id === "jelly") {
+    ctx.lineWidth = .14; ctx.strokeStyle = INK;
+    const tent = () => { for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * .32, .2); ctx.quadraticCurveTo(i * .32 + .18, .55, i * .32, .8); ctx.quadraticCurveTo(i * .32 - .18, 1.0, i * .32 + .05, 1.2); ctx.stroke(); } };
+    tent(); ctx.lineWidth = .07; ctx.strokeStyle = col; tent();
+    ctx.lineWidth = .085; ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.moveTo(-1, .25); ctx.bezierCurveTo(-1, -1.15, 1, -1.15, 1, .25);
+    for (let k = 0; k < 5; k++) { const x0 = 1 - k * .4; ctx.quadraticCurveTo(x0 - .2, .42, x0 - .4, .25); }
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    E(ctx, -.4, -.5, .2, .11, "rgba(255,255,255,.6)", false, -.5);
+    eye(ctx, -.3, -.15, .12); eye(ctx, .3, -.15, .12); smile(ctx, 0, .08, .12);
+    blush(ctx, -.55, .02); blush(ctx, .55, .02);
+  } else if (id === "robot") {
+    ctx.beginPath(); ctx.moveTo(0, -.85); ctx.lineTo(0, -1.18); ctx.stroke(); E(ctx, 0, -1.22, .12, .12, "#ff4d4d");
+    ctx.beginPath(); ctx.rect(-1.02, -.3, .2, .45); ctx.rect(.82, -.3, .2, .45); ctx.fillStyle = dark; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-.85, -.85, 1.7, 1.6, .28) : ctx.rect(-.85, -.85, 1.7, 1.6); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-.62, -.58, 1.24, .82, .2) : ctx.rect(-.62, -.58, 1.24, .82); ctx.fillStyle = "#eef4ff"; ctx.fill(); ctx.stroke();
+    eye(ctx, -.28, -.2, .13); eye(ctx, .28, -.2, .13);
+    ctx.beginPath(); ctx.rect(-.32, .4, .64, .18); ctx.fillStyle = "#3a3346"; ctx.fill();
+    ctx.strokeStyle = "#eef4ff"; ctx.lineWidth = .04; ctx.beginPath(); for (let k = 1; k < 4; k++) { ctx.moveTo(-.32 + k * .16, .4); ctx.lineTo(-.32 + k * .16, .58); } ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = .085;
+    E(ctx, -.62, .5, .06, .06, dark, false); E(ctx, .62, .5, .06, .06, dark, false);
+  } else if (id === "moth") {
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(s * .12, -.72); ctx.quadraticCurveTo(s * .3, -1.25, s * .62, -1.22); ctx.stroke();
+      E(ctx, s * .78, -.32, .62, .5, col, true, s * .5);
+      E(ctx, s * .62, .5, .45, .38, dark, true, -s * .4);
+      E(ctx, s * .88, -.38, .16, .16, light, false);
+    }
+    E(ctx, 0, .05, .48, .85, "#f4ead8");
+    ctx.lineWidth = .05; for (const y of [.35, .55]) { ctx.beginPath(); ctx.arc(0, y - .2, .35, .25 * Math.PI, .75 * Math.PI); ctx.stroke(); } ctx.lineWidth = .085;
+    eye(ctx, -.22, -.25, .12); eye(ctx, .22, -.25, .12); smile(ctx, 0, .02, .1);
+    blush(ctx, -.36, -.05); blush(ctx, .36, -.05);
+  } else if (id === "ufo") {
+    E(ctx, 0, .62, .5, .14, dark);
+    E(ctx, 0, .32, 1.28, .42, col);
+    for (const x of [-.85, -.3, .3, .85]) E(ctx, x, .38, .09, .07, "#ffe14d", false);
+    ctx.beginPath(); ctx.arc(0, .1, .65, Math.PI, 0); ctx.closePath(); ctx.fillStyle = "rgba(200,236,255,.95)"; ctx.fill(); ctx.stroke();
+    E(ctx, -.25, -.28, .1, .07, "rgba(255,255,255,.9)", false, -.5);
+    eye(ctx, -.2, -.2, .1); eye(ctx, .2, -.2, .1); smile(ctx, 0, -.02, .08);
+  } else if (id === "cactus") {
+    P(ctx, [-.58, .55, .58, .55, .46, 1.08, -.46, 1.08], "#d8743f");
+    ctx.beginPath(); ctx.rect(-.66, .48, 1.32, .18); ctx.fillStyle = "#e88a52"; ctx.fill(); ctx.stroke();
+    E(ctx, -.72, -.08, .2, .38, col); E(ctx, .7, -.4, .2, .36, col);
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-.48, -1.0, .96, 1.52, .46) : ctx.rect(-.48, -1.0, .96, 1.52); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    E(ctx, -.5, .16, .22, .13, col, false); E(ctx, .48, -.15, .22, .13, col, false);
+    ctx.lineWidth = .04; ctx.beginPath();
+    for (const [x, y] of [[-.3, -.7], [.3, -.6], [-.32, .2], [.3, .25], [-.78, -.25], [.76, -.55]]) { ctx.moveTo(x - .06, y); ctx.lineTo(x + .06, y); ctx.moveTo(x, y - .06); ctx.lineTo(x, y + .06); }
+    ctx.stroke(); ctx.lineWidth = .085;
+    eye(ctx, -.2, -.35, .11); eye(ctx, .2, -.35, .11); smile(ctx, 0, -.08, .1);
+    blush(ctx, -.32, -.18); blush(ctx, .32, -.18);
   }
   drawHat(ctx, app, sp);
 }
@@ -430,7 +567,7 @@ function drawHat(ctx, app, sp) {
     P(ctx, [-.48, y + .06, -.48, y - .32, -.24, y - .12, 0, y - .46, .24, y - .12, .48, y - .32, .48, y + .06], "#ffd23f");
     E(ctx, 0, y - .1, .07, .07, "#e5383b", false); E(ctx, -.3, y - .05, .05, .05, "#3d8bff", false); E(ctx, .3, y - .05, .05, .05, "#3d8bff", false);
   } else if (h === "glasses") {
-    const ey = sp.eyeY, dx = sp.eyeDX, r = sp.id === "frog" || sp.id === "slug" ? .27 : .24;
+    const ey = sp.eyeY, dx = sp.eyeDX, r = sp.glassR || (sp.id === "frog" || sp.id === "slug" ? .27 : .24);
     ctx.lineWidth = .08;
     E(ctx, -dx, ey, r, r, "rgba(190,225,255,.35)"); E(ctx, dx, ey, r, r, "rgba(190,225,255,.35)");
     ctx.beginPath(); ctx.moveTo(-dx + r, ey); ctx.lineTo(dx - r, ey); ctx.stroke();
@@ -449,20 +586,42 @@ function drawHat(ctx, app, sp) {
 const SPR = 128, SU = 36, OX = 64, OY = 80;
 const spriteCache = new Map();
 function keyOf(a) { return a.s + "-" + a.c + "-" + a.h; }
-function sprite(app) {
-  const k = keyOf(app); let c = spriteCache.get(k);
-  if (!c) {
-    c = document.createElement("canvas"); c.width = c.height = SPR;
-    const x = c.getContext("2d"); x.translate(OX, OY); x.scale(SU, SU); drawCritter(x, app);
-    spriteCache.set(k, c);
+// Draws a look onto a new canvas. Shadow looks are a black silhouette with glowing eyes in the look's color.
+function renderLook(app, shadow, size, unit, ox, oy) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const x = c.getContext("2d");
+  x.save(); x.translate(ox, oy); x.scale(unit, unit); drawCritter(x, app); x.restore();
+  if (shadow) {
+    x.globalCompositeOperation = "source-atop"; x.fillStyle = "#17121e"; x.fillRect(0, 0, size, size);
+    x.globalCompositeOperation = "source-over";
+    const sp = SPECIES[app.s], col = COLORS[app.c].c;
+    x.translate(ox, oy); x.scale(unit, unit);
+    if (HATS[app.h].id === "glasses") {
+      const r = (sp.glassR || .24) * 1.05; x.strokeStyle = "#cfc7dc"; x.lineWidth = .07;
+      for (const s of [-1, 1]) { x.beginPath(); x.arc(s * sp.eyeDX, sp.eyeY, r, 0, 7); x.stroke(); }
+      x.beginPath(); x.moveTo(-sp.eyeDX + r, sp.eyeY); x.lineTo(sp.eyeDX - r, sp.eyeY); x.stroke();
+    }
+    for (const s of [-1, 1]) {
+      const ex = s * sp.eyeDX, ey = sp.eyeY, r = Math.min(.17, sp.eyeDX * .7);
+      const g = x.createRadialGradient(ex, ey, 0, ex, ey, r * 2.3); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+      x.globalAlpha = .55; x.fillStyle = g; x.beginPath(); x.arc(ex, ey, r * 2.3, 0, 7); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = col; x.beginPath(); x.ellipse(ex, ey, r, r * 1.2, 0, 0, 7); x.fill();
+      x.fillStyle = "#fff"; x.beginPath(); x.arc(ex - r * .3, ey - r * .4, r * .35, 0, 7); x.fill();
+    }
   }
   return c;
 }
-function paintPortrait(cv, app, bg = "#fff") {
+function sprite(app, shadow = false) {
+  const k = keyOf(app) + (shadow ? "s" : ""); let c = spriteCache.get(k);
+  if (!c) { c = renderLook(app, shadow, SPR, SU, OX, OY); spriteCache.set(k, c); }
+  return c;
+}
+function paintPortrait(cv, app, bg = "#fff", shadow = false) {
   const x = cv.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0);
-  x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height);
+  x.fillStyle = shadow ? "#f3c9b8" : bg; x.fillRect(0, 0, cv.width, cv.height);
   if (!app) return;
-  const s = cv.width / 3.6; x.translate(cv.width / 2, cv.height * .6); x.scale(s, s); drawCritter(x, app);
+  const s = cv.width / 3.6;
+  x.drawImage(renderLook(app, shadow, cv.width, s, cv.width / 2, cv.height * .6), 0, 0);
 }
 function lookName(a) { const h = HATS[a.h].name; return `${COLORS[a.c].name} ${SPECIES[a.s].name}${h ? " with " + h : ""}`; }
 
@@ -471,11 +630,11 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const ri = n => (Math.random() * n) | 0;
 const pick = arr => arr[ri(arr.length)];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const randApp = () => ({ s:ri(SPECIES.length), c:ri(COLORS.length), h:ri(HATS.length) });
+const randApp = (pl = ALL_SPECIES) => ({ s:pick(pl), c:ri(COLORS.length), h:ri(HATS.length) });
 const sameApp = (a, b) => a.s === b.s && a.c === b.c && a.h === b.h;
-function oneOff(a) {
-  const b = { ...a }, k = ri(3);
-  if (k === 0) do b.s = ri(SPECIES.length); while (b.s === a.s);
+function oneOff(a, pl = ALL_SPECIES) {
+  const b = { ...a }, k = pl.length > 1 ? ri(3) : 1 + ri(2);
+  if (k === 0) do b.s = pick(pl); while (b.s === a.s);
   else if (k === 1) do b.c = ri(COLORS.length); while (b.c === a.c);
   else do b.h = ri(HATS.length); while (b.h === a.h);
   return b;
@@ -573,6 +732,16 @@ function makeBg(kind, W, H) {
     }
     x.fillStyle = "#ffcf3a"; for (let xx = 0; xx < W; xx += 50) { x.fillRect(xx, 0, 25, 10); x.fillRect(xx, H - 10, 25, 10); }
   }
+  if (kind === "dusk") {
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#ffd3a6"); g.addColorStop(.5, "#f6b3c2"); g.addColorStop(1, "#c9b3ea");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    dots(W * H / 14000, ["rgba(255,255,255,.18)", "rgba(255,240,220,.22)", "rgba(200,170,230,.2)"], 30, 90);
+    for (let i = 0; i < W * H / 50000; i++) { const px = rr(W), py = rr(H); x.fillStyle = "rgba(90,60,110,.12)"; x.beginPath(); x.ellipse(px, py, rand(40, 90), rand(14, 26), 0, 0, 7); x.fill(); }
+    x.fillStyle = "#4a3558";
+    for (let xx = -20; xx < W + 40; xx += 55) for (const yy of [0, H]) { x.beginPath(); x.arc(xx + rr(20), yy, rand(40, 75), 0, 7); x.fill(); }
+    for (let yy = -20; yy < H + 40; yy += 55) for (const xx of [0, W]) { x.beginPath(); x.arc(xx, yy + rr(20), rand(40, 75), 0, 7); x.fill(); }
+    for (let i = 0; i < W * H / 9000; i++) { x.fillStyle = "rgba(255,240,150,.8)"; x.beginPath(); x.arc(rr(W), rr(H), rand(1.5, 3), 0, 7); x.fill(); }
+  }
   x.strokeStyle = "rgba(43,29,51,.6)"; x.lineWidth = 14; x.strokeRect(0, 0, W, H);
   return { canvas:c, lamps };
 }
@@ -584,24 +753,24 @@ function levelDef(w, l) {
   const Wd = Math.round(1000 + crowd * 13), Hd = Math.round(Wd * .68);
   const merges = 3 + Math.floor(l / 2);
   let per = 15 + crowd * .14;
-  if (W0.twist === "dark") per *= 1.35; else if (W0.twist === "shy") per *= 1.35; else if (W0.twist === "space") per *= 1.25; else if (W0.twist === "fast") per *= 1.1;
+  if (W0.twist === "dark" || W0.twist === "shadow") per *= 1.35; else if (W0.twist === "shy") per *= 1.35; else if (W0.twist === "space") per *= 1.25; else if (W0.twist === "fast") per *= 1.1;
   const decoys = w === 0 ? (l >= 3 ? l - 1 : 0) : 1 + Math.floor(l / 2) + Math.floor(w / 2);
-  return { mode:"story", w, l, crowd, W:Wd, H:Hd, merges, time:Math.round(merges * per + 8), decoys, twist:W0.twist, bg:W0.bg, name:`${W0.name} ${l + 1}` };
+  return { mode:"story", w, l, crowd, W:Wd, H:Hd, merges, time:Math.round(merges * per + 8), decoys, twist:W0.twist, bg:W0.bg, pool:W0.pool, name:`${W0.name} ${l + 1}` };
 }
-function endlessDef() { return { mode:"endless", crowd:60, W:1900, H:1300, merges:Infinity, time:45, decoys:2, twist:"none", bg:"park", name:"Endless" }; }
-function versusDef() { return { mode:"versus", crowd:40, W:1250, H:820, merges:5, time:Infinity, decoys:2, twist:"none", bg:"park", name:"Twin Race", fitAll:true }; }
+function endlessDef() { return { mode:"endless", crowd:60, W:1900, H:1300, merges:Infinity, time:45, decoys:2, twist:"none", bg:"park", pool:WORLDS[0].pool, name:"Endless" }; }
+function versusDef() { return { mode:"versus", crowd:40, W:1250, H:820, merges:5, time:Infinity, decoys:2, twist:"none", bg:"park", pool:ALL_SPECIES, name:"Twin Race", fitAll:true }; }
 
 function newEnt(app, x, y) {
   return { app, x, y, vx:0, vy:0, tx:x, ty:y, wait:rand(0, 2), spd:rand(42, 72), bob:rand(0, 6), owner:-1, decoy:false, bubble:null, bumpCd:0, stamina:2.2, rest:0, sparkle:0 };
 }
 
 function startGame(def, presetApps) {
-  const g = { ...def, ents:[], players:[], parts:[], t:0, timeLeft:def.time, over:false, paused:false, chatT:1, swapT:4.5, hintT:0, idle:0, hintUses:0, mergesTotal:0 };
+  const g = { pool:ALL_SPECIES, ...def, shadow:def.twist === "shadow", ents:[], players:[], parts:[], t:0, timeLeft:def.time, over:false, paused:false, chatT:1, swapT:4.5, hintT:0, idle:0, hintUses:0, mergesTotal:0 };
   const bgr = makeBg(def.bg, def.W, def.H); g.bgCanvas = bgr.canvas; g.lamps = bgr.lamps;
   const nP = def.mode === "versus" ? 2 : 1;
   for (let i = 0; i < nP; i++) {
     let app = presetApps && presetApps[i];
-    if (!app) do app = randApp(); while (g.players.some(p => sameApp(p.e.app, app)));
+    if (!app) do app = randApp(g.pool); while (g.players.some(p => sameApp(p.e.app, app)));
     const e = newEnt(app, def.W / 2 + (nP > 1 ? (i ? 120 : -120) : 0), def.H / 2);
     e.isPlayer = true; e.pi = i;
     g.players.push({ e, merges:0, twin:null, ring:i ? "#2f8cff" : "#ff7a1a", hintArrow:0 });
@@ -621,7 +790,7 @@ function startGame(def, presetApps) {
   return g;
 }
 // random look for a crowd member: never the same as any player's look
-function crowdApp(g) { let a; do a = randApp(); while (g.players.some(p => sameApp(p.e.app, a))); return a; }
+function crowdApp(g) { let a; do a = randApp(g.pool); while (g.players.some(p => sameApp(p.e.app, a))); return a; }
 
 function viewHalf() { return { hw:VW / 2 / cam.z, hh:VH / 2 / cam.z }; }
 function onScreen(e, pad = 40) { const { hw, hh } = viewHalf(); return Math.abs(e.x - cam.x) < hw + pad && Math.abs(e.y - cam.y) < hh + pad; }
@@ -642,7 +811,7 @@ function setDecoys(g) {
     const pool = g.ents.filter(e => !e.isPlayer && e.owner < 0 && !e.decoy && (g.fitAll || !onScreen(e, 40)));
     for (let i = 0; i < g.decoys && pool.length; i++) {
       const e = pool.splice(ri(pool.length), 1)[0];
-      let a; do a = oneOff(p.e.app); while (g.players.some(q => sameApp(q.e.app, a)));
+      let a; do a = oneOff(p.e.app, g.pool); while (g.players.some(q => sameApp(q.e.app, a)));
       e.app = a; e.decoy = true;
     }
   });
@@ -870,7 +1039,7 @@ function doMerge(g, p) {
   const goal = g.mode === "versus" ? 5 : g.merges;
   if (p.merges >= goal) { tw.app = crowdApp(g); finish(true, p); return; }
   // become someone new
-  let a; do a = randApp(); while (g.ents.some(e => e !== tw && sameApp(e.app, a)));
+  let a; do a = randApp(g.pool); while (g.ents.some(e => e !== tw && sameApp(e.app, a)));
   pe.app = a; addDex(a);
   tw.app = crowdApp(g);
   pe.sparkle = .8;
@@ -878,9 +1047,14 @@ function doMerge(g, p) {
   assignTwin(g, p.e.pi);
   if (g.mode === "endless") {
     g.decoys = 2 + Math.floor(p.merges / 2);
-    const order = ["none", "fast", "costume", "dark", "shy", "space"];
-    const tw2 = order[Math.floor(p.merges / 4) % order.length];
-    if (tw2 !== g.twist) { g.twist = tw2; const bg = { none:"park", fast:"beach", costume:"party", dark:"night", shy:"swamp", space:"space" }[tw2]; const r = makeBg(bg, g.W, g.H); g.bgCanvas = r.canvas; g.lamps = r.lamps; toast({ none:"Park!", fast:"Beach rush!", costume:"Costume party!", dark:"Lights out!", shy:"Shy twins!", space:"Zero gravity!" }[tw2], 1.6); }
+    const wi = Math.floor(p.merges / 4) % WORLDS.length, W1 = WORLDS[wi];
+    if (W1.twist !== g.twist) {
+      g.twist = W1.twist; g.shadow = W1.twist === "shadow"; g.pool = W1.pool;
+      const r = makeBg(W1.bg, g.W, g.H); g.bgCanvas = r.canvas; g.lamps = r.lamps;
+      // the whole crowd changes into this world's critters (you keep your look, so does your twin)
+      for (const e of g.ents) if (!e.isPlayer && e.owner < 0) e.app = crowdApp(g);
+      toast(W1.icon + " " + W1.name + "!", 1.8);
+    }
   }
   setDecoys(g);
   updatePortraits();
@@ -950,7 +1124,7 @@ function render() {
     const idle = Math.sin(g.t * 2.2 + e.bob) * .5 + .5;
     const sy = 1 - walk * .06 + idle * .03, sx = 1 + walk * .04 - idle * .02;
     const lift = walk * 5 + (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0);
-    const spr = sprite(e.app);
+    const spr = sprite(e.app, g.shadow);
     ctx.save(); ctx.translate(e.x, e.y + R * .9 - lift); ctx.scale(sx, sy);
     if (e.rest > 0) ctx.rotate(Math.sin(g.t * 8) * .05);
     ctx.drawImage(spr, -OX * k, -OY * k - R * .9, SPR * k, SPR * k);
@@ -1060,8 +1234,8 @@ function fmt(s) { s = Math.ceil(s); return Math.floor(s / 60) + ":" + String(s %
 
 function updatePortraits() {
   if (!G) return;
-  paintPortrait($("youCv1"), G.players[0] && G.players[0].e.app, "#fff");
-  if (G.players[1]) paintPortrait($("youCv2"), G.players[1].e.app, "#fff");
+  paintPortrait($("youCv1"), G.players[0] && G.players[0].e.app, "#fff", G.shadow);
+  if (G.players[1]) paintPortrait($("youCv2"), G.players[1].e.app, "#fff", G.shadow);
 }
 function setupHud() {
   const g = G, vs = g.mode === "versus";
@@ -1179,9 +1353,9 @@ function openLevels() {
 }
 let pendingDef = null, pendingApps = null;
 function openIntro(w, l) {
-  const def = levelDef(w, l); pendingDef = def; pendingApps = [randApp()];
+  const def = levelDef(w, l); pendingDef = def; pendingApps = [randApp(def.pool)];
   $("introTitle").textContent = `${WORLDS[w].icon} ${def.name}`;
-  paintPortrait($("introCv"), pendingApps[0]);
+  paintPortrait($("introCv"), pendingApps[0], "#fff", def.twist === "shadow");
   $("introGoal").innerHTML = `Merge with your twin <b>${def.merges} times</b> before time runs out (<b>${fmt(def.time)}</b>).`;
   let tw = l === 0 || w === 0 && l === 3 ? WORLDS[w].intro : "";
   if (def.decoys && (l === 0 || w === 0 && l === 3)) tw += ` Watch out for <b>look-alikes</b>: they differ by just one thing (kind, color, or hat)!`;
@@ -1258,6 +1432,7 @@ resize();
 goTitle();
 requestAnimationFrame(loop);
 // for automated tests
+window.__draw = drawCritter; window.__look = renderLook;
 window.__cc = { get G() { return G; }, startGame, levelDef, versusDef, endlessDef, play, doMerge, update, render, SPECIES, COLORS, HATS };
 </script>
 </body>
