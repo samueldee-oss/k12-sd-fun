@@ -4,17 +4,17 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#8fd16a",
-  "theme_color": "#8fd16a",
+  "background_color": "#f5f8ef",
+  "theme_color": "#f5f8ef",
   "icons": [
     {
-      "src": "icons/icon-192.png?v=18399df9",
+      "src": "icons/icon-192.png?v=5a102730",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png?v=18399df9",
+      "src": "icons/icon-512.png?v=5a102730",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

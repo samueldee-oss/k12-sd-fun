@@ -825,34 +825,46 @@ def d_quarry(c: Canvas, t):
 
 
 def d_crowd(c: Canvas, t):
-    """Critter Crowd: a crowd of critters; two matching twins bump together with a heart."""
-    c.rect(0, 0, 100, 100, fill="#8fd16a")
-    c.rect(0, 58, 100, 74, fill="#ead7a0")
-    def critter(x, y, col, ears="cat", s=1.0):
-        if ears == "cat":
-            c.poly([(x - 9 * s, y - 4 * s), (x - 7 * s, y - 14 * s), (x - 2 * s, y - 9 * s)], fill=col, ol=INK, w=1.2)
-            c.poly([(x + 9 * s, y - 4 * s), (x + 7 * s, y - 14 * s), (x + 2 * s, y - 9 * s)], fill=col, ol=INK, w=1.2)
-        elif ears == "bunny":
-            c.ell(x - 4 * s, y - 13 * s, 2.6 * s, 7 * s, fill=col, ol=INK, w=1.2)
-            c.ell(x + 4 * s, y - 13 * s, 2.6 * s, 7 * s, fill=col, ol=INK, w=1.2)
-        c.ell(x, y, 10 * s, 9 * s, fill=col, ol=INK, w=1.4)
-        c.eye(x - 3.6 * s, y - 1 * s, 1.5 * s); c.eye(x + 3.6 * s, y - 1 * s, 1.5 * s)
-        c.blush(x - 6 * s, y + 2 * s, 1.6 * s); c.blush(x + 6 * s, y + 2 * s, 1.6 * s)
-    # background crowd
-    for x, y, col, e in ((16, 22, "#8cc8ff", "bunny"), (50, 16, "#ffe36e", "cat"), (84, 24, "#ff8fb1", "bunny"),
-                         (14, 86, "#ffb38a", "cat"), (86, 86, "#8fe3b0", "cat"), (50, 90, "#b07a52", "bunny")):
-        critter(x, y + 1.5 * sn(t + x / 40), col, e, .85)
-    # the twins (lilac cats with crowns) slide together
+    """Critter Crowd: black doodle minglers on white; two matching twins hop together."""
+    K = "#141018"
+    c.rect(0, 0, 100, 100, fill="#f5f8ef")
+    for x, y in ((20, 92), (55, 8), (90, 60), (8, 40)):
+        c.line([(x - 3, y), (x - 1.5, y - 4)], (20, 16, 24, 40), 1.2); c.line([(x + 3, y), (x + 1.5, y - 4)], (20, 16, 24, 40), 1.2)
+    def legs(x, y, sp, k):
+        for s in (-1, 1):
+            c.line([(x + s * sp, y), (x + s * sp + s * k, y + 7)], K, 1.6)
+    def eye(x, y, r):
+        c.ell(x, y, r, fill="#ffffff"); c.ell(x + r * .25, y, r * .5, fill=K)
+    # crowd: a spiky ball, a stick, a worm, a box with antenna, a ghost
+    bob = 1.5 * sn(t)
+    legs(16, 30, 3, 0); c.ell(16, 22 + bob * .5, 8, fill=K)
+    for i in range(10):
+        a = i / 10 * math.tau
+        c.poly([(16 + math.cos(a - .25) * 7, 22 + math.sin(a - .25) * 7), (16 + math.cos(a) * 11.5, 22 + math.sin(a) * 11.5), (16 + math.cos(a + .25) * 7, 22 + math.sin(a + .25) * 7)], fill=K)
+    eye(16, 22, 3.2)
+    legs(84, 34, 1, 0); c.rect(81.5, 10, 86.5, 34, fill=K, r=2.5); eye(82.6, 15, 1.9); eye(85.8, 15, 1.9)
+    for i, x in enumerate((70, 77, 84)):
+        c.ell(x, 86 + (i % 2) * -1, 4.5, fill=K)
+    c.ell(91, 83, 5.6, fill=K); eye(92, 82, 2)
+    for x in (68, 72, 76, 80, 84, 88):
+        c.line([(x, 89), (x, 93)], K, 1.1)
+    c.rect(8, 70, 24, 86, fill=K, r=2); legs(16, 86, 4, 0); c.line([(16, 70), (18, 62)], K, 1.4); c.ell(18, 61, 2, fill=K)
+    eye(13, 76, 2); eye(19, 76, 2)
+    # the twins: tall beans with a sprout and one big eye, sliding together
     k = tri(t)
-    gap = 17 - 8 * k
-    for sx in (-1, 1):
-        x = 50 + sx * gap
-        critter(x, 56, "#c7a3ff", "cat", 1.15)
-        c.poly([(x - 5, 43), (x - 5, 37), (x - 2.5, 40), (x, 35), (x + 2.5, 40), (x + 5, 37), (x + 5, 43)], fill="#ffd23f", ol=INK, w=1)
-    hy = 42 - 6 * k
-    r = 3 + 2.5 * k
-    c.ell(50 - r * .5, hy, r * .6, fill="#ff4f8b"); c.ell(50 + r * .5, hy, r * .6, fill="#ff4f8b")
-    c.poly([(50 - r * 1.05, hy + r * .15), (50 + r * 1.05, hy + r * .15), (50, hy + r * 1.3)], fill="#ff4f8b")
+    gap = 16 - 8 * k
+    for s in (-1, 1):
+        x = 50 + s * gap
+        y = 52 - 3 * abs(sn(t * 2))
+        legs(x, y + 12, 3, s * 1.5 * sn(t * 2))
+        c.ell(x, y, 8.5, 12.5, fill=K)
+        c.line([(x, y - 12), (x, y - 18)], K, 1.4)
+        c.ell(x - 3, y - 19, 3.2, 1.4, fill=K); c.ell(x + 3, y - 19, 3.2, 1.4, fill=K)
+        eye(x, y - 3, 4.4)
+    r = 2.5 + 2.5 * k
+    hy = 32 - 6 * k
+    c.ell(50 - r * .5, hy, r * .6, fill="#ff4b3e"); c.ell(50 + r * .5, hy, r * .6, fill="#ff4b3e")
+    c.poly([(50 - r * 1.05, hy + r * .15), (50 + r * 1.05, hy + r * .15), (50, hy + r * 1.3)], fill="#ff4b3e")
 
 
 # id: (background, draw function, still-frame t for the Home Screen icon, pixel-art size or 0)
@@ -877,7 +889,7 @@ ICONS = {
     "snake": ("#0f172a", d_snake, .1, 0),
     "brainy-owl": ("#bfe7ff", d_brainy, .9, 0),
     "golden-pixel-quarry": ("#2a1d3a", d_quarry, .15, 0),
-    "critter-crowd": ("#8fd16a", d_crowd, .5, 0),
+    "critter-crowd": ("#f5f8ef", d_crowd, .5, 0),
 }
 
 
