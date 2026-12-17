@@ -57,7 +57,7 @@ A comparison of the Bank Game versions (features, fun, systems lessons) is in `t
 
 ## Recent changes
 
-- 2026-12-16: Critter Crowd: each world has its own special movers: Park hoppers, Deep Sea (replaces Deep Sea: fish, jellyfish, octopus bodies; wiggly swimming), Costume Party conga lines, Swamp leapers, Space Station giant snake that shoves everyone, Doodle City street zoomers (new Car body). Player faster (265), maps about 30% smaller, timers shortened to match. Commit COMMIT.
+- 2026-12-16: Critter Crowd: each world has its own special movers: Park hoppers, Deep Sea (replaces Deep Sea: fish, jellyfish, octopus bodies; wiggly swimming), Costume Party conga lines, Swamp leapers, Space Station giant snake that shoves everyone, Doodle City street zoomers (new Car body). Player faster (265), maps about 30% smaller, timers shortened to match. Commit `d43b528`.
 - 2026-12-16: Critter Crowd redrawn in the original Mingle's style: black doodle creatures with white eyes on white paper, built from body/eyes/top/legs parts, legs that walk, black speech bubbles, black-and-white menus and a new app icon. Shadow Hollow replaced by Doodle City (look-alikes everywhere). Old saves start fresh (new save key). Commit `75e9196`.
 - 2026-12-16: Critter Crowd: 12 new shape critters, a themed critter set for each world, and a 7th world, Shadow Hollow (black shapes with glowing eyes). Endless rotates through all 7 worlds and the crowd changes to each world's critters. Commit `ca0425e`.
 - 2026-12-16: New game Critter Crowd (`critter-crowd/`): dashboard card with an animated icon, README link, Home Screen app, offline list. Commit `ee016ef`.
