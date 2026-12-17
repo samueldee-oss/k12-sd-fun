@@ -181,36 +181,37 @@
 // ============================================================ data
 // Every mingler is built from four parts: a body, eyes, a top and legs.
 // They are all black doodle creatures with white eyes (white ones with dark eyes at the Night Market).
-const BODIES = ["Bean", "Ball", "Stick", "Box", "Tower", "Pointy", "Drop", "Arch", "Wiggle Worm", "Spiky", "Cloud", "Shroom", "Hot Dog", "Star", "Diamond", "Ghost", "Bowl"];
+const BODIES = ["Bean", "Ball", "Stick", "Box", "Tower", "Pointy", "Drop", "Arch", "Wiggle Worm", "Spiky", "Cloud", "Shroom", "Hot Dog", "Star", "Diamond", "Ghost", "Bowl", "Fish", "Jelly", "Octopus", "Car"];
 const EYES = ["Cyclops", "Two-Eyed", "Three-Eyed", "Stalk-Eye", "Dot-Eyed", "Sleepy", "Odd-Eyed", "Big-Pupil", "Four-Eyed", "Visor"];
 const TOPS = ["", "Sprout", "Antenna", "Curl", "Spikes", "Tuft", "Horns", "Leaf", "Top Hat", "Party Hat", "Crown", "Flower", "Fin", "Bow", "Propeller", "Double Antenna"];
 const LEGS = ["Two Legs", "Long Legs", "No Legs", "Pogo Leg", "Many Legs", "Three Legs"];
 const LEG_H = [.32, .68, 0, .48, .22, .34];
-const ALL = { b:BODIES.map((_, i) => i), t:TOPS.map((_, i) => i) };
+const ALL = { b:BODIES.map((_, i) => i), t:TOPS.map((_, i) => i), l:LEGS.map((_, i) => i) };
+const Lg = (...n) => n.map(x => LEGS.indexOf(x));
 const B = (...n) => n.map(x => BODIES.indexOf(x)), T = (...n) => n.map(x => TOPS.indexOf(x));
 const TOTAL_LOOKS = BODIES.length * EYES.length * TOPS.length * LEGS.length;
 
 const WORLDS = [
-  { name:"Sunny Park", icon:"🌳", bg:"park", twist:"none", tag:"Warm-up",
+  { name:"Sunny Park", icon:"🌳", bg:"park", twist:"none", style:"hop", tag:"Warm-up, with bouncy hoppers",
     pool:{ b:B("Bean", "Ball", "Box", "Shroom", "Cloud", "Wiggle Worm", "Drop", "Bowl"), t:T("", "Sprout", "Leaf", "Curl", "Tuft", "Flower", "Bow", "Top Hat") },
     intro:"Bump into your twin to merge. Then you become someone new, and you hunt again!" },
-  { name:"Busy Beach", icon:"🏖️", bg:"beach", twist:"fast", tag:"Everyone's in a hurry",
-    pool:{ b:B("Ball", "Drop", "Star", "Hot Dog", "Wiggle Worm", "Ghost", "Spiky", "Bowl"), t:T("", "Fin", "Curl", "Spikes", "Propeller", "Flower", "Antenna", "Tuft") },
-    intro:"Beach day! Everyone here walks super fast, so keep your eyes moving." },
-  { name:"Night Market", icon:"🏮", bg:"night", twist:"dark", tag:"Lantern light only", invert:true,
+  { name:"Deep Sea", icon:"🐙", bg:"sea", twist:"fast", style:"swim", tag:"Speedy sea creatures",
+    pool:{ b:B("Fish", "Jelly", "Octopus", "Spiky", "Star", "Wiggle Worm", "Drop", "Ball"), t:T("", "Fin", "Curl", "Spikes", "Antenna", "Crown", "Tuft", "Bow"), l:Lg("No Legs", "Many Legs") },
+    intro:"Under the sea! Fish, jellyfish, octopuses and sea urchins swim around fast and wiggly." },
+  { name:"Night Market", icon:"🏮", bg:"night", twist:"dark", style:"none", tag:"Lantern light only", invert:true,
     pool:{ b:B("Ghost", "Bean", "Tower", "Stick", "Pointy", "Drop", "Spiky", "Diamond"), t:T("", "Horns", "Curl", "Antenna", "Tuft", "Top Hat", "Crown", "Spikes") },
     intro:"It's night, and everyone glows white. You can only see near your lantern (and the market lamps)." },
-  { name:"Costume Party", icon:"🎩", bg:"party", twist:"costume", tag:"Tops keep swapping",
+  { name:"Costume Party", icon:"🎩", bg:"party", twist:"costume", style:"conga", tag:"Tops swap, conga lines",
     pool:{ b:B("Star", "Diamond", "Pointy", "Box", "Ball", "Cloud", "Bean", "Arch"), t:T("Party Hat", "Crown", "Top Hat", "Bow", "Flower", "Propeller", "Curl", "") },
-    intro:"Every few seconds everyone swaps what's on their head... except your twin! Your twin always keeps your look." },
-  { name:"Shy Swamp", icon:"🐸", bg:"swamp", twist:"shy", tag:"Your twin runs away",
+    intro:"Every few seconds everyone swaps what's on their head... except your twin! And watch out for the conga line dancing around the room." },
+  { name:"Shy Swamp", icon:"🐸", bg:"swamp", twist:"shy", style:"leap", tag:"Shy twin, leaping critters",
     pool:{ b:B("Wiggle Worm", "Shroom", "Drop", "Bean", "Bowl", "Hot Dog", "Arch", "Spiky"), t:T("Sprout", "Leaf", "Flower", "Tuft", "Horns", "", "Antenna", "Curl") },
     intro:"Your twin is shy and scoots away when you get close. They get tired, so keep chasing! It's foggy, too." },
-  { name:"Space Station", icon:"🚀", bg:"space", twist:"space", tag:"No gravity",
+  { name:"Space Station", icon:"🚀", bg:"space", twist:"space", style:"snake", tag:"No gravity, giant space snake",
     pool:{ b:B("Diamond", "Pointy", "Star", "Box", "Tower", "Ball", "Ghost", "Hot Dog"), t:T("Double Antenna", "Antenna", "Propeller", "Spikes", "Horns", "Crown", "", "Fin") },
-    intro:"No gravity! You float and slide, so start slowing down early." },
-  { name:"Doodle City", icon:"🏙️", bg:"city", twist:"lookalike", tag:"Look-alikes everywhere",
-    pool:ALL, intro:"The biggest crowd of all, and it's full of <b>look-alikes</b> that differ by just one part. Check every part!" },
+    intro:"No gravity! You float and slide. And a giant space snake slithers around, shoving everyone out of its way!" },
+  { name:"Doodle City", icon:"🏙️", bg:"city", twist:"lookalike", style:"zoom", tag:"Street zoomers, look-alikes",
+    pool:ALL, intro:"City streets! Some minglers zoom super fast back and forth across the street, and the crowd is full of <b>look-alikes</b> that differ by just one part." },
 ];
 
 const CHAT = [
@@ -293,6 +294,10 @@ function bodyInfo(b, yb) {
     case "Star": return { top:yb - 1.78, ex:0, ey:yb - .82, legs:[-.38, .38], draw:c => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .42 : .92; p.push(Math.cos(a) * r, yb - .88 + Math.sin(a) * r); } c.lineJoin = "round"; c.lineWidth = .12; c.strokeStyle = FG; poly(c, p); c.stroke(); } };
     case "Diamond": return { top:yb - 1.75, ex:0, ey:yb - .9, legs:[-.12, .12], draw:c => { c.lineJoin = "round"; c.lineWidth = .14; c.strokeStyle = FG; poly(c, [0, yb - 1.72, .72, yb - .86, 0, yb - .02, -.72, yb - .86]); c.stroke(); } };
     case "Ghost": return { top:yb - 1.55, ex:0, ey:yb - .98, legs:[-.3, .3], draw:c => { c.beginPath(); c.moveTo(-.7, yb - .85); c.arc(0, yb - .85, .7, Math.PI, 0); c.lineTo(.7, yb - .05); for (let k = 0; k < 4; k++) { const x0 = .7 - k * .35; c.quadraticCurveTo(x0 - .175, k % 2 ? -.25 + yb : yb + .1, x0 - .35, yb - .05); } c.closePath(); c.fill(); } };
+    case "Fish": return { top:yb - 1.05, tx:-.15, ex:-.32, ey:yb - .62, legs:[-.35, .3], draw:c => { ell(c, -.1, yb - .55, .78, .52); poly(c, [.55, yb - .55, 1.18, yb - 1.0, 1.08, yb - .55, 1.18, yb - .1]); poly(c, [-.35, yb - .98, .05, yb - 1.25, .25, yb - .95]); } };
+    case "Jelly": return { top:yb - 1.42, ex:0, ey:yb - .98, legs:[-.25, .25], draw:c => { c.beginPath(); c.moveTo(-.68, yb - .75); c.arc(0, yb - .75, .68, Math.PI, 0); for (let k = 0; k < 4; k++) { const x0 = .68 - k * .34; c.quadraticCurveTo(x0 - .17, yb - .6, x0 - .34, yb - .75); } c.fill(); c.strokeStyle = FG; c.lineWidth = .09; c.lineCap = "round"; for (const x0 of [-.45, -.15, .15, .45]) { c.beginPath(); c.moveTo(x0, yb - .7); c.quadraticCurveTo(x0 + .15, yb - .45, x0, yb - .25); c.quadraticCurveTo(x0 - .15, yb - .05, x0 + .05, yb + .05); c.stroke(); } } };
+    case "Octopus": return { top:yb - 1.68, ex:0, ey:yb - 1.05, legs:[-.3, .3], draw:c => { ell(c, 0, yb - 1.0, .62, .68); c.strokeStyle = FG; c.lineWidth = .16; c.lineCap = "round"; for (const x0 of [-.5, -.25, 0, .25, .5]) { const s = x0 < 0 ? -1 : 1; c.beginPath(); c.moveTo(x0 * .8, yb - .55); c.quadraticCurveTo(x0 * 1.3, yb - .2, x0 * 1.5 + s * .05, yb - .05); c.quadraticCurveTo(x0 * 1.7 + s * .2, yb + .02, x0 * 1.6 + s * .18, yb - .14); c.stroke(); } } };
+    case "Car": return { top:yb - 1.05, ex:-.03, ey:yb - .8, legs:[-.6, .6], draw:c => { rrect(c, -1.0, yb - .68, 2.0, .55, .2); rrect(c, -.55, yb - 1.05, 1.0, .5, .22); circ(c, -.58, yb - .14, .2); circ(c, .58, yb - .14, .2); c.fillStyle = BG; circ(c, -.58, yb - .14, .07); circ(c, .58, yb - .14, .07); c.fillRect(.82, yb - .55, .12, .1); c.fillStyle = FG; } };
     case "Bowl": return { top:yb - .95, ex:0, ey:yb - .58, legs:[-.35, .35], draw:c => { c.beginPath(); c.moveTo(-.95, yb - .95); c.lineTo(.95, yb - .95); c.bezierCurveTo(.95, yb + .15, -.95, yb + .15, -.95, yb - .95); c.fill(); } };
   }
 }
@@ -414,14 +419,15 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const ri = n => (Math.random() * n) | 0;
 const pick = arr => arr[ri(arr.length)];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const randApp = (pl = ALL) => ({ b:pick(pl.b), e:ri(EYES.length), t:pick(pl.t), l:ri(LEGS.length) });
+const randApp = (pl = ALL) => ({ b:pick(pl.b), e:ri(EYES.length), t:pick(pl.t), l:pick(pl.l || ALL.l) });
 const sameApp = (a, b) => a.b === b.b && a.e === b.e && a.t === b.t && a.l === b.l;
 function oneOff(a, pl = ALL) {
   const b = { ...a }, k = ri(4);
   if (k === 0 && pl.b.length > 1) do b.b = pick(pl.b); while (b.b === a.b);
   else if (k === 1) do b.e = ri(EYES.length); while (b.e === a.e);
   else if (k === 2 && pl.t.length > 1) do b.t = pick(pl.t); while (b.t === a.t);
-  else do b.l = ri(LEGS.length); while (b.l === a.l);
+  else if ((pl.l || ALL.l).length > 1) do b.l = pick(pl.l || ALL.l); while (b.l === a.l);
+  else do b.e = ri(EYES.length); while (b.e === a.e);
   return b;
 }
 
@@ -451,7 +457,7 @@ function makeBg(kind, W, H) {
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), lamps = [];
   const rr = n => Math.random() * n;
-  const PAPER = { park:"#f5f8ef", beach:"#fbf6ea", night:"#1d1a2e", party:"#fbf6fb", swamp:"#eef2ea", space:"#f2f1fa", city:"#f6f6f4" }[kind] || "#fff";
+  const PAPER = { park:"#f5f8ef", beach:"#fbf6ea", sea:"#eaf4fa", night:"#1d1a2e", party:"#fbf6fb", swamp:"#eef2ea", space:"#f2f1fa", city:"#f6f6f4" }[kind] || "#fff";
   const DOOD = kind === "night" ? "rgba(255,255,255,.10)" : "rgba(20,16,24,.11)";
   x.fillStyle = PAPER; x.fillRect(0, 0, W, H);
   x.strokeStyle = DOOD; x.fillStyle = DOOD; x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = 3;
@@ -465,6 +471,11 @@ function makeBg(kind, W, H) {
     for (let row = 0; row < H; row += 140) { x.beginPath(); for (let i = 0; i <= W; i += 10) x.lineTo(i, row + 60 + Math.sin(i / 30 + row) * 6); x.stroke(); }
     for (let i = 0; i < n(45000); i++) { const px = rr(W), py = rr(H); x.beginPath(); for (let k = 0; k < 30; k++) { const a = k / 30 * Math.PI * 4, r = 2 + k * .4; x.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); } x.stroke(); }
     for (let i = 0; i < n(110000); i++) { const px = rr(W), py = rr(H); x.beginPath(); x.arc(px, py, 50, Math.PI, 0); x.closePath(); x.stroke(); for (const d of [-25, 0, 25]) stroke(px, py - 50, px + d, py); stroke(px, py, px, py + 60); }
+  } else if (kind === "sea") {
+    x.strokeStyle = "rgba(40,90,130,.16)";
+    for (let i = 0; i < n(5000); i++) { x.beginPath(); x.arc(rr(W), rr(H), rand(3, 9), 0, 7); x.stroke(); }
+    for (let i = 0; i < n(16000); i++) { const px = rr(W), py = rr(H), h = rand(40, 90); x.beginPath(); x.moveTo(px, py); for (let k = 1; k <= 10; k++) x.lineTo(px + Math.sin(k * .9) * 7, py - h * k / 10); x.stroke(); }
+    for (let row = 30; row < H; row += 110) { x.beginPath(); for (let i = 0; i <= W; i += 12) x.lineTo(i, row + Math.sin(i / 22 + row) * 4); x.stroke(); }
   } else if (kind === "night") {
     for (let i = 0; i < n(6000); i++) { x.beginPath(); x.arc(rr(W), rr(H), rand(1, 2.5), 0, 7); x.fill(); }
     const m = Math.max(6, n(150000));
@@ -507,16 +518,16 @@ function makeBg(kind, W, H) {
 function levelDef(w, l) {
   const W0 = WORLDS[w];
   const crowd = 22 + w * 11 + l * 6;
-  const Wd = Math.round(1000 + crowd * 13), Hd = Math.round(Wd * .68);
+  const Wd = Math.round(760 + crowd * 9), Hd = Math.round(Wd * .68);
   const merges = 3 + Math.floor(l / 2);
-  let per = 15 + crowd * .14;
+  let per = 11 + crowd * .11;
   if (W0.twist === "dark" || W0.twist === "lookalike") per *= 1.35; else if (W0.twist === "shy") per *= 1.35; else if (W0.twist === "space") per *= 1.25; else if (W0.twist === "fast") per *= 1.1;
   let decoys = w === 0 ? (l >= 3 ? l - 1 : 0) : 1 + Math.floor(l / 2) + Math.floor(w / 2);
   if (W0.twist === "lookalike") decoys = 6 + l * 2;
-  return { mode:"story", w, l, crowd, W:Wd, H:Hd, merges, time:Math.round(merges * per + 8), decoys, twist:W0.twist, bg:W0.bg, pool:W0.pool, name:`${W0.name} ${l + 1}` };
+  return { mode:"story", w, l, crowd, W:Wd, H:Hd, merges, time:Math.round(merges * per + 8), decoys, twist:W0.twist, style:W0.style, bg:W0.bg, pool:W0.pool, name:`${W0.name} ${l + 1}` };
 }
-function endlessDef() { return { mode:"endless", crowd:60, W:1900, H:1300, merges:Infinity, time:45, decoys:2, twist:"none", bg:"park", pool:WORLDS[0].pool, name:"Endless" }; }
-function versusDef() { return { mode:"versus", crowd:40, W:1250, H:820, merges:5, time:Infinity, decoys:2, twist:"none", bg:"park", pool:ALL, name:"Twin Race", fitAll:true }; }
+function endlessDef() { return { mode:"endless", crowd:60, W:1500, H:1020, merges:Infinity, time:45, decoys:2, twist:"none", style:"hop", bg:"park", pool:WORLDS[0].pool, name:"Endless" }; }
+function versusDef() { return { mode:"versus", crowd:40, W:1100, H:720, merges:5, time:Infinity, decoys:2, twist:"none", bg:"park", pool:ALL, name:"Twin Race", fitAll:true }; }
 
 function newEnt(app, x, y) {
   return { app, x, y, vx:0, vy:0, tx:x, ty:y, wait:rand(0, 2), spd:rand(42, 72), bob:rand(0, 6), owner:-1, decoy:false, bubble:null, bumpCd:0, stamina:2.2, rest:0, sparkle:0 };
@@ -539,6 +550,7 @@ function startGame(def, presetApps) {
     const e = newEnt(crowdApp(g), x, y); e.tx = x; e.ty = y; g.ents.push(e);
   }
   g.hot = []; for (let i = 0; i < Math.max(3, def.crowd / 10); i++) g.hot.push({ x:rand(120, def.W - 120), y:rand(120, def.H - 120) });
+  applyStyle(g);
   G = g;
   cam.z = zoomFor(g);
   cam.x = g.players[0].e.x; cam.y = g.players[0].e.y;
@@ -548,6 +560,58 @@ function startGame(def, presetApps) {
   return g;
 }
 // random look for a crowd member: never the same as any player's look
+// Special movers for each world: hoppers, swimmers, conga lines, leapers, street zoomers and the space snake.
+function applyStyle(g) {
+  const crowd = g.ents.filter(e => !e.isPlayer);
+  for (const e of crowd) { e.zoom = e.hopper = e.leaper = e.conga = null; e.leapT = 0; }
+  g.conga = []; g.snake = null;
+  const some = f => crowd.filter(() => Math.random() < f);
+  if (g.style === "hop") some(.35).forEach(e => e.hopper = true);
+  if (g.style === "leap") some(.4).forEach(e => e.leaper = true);
+  if (g.style === "zoom") some(.4).forEach(e => e.zoom = { y:e.y, dir:Math.random() < .5 ? -1 : 1, sp:rand(280, 400) });
+  if (g.style === "conga") {
+    const lines = 1 + Math.floor(crowd.length / 45), pool = crowd.slice();
+    for (let n = 0; n < lines; n++) {
+      const rx = Math.min(g.W * .32, 360), ry = Math.min(g.H * .3, 240);
+      const L = { a:rand(0, 7), sp:(Math.random() < .5 ? -1 : 1) * rand(.45, .6), cx:g.W * (lines > 1 ? (n + .5) / lines : .5), cy:g.H / 2, rx:lines > 1 ? Math.min(rx, g.W / lines * .4) : rx, ry, gap:0 };
+      L.gap = 44 / ((L.rx + L.ry) / 2);
+      for (let i = 0; i < 12 && pool.length; i++) { const e = pool.splice(ri(pool.length), 1)[0]; e.conga = { L, i }; }
+      g.conga.push(L);
+    }
+  }
+  if (g.style === "snake") {
+    const segs = []; const x0 = rand(200, g.W - 200), y0 = rand(200, g.H - 200);
+    for (let i = 0; i < 26; i++) segs.push({ x:x0 - i * 15, y:y0 });
+    g.snake = { segs, ang:0, tx:rand(100, g.W - 100), ty:rand(100, g.H - 100), sp:200, tT:5 };
+  }
+}
+function updateSpecial(g, dt) {
+  for (const L of g.conga) L.a += L.sp * dt;
+  const S = g.snake;
+  if (S) {
+    const h = S.segs[0];
+    S.tT -= dt;
+    if (Math.hypot(S.tx - h.x, S.ty - h.y) < 70 || S.tT <= 0) { S.tx = rand(90, g.W - 90); S.ty = rand(90, g.H - 90); S.tT = rand(3, 6); }
+    let want = Math.atan2(S.ty - h.y, S.tx - h.x) + Math.sin(g.t * 3) * .5, d = want - S.ang;
+    while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+    S.ang += clamp(d, -2.4 * dt, 2.4 * dt);
+    h.x = clamp(h.x + Math.cos(S.ang) * S.sp * dt, 20, g.W - 20); h.y = clamp(h.y + Math.sin(S.ang) * S.sp * dt, 20, g.H - 20);
+    for (let i = 1; i < S.segs.length; i++) {
+      const a = S.segs[i - 1], b = S.segs[i], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1;
+      if (dd > 15) { b.x = a.x + dx / dd * 15; b.y = a.y + dy / dd * 15; }
+    }
+    // the snake shoves everyone out of its way
+    for (const e of g.ents) {
+      for (let i = 0; i < S.segs.length; i += 2) {
+        const sg = S.segs[i], r = snakeR(i) + R * .8, dx = e.x - sg.x, dy = e.y - sg.y, dd = Math.hypot(dx, dy);
+        if (dd >= r || dd === 0) continue;
+        e.x = sg.x + dx / dd * r; e.y = sg.y + dy / dd * r;
+        if (e.isPlayer) { e.vx += dx / dd * 260; e.vy += dy / dd * 260; if (!e.bubble) { say(e, "Whoa! Snake!", 1); SFX.eek(); } }
+      }
+    }
+  }
+}
+const snakeR = i => Math.max(8, 20 - i * .45);
 function crowdApp(g) { let a; do a = randApp(g.pool); while (g.players.some(p => sameApp(p.e.app, a))); return a; }
 
 function viewHalf() { return { hw:VW / 2 / cam.z, hh:VH / 2 / cam.z }; }
@@ -616,7 +680,7 @@ function inputDir(pi, versus) {
 }
 
 // ============================================================ update
-const PSPEED = 185;
+const PSPEED = 265;
 function update(dt) {
   const g = G; if (!g || g.paused) return;
   g.t += dt;
@@ -628,9 +692,9 @@ function update(dt) {
     const e = p.e, d = inputDir(e.pi, versus);
     if (g.over || g.mode === "demo") { d.x = d.y = 0; }
     if (g.twist === "space") {
-      e.vx += d.x * 520 * dt; e.vy += d.y * 520 * dt;
+      e.vx += d.x * 720 * dt; e.vy += d.y * 720 * dt;
       const f = Math.pow(.35, dt); e.vx *= f; e.vy *= f;
-      const s = Math.hypot(e.vx, e.vy); if (s > 260) { e.vx *= 260 / s; e.vy *= 260 / s; }
+      const s = Math.hypot(e.vx, e.vy); if (s > 340) { e.vx *= 340 / s; e.vy *= 340 / s; }
     } else {
       const k = 1 - Math.pow(.0005, dt);
       e.vx += (d.x * PSPEED - e.vx) * k; e.vy += (d.y * PSPEED - e.vy) * k;
@@ -640,6 +704,7 @@ function update(dt) {
   }
 
   // crowd
+  updateSpecial(g, dt);
   for (const e of g.ents) {
     if (e.isPlayer) continue;
     e.bumpCd = Math.max(0, e.bumpCd - dt); e.sparkle = Math.max(0, e.sparkle - dt);
@@ -660,6 +725,17 @@ function update(dt) {
       }
       e.fleeing = false; e.stamina = Math.min(2.2, e.stamina + dt * .6);
     }
+    if (e.zoom && !e.fleeing) {
+      const z = e.zoom; if (e.x < R + 30) z.dir = 1; else if (e.x > g.W - R - 30) z.dir = -1;
+      const sp = e.owner >= 0 ? Math.min(z.sp, 240) : z.sp;
+      e.vx = z.dir * sp; e.vy = (z.y - e.y) * 4; e.moving = true; continue;
+    }
+    if (e.conga && !e.fleeing) {
+      const { L, i } = e.conga, a = L.a - Math.sign(L.sp) * i * L.gap;
+      const tx = L.cx + Math.cos(a) * L.rx, ty = L.cy + Math.sin(a) * L.ry, dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
+      const sp = Math.min(320, d * 5); e.vx = d ? dx / d * sp : 0; e.vy = d ? dy / d * sp : 0; e.moving = true; continue;
+    }
+    if (e.leaper) { e.leapT = Math.max(0, e.leapT - dt); if (e.leapT <= 0 && Math.random() < dt * .7) e.leapT = .35; }
     if (e.wait > 0) {
       e.wait -= dt; e.vx *= .85; e.vy *= .85; e.moving = false;
       if (e.wait <= 0) {
@@ -670,8 +746,14 @@ function update(dt) {
     } else {
       const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
       if (d < 10) { e.wait = rand(.6, 3.2) / (spd > 1 ? 1.8 : 1); }
-      else { const s = e.spd * spd; e.vx = dx / d * s; e.vy = dy / d * s; e.moving = true; }
+      else {
+        let s = e.spd * spd;
+        if (e.hopper) s *= Math.sin(g.t * 7 + e.bob) > 0 ? 2.6 : .05;
+        if (e.leaper) s *= e.leapT > 0 ? 5.5 : .25;
+        e.vx = dx / d * s; e.vy = dy / d * s; e.moving = true;
+      }
     }
+    if (g.style === "swim" && e.moving) { const w = Math.sin(g.t * 4 + e.bob) * .7, vx = e.vx; e.vx -= e.vy * w; e.vy += vx * w; }
     if (g.twist === "space") { e.vx += Math.sin(g.t * .7 + e.bob) * 6; e.vy += Math.cos(g.t * .6 + e.bob) * 6; }
   }
   for (const p of g.players) { const b = p.e.bubble; if (b) { b.t -= dt; if (b.t <= 0) p.e.bubble = null; } }
@@ -807,10 +889,11 @@ function doMerge(g, p) {
     g.decoys = 2 + Math.floor(p.merges / 2);
     const wi = Math.floor(p.merges / 4) % WORLDS.length, W1 = WORLDS[wi];
     if (W1.twist !== g.twist) {
-      g.twist = W1.twist; g.invert = W1.twist === "dark"; g.pool = W1.pool;
+      g.twist = W1.twist; g.invert = W1.twist === "dark"; g.pool = W1.pool; g.style = W1.style;
       const r = makeBg(W1.bg, g.W, g.H); g.bgCanvas = r.canvas; g.lamps = r.lamps;
       // the whole crowd changes into this world's critters (you keep your look, so does your twin)
       for (const e of g.ents) if (!e.isPlayer && e.owner < 0) e.app = crowdApp(g);
+      applyStyle(g);
       toast(W1.icon + " " + W1.name + "!", 1.8);
     }
   }
@@ -878,6 +961,7 @@ function render() {
   for (const e of list) { ctx.beginPath(); ctx.ellipse(e.x, e.y + R * .98, R * .85, R * .26, 0, 0, 7); ctx.fill(); }
   const ink = g.invert ? "#f7f3ea" : "#141018";
   const k = R / SU;
+  if (g.snake) drawSnake(g, ink);
   for (const e of list) {
     const walk = e.moving ? Math.abs(Math.sin(g.t * 11 + e.bob)) : 0;
     const idle = Math.sin(g.t * 2.2 + e.bob) * .5 + .5;
@@ -885,7 +969,11 @@ function render() {
     const lift = walk * 5 + (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0);
     const spr = sprite(e.app, g.invert);
     const hop = LEGS[e.app.l] === "No Legs" || LEGS[e.app.l] === "Pogo Leg";
-    const lft = hop ? walk * 9 + (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0) : (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0);
+    let lft = hop ? walk * 9 + (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0) : (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0);
+    if (e.hopper && e.moving) lft += Math.max(0, Math.sin(g.t * 7 + e.bob)) * 16;
+    if (e.leaper && e.leapT > 0) lft += Math.sin((.35 - e.leapT) / .35 * Math.PI) * 22;
+    if (g.style === "swim") lft += 4 + Math.sin(g.t * 3 + e.bob) * 4;
+    if (e.zoom) { ctx.strokeStyle = ink; ctx.globalAlpha = .35; ctx.lineWidth = 2.5; for (const yy of [-R * .2, R * .2, R * .6]) { ctx.beginPath(); ctx.moveTo(e.x - e.zoom.dir * R * 1.3, e.y + yy); ctx.lineTo(e.x - e.zoom.dir * R * 2.6, e.y + yy); ctx.stroke(); } ctx.globalAlpha = 1; }
     // legs (walk cycle), then body
     ctx.save(); ctx.translate(e.x, e.y - lft); ctx.scale(R, R);
     drawLegs(ctx, e.app, e.moving && !hop ? g.t * 14 + e.bob : 0, ink);
@@ -960,6 +1048,20 @@ function render() {
     const dx = s.x - s.x0, dy = s.y - s.y0, d = Math.hypot(dx, dy), m = Math.min(d, 60);
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x0 + (d ? dx / d * m : 0), s.y0 + (d ? dy / d * m : 0), 24, 0, 7); ctx.fill();
     ctx.globalAlpha = 1;
+  }
+}
+function drawSnake(g, ink) {
+  const S = g.snake;
+  ctx.fillStyle = "rgba(0,0,0,.1)";
+  for (let i = S.segs.length - 1; i >= 0; i -= 2) { const s = S.segs[i]; ctx.beginPath(); ctx.ellipse(s.x, s.y + snakeR(i) * .9, snakeR(i), snakeR(i) * .35, 0, 0, 7); ctx.fill(); }
+  ctx.fillStyle = ink;
+  for (let i = S.segs.length - 1; i >= 0; i--) { const s = S.segs[i], w = Math.sin(g.t * 8 - i * .5) * 2; ctx.beginPath(); ctx.arc(s.x, s.y - 6 + w, snakeR(i), 0, 7); ctx.fill(); }
+  const h = S.segs[0], a = S.ang, cx = Math.cos(a), sy = Math.sin(a);
+  if (Math.sin(g.t * 6) > .2) { ctx.strokeStyle = "#ff4b3e"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(h.x + cx * 20, h.y - 6 + sy * 20); ctx.lineTo(h.x + cx * 32, h.y - 6 + sy * 32); ctx.stroke(); }
+  for (const sd of [-1, 1]) {
+    const ex = h.x + cx * 6 - sy * sd * 9, ey = h.y - 10 + sy * 6 + cx * sd * 9;
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex, ey, 6.5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#141018"; ctx.beginPath(); ctx.arc(ex + cx * 2.5, ey + sy * 2.5, 3.2, 0, 7); ctx.fill();
   }
 }
 function heart(c, x, y, s) {
@@ -1087,7 +1189,7 @@ function togglePause() {
 
 // ============================================================ flows
 function startDemo() {
-  const g = startGame({ mode:"demo", crowd:55, W:1500, H:1050, merges:Infinity, time:Infinity, decoys:0, twist:"none", bg:"park" });
+  const g = startGame({ mode:"demo", crowd:55, W:1500, H:1050, merges:Infinity, time:Infinity, decoys:0, twist:"none", style:"hop", bg:"park" });
   g.ents = g.ents.filter(e => !e.isPlayer); g.players = [];
   g.hot = []; for (let i = 0; i < 6; i++) g.hot.push({ x:rand(200, 1300), y:rand(200, 850) });
   cam.z = clamp(Math.max(VW, VH) / 900, .7, 1.5);
