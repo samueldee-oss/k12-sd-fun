@@ -89,7 +89,7 @@
   <div class="pill vsscore" id="vs1" style="display:none">0</div>
   <div class="pill vsscore" id="vs2" style="display:none">0</div>
   <div class="pill you" id="you2" style="display:none"><canvas id="youCv2" width="108" height="108"></canvas><span>P2</span></div>
-  <button class="hbtn" id="hintBtn" title="Hint (costs 5 seconds)">💡</button>
+  <button class="hbtn" id="hintBtn" title="Hint (fewer stars)">💡</button>
   <button class="hbtn" id="pauseBtn" title="Pause">⏸</button>
 </div>
 <div id="toast"></div>
@@ -100,7 +100,7 @@
   <div class="sub">Find your twin. Merge. Become someone new!</div>
   <div class="menu">
     <button class="btn" id="bPlay">▶ Play</button>
-    <button class="btn pink" id="bEndless">∞ Endless</button>
+    <button class="btn pink" id="bEndless">🌍 Mega Crowd</button>
     <button class="btn sky" id="bVersus">👥 2 Players</button>
     <button class="btn mint" id="bDex">📖 Critterdex <span id="dexCount"></span></button>
     <button class="btn small" id="bSound">🔊 Sound on</button>
@@ -159,7 +159,7 @@
       <div><canvas class="portrait p1" id="vsCv1" width="240" height="240"></canvas><b style="color:#ff7a1a">Player 1</b></div>
       <div><canvas class="portrait p2" id="vsCv2" width="240" height="240"></canvas><b style="color:#2f8cff">Player 2</b></div>
     </div>
-    <div class="tip">Each player has their own twin hiding in the crowd. First to <b>5 merges</b> wins!</div>
+    <div class="tip">Each player has their own twin hiding in the crowd. Keep merging until nobody is left. <b>Most merges wins!</b></div>
     <div class="small">Player 1: W A S D &nbsp;·&nbsp; Player 2: arrow keys<br>On a tablet: Player 1 drags on the left half, Player 2 on the right half.</div>
     <div class="btnrow"><button class="btn" id="bVsStart">Go!</button><button class="btn small" data-go="title">◀ Back</button></div>
   </div>
@@ -195,23 +195,23 @@ const WORLDS = [
   { name:"Sunny Park", icon:"🌳", bg:"park", twist:"none", style:"hop", tag:"Warm-up, with bouncy hoppers",
     pool:{ b:B("Bean", "Ball", "Box", "Shroom", "Cloud", "Wiggle Worm", "Drop", "Bowl"), t:T("", "Sprout", "Leaf", "Curl", "Tuft", "Flower", "Bow", "Top Hat") },
     intro:"Bump into your twin to merge. Then you become someone new, and you hunt again!" },
-  { name:"Deep Sea", icon:"🐙", bg:"sea", twist:"fast", style:"swim", tag:"Speedy sea creatures",
+  { name:"Deep Sea", icon:"🐙", bg:"sea", twist:"fast", style:"swirl", tag:"Swirling schools",
     pool:{ b:B("Fish", "Jelly", "Octopus", "Spiky", "Star", "Wiggle Worm", "Drop", "Ball"), t:T("", "Fin", "Curl", "Spikes", "Antenna", "Crown", "Tuft", "Bow"), l:Lg("No Legs", "Many Legs") },
-    intro:"Under the sea! Fish, jellyfish, octopuses and sea urchins swim around fast and wiggly." },
+    intro:"Under the sea! Fish, jellyfish, octopuses and sea urchins swim together in swirling schools. Your twin is swirling somewhere!" },
   { name:"Night Market", icon:"🏮", bg:"night", twist:"dark", style:"none", tag:"Lantern light only", invert:true,
     pool:{ b:B("Ghost", "Bean", "Tower", "Stick", "Pointy", "Drop", "Spiky", "Diamond"), t:T("", "Horns", "Curl", "Antenna", "Tuft", "Top Hat", "Crown", "Spikes") },
     intro:"It's night, and everyone glows white. You can only see near your lantern (and the market lamps)." },
-  { name:"Costume Party", icon:"🎩", bg:"party", twist:"costume", style:"conga", tag:"Tops swap, conga lines",
+  { name:"Costume Party", icon:"🎩", bg:"party", twist:"costume", style:"rings", tag:"Dance rings, tops swap",
     pool:{ b:B("Star", "Diamond", "Pointy", "Box", "Ball", "Cloud", "Bean", "Arch"), t:T("Party Hat", "Crown", "Top Hat", "Bow", "Flower", "Propeller", "Curl", "") },
-    intro:"Every few seconds everyone swaps what's on their head... except your twin! And watch out for the conga line dancing around the room." },
+    intro:"Every few seconds everyone swaps what's on their head... except your twin! And everyone dances in big spinning rings!" },
   { name:"Shy Swamp", icon:"🐸", bg:"swamp", twist:"shy", style:"leap", tag:"Shy twin, leaping critters",
     pool:{ b:B("Wiggle Worm", "Shroom", "Drop", "Bean", "Bowl", "Hot Dog", "Arch", "Spiky"), t:T("Sprout", "Leaf", "Flower", "Tuft", "Horns", "", "Antenna", "Curl") },
     intro:"Your twin is shy and scoots away when you get close. They get tired, so keep chasing! It's foggy, too." },
-  { name:"Space Station", icon:"🚀", bg:"space", twist:"space", style:"snake", tag:"No gravity, giant space snake",
+  { name:"Space Station", icon:"🚀", bg:"space", twist:"space", style:"snake", tag:"One giant mingler snake",
     pool:{ b:B("Diamond", "Pointy", "Star", "Box", "Tower", "Ball", "Ghost", "Hot Dog"), t:T("Double Antenna", "Antenna", "Propeller", "Spikes", "Horns", "Crown", "", "Fin") },
-    intro:"No gravity! You float and slide. And a giant space snake slithers around, shoving everyone out of its way!" },
-  { name:"Doodle City", icon:"🏙️", bg:"city", twist:"lookalike", style:"zoom", tag:"Street zoomers, look-alikes",
-    pool:ALL, intro:"City streets! Some minglers zoom super fast back and forth across the street, and the crowd is full of <b>look-alikes</b> that differ by just one part." },
+    intro:"No gravity! You float and slide. And the whole crowd has linked up into a giant slinky snake that slithers around. Find your twin in the chain!" },
+  { name:"Doodle City", icon:"🏙️", bg:"city", twist:"lookalike", style:"lanes", tag:"Rows zooming back and forth",
+    pool:ALL, intro:"City streets! Everyone lines up in rows that zoom super fast back and forth, and the crowd is full of <b>look-alikes</b> that differ by just one part." },
 ];
 
 const CHAT = [
@@ -517,17 +517,14 @@ function makeBg(kind, W, H) {
 // ============================================================ game setup
 function levelDef(w, l) {
   const W0 = WORLDS[w];
-  const crowd = 22 + w * 11 + l * 6;
-  const Wd = Math.round(760 + crowd * 9), Hd = Math.round(Wd * .68);
-  const merges = 3 + Math.floor(l / 2);
-  let per = 11 + crowd * .11;
-  if (W0.twist === "dark" || W0.twist === "lookalike") per *= 1.35; else if (W0.twist === "shy") per *= 1.35; else if (W0.twist === "space") per *= 1.25; else if (W0.twist === "fast") per *= 1.1;
-  let decoys = w === 0 ? (l >= 3 ? l - 1 : 0) : 1 + Math.floor(l / 2) + Math.floor(w / 2);
-  if (W0.twist === "lookalike") decoys = 6 + l * 2;
-  return { mode:"story", w, l, crowd, W:Wd, H:Hd, merges, time:Math.round(merges * per + 8), decoys, twist:W0.twist, style:W0.style, bg:W0.bg, pool:W0.pool, name:`${W0.name} ${l + 1}` };
+  const crowd = 8 + w * 3 + l * 3;
+  const Wd = Math.round(620 + crowd * 16), Hd = Math.round(Wd * .68);
+  let decoys = w === 0 ? (l >= 3 ? 1 : 0) : 1 + Math.floor(l / 3);
+  if (W0.twist === "lookalike") decoys = 2 + Math.floor(l / 2);
+  return { mode:"story", w, l, crowd, W:Wd, H:Hd, merges:crowd, time:Infinity, decoys, twist:W0.twist, style:W0.style, bg:W0.bg, pool:W0.pool, name:`${W0.name} ${l + 1}` };
 }
-function endlessDef() { return { mode:"endless", crowd:60, W:1500, H:1020, merges:Infinity, time:45, decoys:2, twist:"none", style:"hop", bg:"park", pool:WORLDS[0].pool, name:"Endless" }; }
-function versusDef() { return { mode:"versus", crowd:40, W:1100, H:720, merges:5, time:Infinity, decoys:2, twist:"none", bg:"park", pool:ALL, name:"Twin Race", fitAll:true }; }
+function endlessDef() { return { mode:"endless", crowd:70, W:1500, H:1020, merges:70, time:Infinity, decoys:3, twist:"none", style:"hop", bg:"park", pool:WORLDS[0].pool, name:"Mega Crowd" }; }
+function versusDef() { return { mode:"versus", crowd:30, W:1000, H:660, merges:30, time:Infinity, decoys:2, twist:"none", bg:"park", pool:ALL, name:"Twin Race", fitAll:true }; }
 
 function newEnt(app, x, y) {
   return { app, x, y, vx:0, vy:0, tx:x, ty:y, wait:rand(0, 2), spd:rand(42, 72), bob:rand(0, 6), owner:-1, decoy:false, bubble:null, bumpCd:0, stamina:2.2, rest:0, sparkle:0 };
@@ -560,80 +557,125 @@ function startGame(def, presetApps) {
   return g;
 }
 // random look for a crowd member: never the same as any player's look
-// Special movers for each world: hoppers, swimmers, conga lines, leapers, street zoomers and the space snake.
+// Special movers for each world. In some worlds the whole crowd moves together in a formation:
+// Space = one long slinky snake of minglers, City = rows sliding back and forth, Party = spinning dance rings,
+// Sea = swirling schools. Park has hoppers and the Swamp has leapers.
+const GAP = 40, TSTEP = 6;
+function snakeHead(g, S, dt) {
+  S.tT -= dt;
+  if (Math.hypot(S.tx - S.x, S.ty - S.y) < 80 || S.tT <= 0) { S.tx = rand(110, g.W - 110); S.ty = rand(110, g.H - 110); S.tT = rand(3, 6); }
+  let d = Math.atan2(S.ty - S.y, S.tx - S.x) + Math.sin(g.t * 2.2 + S.ph) * .6 - S.ang;
+  while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+  S.ang += clamp(d, -2.2 * dt, 2.2 * dt);
+  const nx = clamp(S.x + Math.cos(S.ang) * S.sp * dt, 40, g.W - 40), ny = clamp(S.y + Math.sin(S.ang) * S.sp * dt, 40, g.H - 40);
+  S.acc += Math.hypot(nx - S.x, ny - S.y); S.x = nx; S.y = ny;
+  while (S.acc >= TSTEP) { S.acc -= TSTEP; S.trail.unshift({ x:S.x, y:S.y }); }
+  if (S.trail.length > S.need) S.trail.length = S.need;
+}
 function applyStyle(g) {
   const crowd = g.ents.filter(e => !e.isPlayer);
-  for (const e of crowd) { e.zoom = e.hopper = e.leaper = e.conga = null; e.leapT = 0; }
-  g.conga = []; g.snake = null;
+  for (const e of crowd) { e.hopper = e.leaper = null; e.slot = null; e.leapT = 0; }
+  g.form = null;
   const some = f => crowd.filter(() => Math.random() < f);
   if (g.style === "hop") some(.35).forEach(e => e.hopper = true);
   if (g.style === "leap") some(.4).forEach(e => e.leaper = true);
-  if (g.style === "zoom") some(.4).forEach(e => e.zoom = { y:e.y, dir:Math.random() < .5 ? -1 : 1, sp:rand(280, 400) });
-  if (g.style === "conga") {
-    const lines = 1 + Math.floor(crowd.length / 45), pool = crowd.slice();
-    for (let n = 0; n < lines; n++) {
-      const rx = Math.min(g.W * .32, 360), ry = Math.min(g.H * .3, 240);
-      const L = { a:rand(0, 7), sp:(Math.random() < .5 ? -1 : 1) * rand(.45, .6), cx:g.W * (lines > 1 ? (n + .5) / lines : .5), cy:g.H / 2, rx:lines > 1 ? Math.min(rx, g.W / lines * .4) : rx, ry, gap:0 };
-      L.gap = 44 / ((L.rx + L.ry) / 2);
-      for (let i = 0; i < 12 && pool.length; i++) { const e = pool.splice(ri(pool.length), 1)[0]; e.conga = { L, i }; }
-      g.conga.push(L);
-    }
-  }
+  const sh = crowd.slice().sort(() => Math.random() - .5);
   if (g.style === "snake") {
-    const segs = []; const x0 = rand(200, g.W - 200), y0 = rand(200, g.H - 200);
-    for (let i = 0; i < 26; i++) segs.push({ x:x0 - i * 15, y:y0 });
-    g.snake = { segs, ang:0, tx:rand(100, g.W - 100), ty:rand(100, g.H - 100), sp:200, tT:5 };
+    const nS = sh.length > 70 ? 2 : 1, per = Math.ceil(sh.length / nS), snakes = [];
+    for (let k = 0; k < nS; k++) {
+      const mem = sh.slice(k * per, (k + 1) * per);
+      const S = { x:rand(150, g.W - 150), y:rand(150, g.H - 150), ang:rand(0, 7), tx:g.W / 2, ty:g.H / 2, tT:2, sp:150, ph:rand(0, 7), acc:0, trail:[], need:Math.ceil(mem.length * GAP / TSTEP) + 4 };
+      S.trail.push({ x:S.x, y:S.y });
+      for (let i = 0; i < 4000 && S.trail.length < S.need; i++) snakeHead(g, S, 1 / 60);
+      mem.forEach((e, i) => { e.slot = { kind:"snake", S, i }; const q = S.trail[Math.min(S.trail.length - 1, Math.round(i * GAP / TSTEP))]; e.x = q.x; e.y = q.y; });
+      snakes.push(S);
+    }
+    g.form = { kind:"snake", snakes };
+  }
+  if (g.style === "lanes") {
+    const rowGap = 66, nRows = Math.max(1, Math.floor((g.H - 60) / rowGap)), cap = Math.max(3, Math.floor(g.W * .5 / 46));
+    const rows = []; let r = 0;
+    while (sh.length && r < nRows) {
+      const mem = sh.splice(0, Math.min(cap, Math.ceil((crowd.length) / nRows) + 1)), width = mem.length * 46;
+      const row = { y:40 + rowGap * (r + .5) + (g.H - 60 - nRows * rowGap) / 2, x0:g.W / 2 - width / 2 + 23, amp:Math.max(40, (g.W - width) / 2 - 30), w:rand(1.1, 1.7), ph:rand(0, 7) };
+      mem.forEach((e, i) => { e.slot = { kind:"lane", row, i }; });
+      rows.push(row); r++;
+    }
+    g.form = { kind:"lanes", rows };
+  }
+  if (g.style === "rings") {
+    const rings = []; let rad = 130, k = 0;
+    const sx = Math.min(1.35, g.W / g.H), maxR = Math.min(g.W / 2 / sx, g.H / 2) - 40;
+    while (sh.length && rad <= maxR) {
+      const n = Math.max(6, Math.floor(Math.PI * 2 * rad / 46)), mem = sh.splice(0, n);
+      const ring = { rad, n:mem.length, dir:k % 2 ? -1 : 1, w:rand(.35, .5) * 160 / rad + .15, a:rand(0, 7), sx };
+      mem.forEach((e, i) => { e.slot = { kind:"ring", ring, i }; });
+      rings.push(ring); rad += 62; k++;
+    }
+    g.form = { kind:"rings", rings };
+  }
+  if (g.style === "swirl") {
+    const schools = [];
+    while (sh.length >= 4) {
+      const mem = sh.splice(0, 10 + ri(5));
+      const sc = { cx:rand(160, g.W - 160), cy:rand(160, g.H - 160), vx:rand(-50, 50), vy:rand(-40, 40), r:55 + mem.length * 5, w:(Math.random() < .5 ? -1 : 1) * rand(1.2, 1.8), a:rand(0, 7), n:mem.length };
+      mem.forEach((e, i) => { e.slot = { kind:"school", sc, i }; });
+      schools.push(sc);
+    }
+    g.form = { kind:"swirl", schools };
   }
 }
 function updateSpecial(g, dt) {
-  for (const L of g.conga) L.a += L.sp * dt;
-  const S = g.snake;
-  if (S) {
-    const h = S.segs[0];
-    S.tT -= dt;
-    if (Math.hypot(S.tx - h.x, S.ty - h.y) < 70 || S.tT <= 0) { S.tx = rand(90, g.W - 90); S.ty = rand(90, g.H - 90); S.tT = rand(3, 6); }
-    let want = Math.atan2(S.ty - h.y, S.tx - h.x) + Math.sin(g.t * 3) * .5, d = want - S.ang;
-    while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
-    S.ang += clamp(d, -2.4 * dt, 2.4 * dt);
-    h.x = clamp(h.x + Math.cos(S.ang) * S.sp * dt, 20, g.W - 20); h.y = clamp(h.y + Math.sin(S.ang) * S.sp * dt, 20, g.H - 20);
-    for (let i = 1; i < S.segs.length; i++) {
-      const a = S.segs[i - 1], b = S.segs[i], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1;
-      if (dd > 15) { b.x = a.x + dx / dd * 15; b.y = a.y + dy / dd * 15; }
-    }
-    // the snake shoves everyone out of its way
-    for (const e of g.ents) {
-      for (let i = 0; i < S.segs.length; i += 2) {
-        const sg = S.segs[i], r = snakeR(i) + R * .8, dx = e.x - sg.x, dy = e.y - sg.y, dd = Math.hypot(dx, dy);
-        if (dd >= r || dd === 0) continue;
-        e.x = sg.x + dx / dd * r; e.y = sg.y + dy / dd * r;
-        if (e.isPlayer) { e.vx += dx / dd * 260; e.vy += dy / dd * 260; if (!e.bubble) { say(e, "Whoa! Snake!", 1); SFX.eek(); } }
-      }
-    }
+  const F = g.form; if (!F) return;
+  if (F.kind === "snake") for (const S of F.snakes) snakeHead(g, S, dt);
+  if (F.kind === "rings") for (const r of F.rings) r.a += r.dir * r.w * dt;
+  if (F.kind === "swirl") for (const sc of F.schools) {
+    sc.a += sc.w * dt; sc.cx += sc.vx * dt; sc.cy += sc.vy * dt;
+    if (sc.cx < sc.r + 40 || sc.cx > g.W - sc.r - 40) sc.vx *= -1;
+    if (sc.cy < sc.r + 40 || sc.cy > g.H - sc.r - 40) sc.vy *= -1;
+    sc.cx = clamp(sc.cx, sc.r + 40, g.W - sc.r - 40); sc.cy = clamp(sc.cy, sc.r + 40, g.H - sc.r - 40);
   }
 }
-const snakeR = i => Math.max(8, 20 - i * .45);
-function crowdApp(g) { let a; do a = randApp(g.pool); while (g.players.some(p => sameApp(p.e.app, a))); return a; }
+function slotTarget(g, e) {
+  const s = e.slot;
+  if (s.kind === "snake") { const T = s.S.trail, q = T[Math.min(T.length - 1, Math.round(s.i * GAP / TSTEP))]; return [q.x, q.y + Math.sin(g.t * 6 - s.i * .55) * 6, 520]; }
+  if (s.kind === "lane") { const r = s.row; return [r.x0 + s.i * 46 + Math.sin(g.t * r.w + r.ph) * r.amp, r.y, 900]; }
+  if (s.kind === "ring") { const r = s.ring, a = r.a + s.i / r.n * Math.PI * 2; return [g.W / 2 + Math.cos(a) * r.rad * r.sx, g.H / 2 + Math.sin(a) * r.rad, 500]; }
+  if (s.kind === "school") { const c = s.sc, a = c.a + s.i / c.n * Math.PI * 2, rr = c.r * (.75 + .25 * Math.sin(g.t * 2 + s.i)); return [c.cx + Math.cos(a) * rr, c.cy + Math.sin(a) * rr * .8, 500]; }
+}
+// a look nobody in the crowd has yet (so every mingler has exactly one twin: you)
+function crowdApp(g) {
+  const keys = new Set(g.ents.map(e => keyOf(e.app)));
+  let a, n = 0; do a = randApp(g.pool); while (keys.has(keyOf(a)) && ++n < 400);
+  return a;
+}
 
 function viewHalf() { return { hw:VW / 2 / cam.z, hh:VH / 2 / cam.z }; }
 function onScreen(e, pad = 40) { const { hw, hh } = viewHalf(); return Math.abs(e.x - cam.x) < hw + pad && Math.abs(e.y - cam.y) < hh + pad; }
 
-function assignTwin(g, pi) {
+function assignTwin(g, pi, becomeThem = false) {
   const p = g.players[pi];
   const cand = g.ents.filter(e => !e.isPlayer && e.owner < 0);
+  if (!cand.length) { p.twin = null; return; }
   let pool = g.fitAll ? cand : cand.filter(e => !onScreen(e, 60));
   const far = pool.filter(e => Math.hypot(e.x - p.e.x, e.y - p.e.y) > Math.min(g.W, g.H) * (g.fitAll ? .4 : .35));
   if (far.length) pool = far; if (!pool.length) pool = cand;
   const t = pick(pool);
-  t.app = { ...p.e.app }; t.owner = pi; t.decoy = false; t.stamina = 2.2; t.rest = 0;
+  if (becomeThem) p.e.app = { ...t.app }; else t.app = { ...p.e.app };
+  t.owner = pi; t.decoy = false; t.stamina = 2.2; t.rest = 0;
   p.twin = t;
 }
 function setDecoys(g) {
   g.ents.forEach(e => { if (e.decoy) e.decoy = false; });
   g.players.forEach(p => {
+    const left = g.ents.filter(e => !e.isPlayer && e.owner < 0).length;
     const pool = g.ents.filter(e => !e.isPlayer && e.owner < 0 && !e.decoy && (g.fitAll || !onScreen(e, 40)));
-    for (let i = 0; i < g.decoys && pool.length; i++) {
+    const want = Math.min(g.decoys, Math.floor(left / 3));
+    for (let i = 0; i < want && pool.length; i++) {
       const e = pool.splice(ri(pool.length), 1)[0];
-      let a; do a = oneOff(p.e.app, g.pool); while (g.players.some(q => sameApp(q.e.app, a)));
+      const keys = new Set(g.ents.map(q => keyOf(q.app)));
+      let a, n = 0; do a = oneOff(p.e.app, g.pool); while (keys.has(keyOf(a)) && ++n < 60);
+      if (keys.has(keyOf(a))) continue;
       e.app = a; e.decoy = true;
     }
   });
@@ -725,15 +767,9 @@ function update(dt) {
       }
       e.fleeing = false; e.stamina = Math.min(2.2, e.stamina + dt * .6);
     }
-    if (e.zoom && !e.fleeing) {
-      const z = e.zoom; if (e.x < R + 30) z.dir = 1; else if (e.x > g.W - R - 30) z.dir = -1;
-      const sp = e.owner >= 0 ? Math.min(z.sp, 240) : z.sp;
-      e.vx = z.dir * sp; e.vy = (z.y - e.y) * 4; e.moving = true; continue;
-    }
-    if (e.conga && !e.fleeing) {
-      const { L, i } = e.conga, a = L.a - Math.sign(L.sp) * i * L.gap;
-      const tx = L.cx + Math.cos(a) * L.rx, ty = L.cy + Math.sin(a) * L.ry, dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
-      const sp = Math.min(320, d * 5); e.vx = d ? dx / d * sp : 0; e.vy = d ? dy / d * sp : 0; e.moving = true; continue;
+    if (e.slot && !e.fleeing) {
+      const [tx, ty, mx] = slotTarget(g, e), dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
+      const sp = Math.min(mx, d * 9); e.vx = d ? dx / d * sp : 0; e.vy = d ? dy / d * sp : 0; e.moving = d > 3 || e.slot.kind !== "lane"; continue;
     }
     if (e.leaper) { e.leapT = Math.max(0, e.leapT - dt); if (e.leapT <= 0 && Math.random() < dt * .7) e.leapT = .35; }
     if (e.wait > 0) {
@@ -753,7 +789,7 @@ function update(dt) {
         e.vx = dx / d * s; e.vy = dy / d * s; e.moving = true;
       }
     }
-    if (g.style === "swim" && e.moving) { const w = Math.sin(g.t * 4 + e.bob) * .7, vx = e.vx; e.vx -= e.vy * w; e.vy += vx * w; }
+
     if (g.twist === "space") { e.vx += Math.sin(g.t * .7 + e.bob) * 6; e.vy += Math.cos(g.t * .6 + e.bob) * 6; }
   }
   for (const p of g.players) { const b = p.e.bubble; if (b) { b.t -= dt; if (b.t <= 0) p.e.bubble = null; } }
@@ -796,7 +832,9 @@ function update(dt) {
       for (const e of g.ents) {
         if (e.isPlayer || e.owner >= 0) continue;
         let a; let tries = 0;
-        do { a = { ...e.app, t:pick(g.pool.t) }; tries++; } while (g.players.some(p => sameApp(p.e.app, a)) && tries < 20);
+        const ks = new Set(g.ents.map(q => keyOf(q.app)));
+        do { a = { ...e.app, t:pick(g.pool.t) }; tries++; } while (ks.has(keyOf(a)) && tries < 20);
+        if (ks.has(keyOf(a))) continue;
         if (g.players.some(p => sameApp(p.e.app, a))) continue;
         if (e.decoy) { const p = g.players[0]; if (!sameish(a, p.e.app)) e.decoy = false; }
         e.app = a; e.sparkle = .4; if (onScreen(e)) any = true;
@@ -819,9 +857,7 @@ function update(dt) {
   }
 
   // timer
-  if (g.time !== Infinity) {
-    g.timeLeft -= dt;
-    if (g.timeLeft <= 0) { g.timeLeft = 0; finish(false); }
+  if (false) {
   }
   g.idle += dt;
   updateParts(g, dt);
@@ -865,41 +901,44 @@ function say(e, text, t) { e.bubble = { text, t, max:t }; }
 // ============================================================ merge
 function doMerge(g, p) {
   const tw = p.twin, pe = p.e;
-  const mx = (tw.x + pe.x) / 2, my = (tw.y + pe.y) / 2;
-  burst(g, mx, my);
+  burst(g, (tw.x + pe.x) / 2, (tw.y + pe.y) / 2);
   SFX.merge();
   p.merges++; g.mergesTotal++; g.idle = 0; p.hintArrow = 0;
-  // the twin walks off as a brand new critter somewhere else
-  tw.owner = -1; tw.decoy = false; tw.fleeing = false; tw.bubble = null;
-  const edge = ri(4);
-  tw.x = edge === 0 ? R : edge === 1 ? g.W - R : rand(R, g.W - R);
-  tw.y = edge === 2 ? R : edge === 3 ? g.H - R : rand(R, g.H - R);
-  tw.wait = 0; tw.tx = rand(R, g.W - R); tw.ty = rand(R, g.H - R);
-  if (g.mode === "endless") g.timeLeft = Math.min(g.timeLeft + 10, 99);
-  const goal = g.mode === "versus" ? 5 : g.merges;
-  if (p.merges >= goal) { tw.app = crowdApp(g); finish(true, p); return; }
-  // become someone new
-  let a; do a = randApp(g.pool); while (g.ents.some(e => e !== tw && sameApp(e.app, a)));
-  pe.app = a; addDex(a);
-  tw.app = crowdApp(g);
+  // your twin merges into you and leaves the crowd
+  g.ents.splice(g.ents.indexOf(tw), 1);
+  p.twin = null;
+  reindexForm(g);
+  const left = g.ents.filter(e => !e.isPlayer).length;
+  if (left === 0) { finish(true, p); updateHud(); return; }
+  // Mega Crowd: a new world every 10 merges
+  if (g.mode === "endless" && p.merges % 10 === 0) {
+    const W1 = WORLDS[(p.merges / 10) % WORLDS.length];
+    g.twist = W1.twist; g.invert = W1.twist === "dark"; g.pool = W1.pool; g.style = W1.style;
+    const r = makeBg(W1.bg, g.W, g.H); g.bgCanvas = r.canvas; g.lamps = r.lamps;
+    for (const e of g.ents) if (!e.isPlayer && e.owner < 0) e.app = { b:-1, e:-1, t:-1, l:-1 };
+    for (const e of g.ents) if (!e.isPlayer && e.owner < 0) e.app = crowdApp(g);
+    applyStyle(g);
+    toast(W1.icon + " " + W1.name + "!", 1.8);
+  }
+  // become someone in the crowd: now THEY are your new twin
+  assignTwin(g, pe.pi, true);
+  if (!p.twin) { if (!g.players.some(q => q.twin)) finish(true, p); updateHud(); return; }
+  addDex(pe.app);
   pe.sparkle = .8;
   say(pe, pick(["I'm new!", "Ta-da!", "New me!", "Whoa, I changed!", "Look at me now!"]), 1.6);
-  assignTwin(g, p.e.pi);
-  if (g.mode === "endless") {
-    g.decoys = 2 + Math.floor(p.merges / 2);
-    const wi = Math.floor(p.merges / 4) % WORLDS.length, W1 = WORLDS[wi];
-    if (W1.twist !== g.twist) {
-      g.twist = W1.twist; g.invert = W1.twist === "dark"; g.pool = W1.pool; g.style = W1.style;
-      const r = makeBg(W1.bg, g.W, g.H); g.bgCanvas = r.canvas; g.lamps = r.lamps;
-      // the whole crowd changes into this world's critters (you keep your look, so does your twin)
-      for (const e of g.ents) if (!e.isPlayer && e.owner < 0) e.app = crowdApp(g);
-      applyStyle(g);
-      toast(W1.icon + " " + W1.name + "!", 1.8);
-    }
-  }
   setDecoys(g);
-  updatePortraits();
-  if (g.mode !== "versus") toast(g.mode === "endless" ? "+10s!" : `Merge ${p.merges}/${g.merges}!`, 1);
+  updatePortraits(); updateHud();
+  if (g.mode !== "versus") toast(left === 1 ? "Last one!" : `${left} left!`, .9);
+}
+// after someone leaves a formation, close the gap
+function reindexForm(g) {
+  const groups = new Map();
+  for (const e of g.ents) if (e.slot) { const k = e.slot.S || e.slot.row || e.slot.ring || e.slot.sc; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  for (const [k, list] of groups) {
+    list.sort((a, b) => a.slot.i - b.slot.i).forEach((e, i) => e.slot.i = i);
+    k.n = list.length;
+    if (k.x0 !== undefined) { const width = list.length * 46; k.x0 = g.W / 2 - width / 2 + 23; k.amp = Math.max(40, (g.W - width) / 2 - 30); }
+  }
 }
 
 function burst(g, x, y) {
@@ -919,8 +958,7 @@ function useHint() {
   const g = G; if (!g || g.over || g.paused || g.mode === "versus" || g.mode === "demo") return;
   const p = g.players[0]; if (p.hintArrow > 0) return;
   p.hintArrow = 2.8; g.hintUses++; g.idle = 0;
-  if (g.time !== Infinity) g.timeLeft = Math.max(1, g.timeLeft - 5);
-  SFX.hint(); toast("−5 seconds", .7);
+  SFX.hint();
 }
 
 // ============================================================ render
@@ -961,7 +999,6 @@ function render() {
   for (const e of list) { ctx.beginPath(); ctx.ellipse(e.x, e.y + R * .98, R * .85, R * .26, 0, 0, 7); ctx.fill(); }
   const ink = g.invert ? "#f7f3ea" : "#141018";
   const k = R / SU;
-  if (g.snake) drawSnake(g, ink);
   for (const e of list) {
     const walk = e.moving ? Math.abs(Math.sin(g.t * 11 + e.bob)) : 0;
     const idle = Math.sin(g.t * 2.2 + e.bob) * .5 + .5;
@@ -972,8 +1009,8 @@ function render() {
     let lft = hop ? walk * 9 + (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0) : (g.twist === "space" ? Math.sin(g.t * 2 + e.bob) * 4 : 0);
     if (e.hopper && e.moving) lft += Math.max(0, Math.sin(g.t * 7 + e.bob)) * 16;
     if (e.leaper && e.leapT > 0) lft += Math.sin((.35 - e.leapT) / .35 * Math.PI) * 22;
-    if (g.style === "swim") lft += 4 + Math.sin(g.t * 3 + e.bob) * 4;
-    if (e.zoom) { ctx.strokeStyle = ink; ctx.globalAlpha = .35; ctx.lineWidth = 2.5; for (const yy of [-R * .2, R * .2, R * .6]) { ctx.beginPath(); ctx.moveTo(e.x - e.zoom.dir * R * 1.3, e.y + yy); ctx.lineTo(e.x - e.zoom.dir * R * 2.6, e.y + yy); ctx.stroke(); } ctx.globalAlpha = 1; }
+
+    if (!e.isPlayer && Math.abs(e.vx) > 260) { const dir = Math.sign(e.vx); ctx.strokeStyle = ink; ctx.globalAlpha = .3; ctx.lineWidth = 2.5; for (const yy of [-R * .2, R * .2, R * .6]) { ctx.beginPath(); ctx.moveTo(e.x - dir * R * 1.2, e.y + yy); ctx.lineTo(e.x - dir * R * 2.4, e.y + yy); ctx.stroke(); } ctx.globalAlpha = 1; }
     // legs (walk cycle), then body
     ctx.save(); ctx.translate(e.x, e.y - lft); ctx.scale(R, R);
     drawLegs(ctx, e.app, e.moving && !hop ? g.t * 14 + e.bob : 0, ink);
@@ -1050,20 +1087,6 @@ function render() {
     ctx.globalAlpha = 1;
   }
 }
-function drawSnake(g, ink) {
-  const S = g.snake;
-  ctx.fillStyle = "rgba(0,0,0,.1)";
-  for (let i = S.segs.length - 1; i >= 0; i -= 2) { const s = S.segs[i]; ctx.beginPath(); ctx.ellipse(s.x, s.y + snakeR(i) * .9, snakeR(i), snakeR(i) * .35, 0, 0, 7); ctx.fill(); }
-  ctx.fillStyle = ink;
-  for (let i = S.segs.length - 1; i >= 0; i--) { const s = S.segs[i], w = Math.sin(g.t * 8 - i * .5) * 2; ctx.beginPath(); ctx.arc(s.x, s.y - 6 + w, snakeR(i), 0, 7); ctx.fill(); }
-  const h = S.segs[0], a = S.ang, cx = Math.cos(a), sy = Math.sin(a);
-  if (Math.sin(g.t * 6) > .2) { ctx.strokeStyle = "#ff4b3e"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(h.x + cx * 20, h.y - 6 + sy * 20); ctx.lineTo(h.x + cx * 32, h.y - 6 + sy * 32); ctx.stroke(); }
-  for (const sd of [-1, 1]) {
-    const ex = h.x + cx * 6 - sy * sd * 9, ey = h.y - 10 + sy * 6 + cx * sd * 9;
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex, ey, 6.5, 0, 7); ctx.fill();
-    ctx.fillStyle = "#141018"; ctx.beginPath(); ctx.arc(ex + cx * 2.5, ey + sy * 2.5, 3.2, 0, 7); ctx.fill();
-  }
-}
 function heart(c, x, y, s) {
   c.beginPath(); c.moveTo(x, y + s * .9);
   c.bezierCurveTo(x - s * 1.6, y - s * .2, x - s * .6, y - s * 1.3, x, y - s * .4);
@@ -1120,15 +1143,16 @@ function updateHud() {
   const g = G; if (!g) return;
   if (g.mode === "versus") { $("vs1").textContent = g.players[0].merges; $("vs2").textContent = g.players[1].merges; return; }
   const p = g.players[0];
-  $("goalTxt").textContent = g.mode === "endless" ? `Merges: ${p.merges}` : `Merges ${p.merges}/${g.merges}`;
-  $("clockTxt").textContent = "⏱ " + fmt(g.timeLeft);
-  const f = clamp(g.timeLeft / (g.mode === "endless" ? 99 : g.time), 0, 1);
+  $("goalTxt").textContent = `Merged ${p.merges}/${g.crowd}`;
+  const left = g.ents.filter(e => !e.isPlayer).length;
+  $("clockTxt").textContent = `${left} left`;
+  const f = clamp(1 - left / g.crowd, 0, 1);
   $("timeFill").style.width = (f * 100) + "%";
-  $("timeFill").style.background = g.timeLeft < 10 ? "#ff4b3e" : "#141018";
+  $("timeFill").style.background = "#141018";
   const hb = $("hintBtn"); hb.disabled = p.hintArrow > 0; hb.classList.toggle("glow", g.idle > 18 && p.hintArrow <= 0);
 }
 
-function starsFor(g) { const f = g.timeLeft / g.time; return f >= .45 ? 3 : f >= .2 ? 2 : 1; }
+function starsFor(g) { return g.hintUses === 0 ? 3 : g.hintUses <= 2 ? 2 : 1; }
 function starHtml(n) { return [0, 1, 2].map(i => `<span class="${i < n ? "on" : "off"}">★</span>`).join(""); }
 
 function finish(win, p) {
@@ -1140,26 +1164,26 @@ function finish(win, p) {
     const add = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = () => { SFX.click(); fn(); }; btns.appendChild(b); };
     if (g.mode === "versus") {
       SFX.win();
-      $("endTitle").textContent = `Player ${p.e.pi + 1} wins!`;
-      $("endTitle").style.color = p.ring;
+      const [a, b] = g.players.map(q => q.merges), win2 = a === b ? null : g.players[a > b ? 0 : 1];
+      $("endTitle").textContent = win2 ? `Player ${win2.e.pi + 1} wins!` : "It's a tie!";
+      $("endTitle").style.color = win2 ? win2.ring : "";
       $("endStars").innerHTML = `${g.players[0].merges} – ${g.players[1].merges}`;
-      $("endTxt").textContent = "What a twin race!";
+      $("endTxt").textContent = "Everyone merged! The one with the most merges wins.";
       add("Rematch", "", () => openVersus()); add("Menu", "small", () => goTitle());
     } else if (g.mode === "endless") {
-      SFX.lose();
-      const m = g.players[0].merges, best = m > save.best;
-      if (best) { save.best = m; writeSave(); }
-      $("endTitle").textContent = "Time's up!"; $("endTitle").style.color = "";
-      $("endStars").innerHTML = `${m} merge${m === 1 ? "" : "s"}`;
-      $("endTxt").textContent = best ? "New best score! 🎉" : `Best: ${save.best}`;
+      SFX.win();
+      save.best = (save.best || 0) + 1; writeSave();
+      $("endTitle").textContent = "Mega Crowd cleared!"; $("endTitle").style.color = "";
+      $("endStars").innerHTML = starHtml(starsFor(g));
+      $("endTxt").textContent = `You merged all ${g.crowd} minglers through every world! (Cleared ${save.best} time${save.best === 1 ? "" : "s"})`;
       add("Play again", "", () => startEndless()); add("Menu", "small", () => goTitle());
     } else if (win) {
       SFX.win();
       const st = starsFor(g), id = g.w + "-" + g.l;
       save.stars[id] = Math.max(save.stars[id] || 0, st); writeSave();
-      $("endTitle").textContent = "Level clear!"; $("endTitle").style.color = "";
+      $("endTitle").textContent = "Everyone merged!"; $("endTitle").style.color = "";
       $("endStars").innerHTML = starHtml(st);
-      $("endTxt").textContent = st < 3 ? `${fmt(g.timeLeft)} left. Finish faster for more stars!` : `${fmt(g.timeLeft)} left. Perfect!`;
+      $("endTxt").textContent = st < 3 ? `You used ${g.hintUses} hint${g.hintUses === 1 ? "" : "s"}. Finish with no hints for 3 stars!` : "No hints used. Perfect!";
       const next = nextLevel(g.w, g.l);
       if (next) add("Next level ▶", "", () => openIntro(next[0], next[1]));
       else $("endTxt").textContent += " You beat every world! 🏆";
@@ -1225,11 +1249,11 @@ function openIntro(w, l) {
   const def = levelDef(w, l); pendingDef = def; pendingApps = [randApp(def.pool)];
   $("introTitle").textContent = `${WORLDS[w].icon} ${def.name}`;
   paintPortrait($("introCv"), pendingApps[0], "#fff", def.twist === "dark");
-  $("introGoal").innerHTML = `Merge with your twin <b>${def.merges} times</b> before time runs out (<b>${fmt(def.time)}</b>).`;
+  $("introGoal").innerHTML = `There are <b>${def.crowd} minglers</b>. Merge with your twin, become someone new, and keep going until <b>nobody is left</b>! No timer. Use no hints for 3 stars.`;
   let tw = l === 0 || w === 0 && l === 3 ? WORLDS[w].intro : "";
   if (def.decoys && (l === 0 || w === 0 && l === 3)) tw += ` Watch out for <b>look-alikes</b>: they differ by just one thing (kind, color, or hat)!`;
   $("introTwist").innerHTML = tw;
-  $("introKeys").textContent = "Move: arrow keys or WASD, or drag anywhere on the screen. Hint: 💡 or H (costs 5 seconds).";
+  $("introKeys").textContent = "Move: arrow keys or WASD, or drag anywhere on the screen. Hint: 💡 or H (fewer stars).";
   show("sIntro");
 }
 function play(def, apps) {
