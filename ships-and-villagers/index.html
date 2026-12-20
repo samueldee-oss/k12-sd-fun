@@ -549,5 +549,6 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);d
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>requestAnimationFrame(loop));
 window.__game={P,JOBS,sheep,beds,houses,startGame,interact:()=>{actPressed=true},cam};
 </script>
+<script data-goatcounter="https://sharedgames.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

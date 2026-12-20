@@ -3110,4 +3110,5 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 
 <script id="no-zoom">/* iPhone Safari ignores user-scalable=no, so block its pinch gesture directly */['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
 <script id="hud-edge">(function(){var h=document.querySelector('.hud');if(!h)return;function f(){document.documentElement.style.setProperty('--hudB',Math.ceil(h.getBoundingClientRect().bottom)+'px')}if(window.ResizeObserver){var o=new ResizeObserver(f);o.observe(h);o.observe(document.body)}new MutationObserver(function(){requestAnimationFrame(f)}).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,300)});f()})();</script>
+<script data-goatcounter="https://sharedgames.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>
